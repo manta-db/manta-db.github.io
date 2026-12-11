@@ -84,6 +84,7 @@ Trong danh sách lịch sử: `Enter` mở một mục, `Delete` xóa mục đó
 | Bật/tắt cell inspector | `Space` | `Space` | Table và kết quả query |
 | Sao chép ô hoặc các dòng đã chọn | `Ctrl+C` | `Cmd+C` | Table và kết quả query |
 | Tìm và thay thế | `Ctrl+F` | `Cmd+F` | Table |
+| Tìm | `Ctrl+F` | `Cmd+F` | Kết quả query |
 | Commit các chỉnh sửa đang chờ | `Ctrl+S` | `Cmd+S` | Table và cell inspector |
 | Hoàn tác chỉnh sửa đang chờ | `Ctrl+Z` | `Cmd+Z` | Table |
 | Xóa các dòng đã chọn | `Delete` | `Delete` hoặc `Cmd+Backspace` | Table |

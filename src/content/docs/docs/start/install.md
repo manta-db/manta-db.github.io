@@ -64,7 +64,7 @@ target/debug/manta-app
 
 ### Desktop entry on Linux
 
-Source builds do not install a desktop entry. Install it by hand so launchers, docks and Wayland match the app id `manta`:
+Source builds write `~/.local/share/applications/manta.desktop` and a 256px icon on first start, unless a system package already provides `manta.desktop`. The entry points to the binary that was running. To install every icon size instead, so launchers, docks and Wayland match the app id `manta`:
 
 ```bash
 for s in 16 24 32 48 64 128 256 512; do
@@ -74,7 +74,7 @@ done
 install -Dm644 crates/manta-app/assets/logo/manta.desktop ~/.local/share/applications/manta.desktop
 ```
 
-The entry runs `Exec=manta-app`, so the binary must be on your `PATH`. Edit the entry otherwise.
+This entry runs `Exec=manta-app`, so the binary must be on your `PATH`. Edit the entry otherwise.
 
 ### SQLCipher build
 

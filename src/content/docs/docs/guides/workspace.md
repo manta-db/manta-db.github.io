@@ -356,7 +356,7 @@ Each rule after the first is joined with **AND** or **OR**. There are no nested 
 
 ### Find and replace
 
-`Ctrl+F` (`Cmd+F` on macOS), or **Find** in the **…** menu, opens a find bar in table tabs.
+`Ctrl+F` (`Cmd+F` on macOS), or **Find** in the **…** menu, opens a find bar in table tabs. In query results, `Ctrl+F` opens the same bar without **Replace**, and `Esc` closes it.
 
 - It searches the current page, in visible columns, ignoring case. `NULL` and binary cells never match.
 - `Enter` goes to the next match and `Shift+Enter` to the previous one. The bar shows `<i> of <n>`.
@@ -384,11 +384,7 @@ Staged changes are coloured: new rows green with a `+`, deleted rows red and str
 
 **Commit** (`Ctrl+S`, `Cmd+S` on macOS) applies every staged change in one transaction.
 
-When rows are staged for deletion, the button turns red and reads `Commit (<n> deletes)`. Committing with `Ctrl+S` then opens `Commit <n> deletes?`, with the SQL to review, before anything runs.
-
-:::caution
-In the current version, clicking the red **Commit** button commits straight away, without the delete confirmation. Use `Ctrl+S` if you want to review the deletes first.
-:::
+When rows are staged for deletion, the button turns red and reads `Commit (<n> deletes)`. Committing then opens `Commit <n> deletes?`, with the SQL to review, before anything runs. This holds for the button, **Commit** in the **…** menu and `Ctrl+S`.
 
 After a commit the footer shows `Committed: <n> changes (<m> rows affected)`. If some edits matched no row, it says `<x> of <n> edits matched no row — the row may have changed`. On failure it shows `Commit failed: <error>` and keeps your staged changes.
 
