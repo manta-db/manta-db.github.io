@@ -7,7 +7,7 @@ import starlight from '@astrojs/starlight';
 const base = `${(process.env.BASE_PATH ?? '').replace(/\/+$/, '')}/`;
 
 export default defineConfig({
-	site: process.env.SITE_URL ?? 'https://manta-db.github.io',
+	site: process.env.SITE_URL ?? 'https://mantadb.dev',
 	base,
 	trailingSlash: 'always',
 	integrations: [

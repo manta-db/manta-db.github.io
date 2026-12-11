@@ -1,8 +1,8 @@
-# manta-db.github.io
+# mantadb.dev
 
 The website of [Manta](https://github.com/manta-db/manta), the native database workspace where coding agents work on your data and every write waits for you.
 
-Live at **<https://manta-db.github.io>**, in English and Vietnamese.
+Live at **<https://mantadb.dev>**, in English and Vietnamese.
 
 | Page | Path | Source |
 |---|---|---|
@@ -24,7 +24,7 @@ pnpm build      # static site in dist/
 pnpm preview    # serve dist/
 ```
 
-`astro.config.mjs` reads two optional variables: `SITE_URL` (default `https://manta-db.github.io`) and `BASE_PATH` (default `/`). The deploy workflow sets both from GitHub Pages, so the same build also works from a project repository under a sub-path.
+`astro.config.mjs` reads two optional variables: `SITE_URL` (default `https://mantadb.dev`) and `BASE_PATH` (default `/`). The deploy workflow sets both from GitHub Pages, so the same build also works from a project repository under a sub-path.
 
 ## Deploy
 
