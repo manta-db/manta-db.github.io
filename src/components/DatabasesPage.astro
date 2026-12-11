@@ -1,0 +1,110 @@
+---
+import Shell from './Shell.astro';
+import Extra from './mock/Extra.astro';
+import { strings, RELEASES, REPO, type Lang } from '../i18n/landing';
+import { databaseStrings, supported, soon } from '../i18n/databases';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const t = strings[lang];
+const d = databaseStrings[lang];
+const b = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const L = lang === 'vi' ? `${b}vi/` : b;
+const docs = `${L}docs/start/introduction/`;
+const arrow = '<svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true"><path class="m-arrow__stem" d="M1 6h8"/><path class="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5"/></svg>';
+---
+<Shell lang={lang} path="databases/" title={d.title} description={d.description}>
+<style is:inline slot="head">
+  .nav__logo img { width: 28px; height: 28px; border-radius: 6px; }
+  .db-hero .hero__lead, .db .t-lead { color: var(--ink); }
+  .db-hero .db-win { height: 540px; display: grid; }
+  .db-hero .db-win > .mw { height: auto; }
+  .db-ic { display: grid; place-items: center; width: 36px; height: 36px; flex: none; border-radius: var(--r-sm, 8px); background: #fff; border: 1px solid var(--line); }
+  .db-ic img { width: 24px; height: 24px; object-fit: contain; }
+  .db-tiles .db-ic { width: 32px; height: 32px; }
+  .db-tiles .db-ic img { width: 20px; height: 20px; }
+  .db-ic--fb { background: #cc2927; color: #fff; font: 700 12px/1 var(--font-text); border-color: transparent; }
+  .db-groups { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s-6); margin-top: var(--s-7); }
+  .db-label { margin: 0 0 var(--s-3); font-size: 18px; line-height: 26px; font-weight: 560; color: var(--ink); }
+  .db-list { list-style: none; margin: 0; padding: 0; display: grid; }
+  .db-list li { display: flex; align-items: center; gap: var(--s-3); padding: var(--s-3) 0; border-top: 1px solid var(--line); }
+  .db-list b { font-weight: 560; }
+  .db-list .db-meta { margin-left: auto; color: var(--muted); font-size: var(--t-small, 14px); text-align: right; }
+  .db-soon { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--s-7); margin-top: var(--s-5); }
+  .db-row { display: grid; gap: var(--s-3); padding: var(--s-3) 0; border-top: 1px solid var(--line); align-content: start; }
+  .db-row__head { display: flex; align-items: center; gap: var(--s-3); }
+  .db-row .db-label { margin: 0; }
+  .db-soon__badge { display: inline-block; flex: none; white-space: nowrap; font-size: 12px; line-height: 20px; padding: 0 8px; border-radius: 999px; border: 1px solid #f2a33c; color: #f2a33c; font-weight: 500; }
+  .db-tiles { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s-2) var(--s-3); }
+  .db-tiles li { display: flex; align-items: center; gap: var(--s-2); font-size: var(--t-small, 14px); color: var(--ink); min-width: 0; }
+  @media (max-width: 1023px) { .db-groups, .db-soon { grid-template-columns: minmax(0, 1fr); } }
+  @media (max-width: 639px) { .db-hero .db-win { height: 420px; } .db-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+</style>
+<main id="top">
+  <section class="hero db-hero" data-enter aria-labelledby="hero-h">
+    <div class="wrap"><div class="hero-text grid grid--top">
+      <div class="span-5 stack-6">
+        <h1 id="hero-h">{d.hero.h1}</h1>
+        <p class="hero__lead">{d.hero.lead}</p>
+        <div class="btn-row"><a class="btn btn--primary" href={RELEASES}>{t.primary}<Fragment set:html={arrow} /></a><a class="btn btn--secondary" href={docs}>{t.secondary}</a></div>
+      </div>
+      <div class="span-6 start-7 db-win ui" data-ui-cycles="1" data-ui-hover role="img" aria-label={d.hero.label}><Extra t={t} b={b} which="picker" /></div>
+    </div></div>
+  </section>
+
+  <section class="section db" id="supported" aria-labelledby="supported-h">
+    <div class="wrap">
+      <div class="grid">
+        <h2 id="supported-h" class="span-5">{d.supported.h2}</h2>
+        <div class="span-6 start-7 stack-4">
+          <p class="t-lead">{d.supported.p}</p>
+          <a class="link" href={`${L}docs/guides/connections/`}>{d.supported.link}</a>
+        </div>
+      </div>
+      <div class="db-groups">
+        {supported.map((g) => (
+          <div>
+            <p class="db-label">{d.supported.groups[g.group]}</p>
+            <ul class="db-list">
+              {g.engines.map((e) => (
+                <li>
+                  {e.icon ? <span class="db-ic"><img src={`${b}${e.icon}.svg`} alt="" width="24" height="24" loading="lazy" /></span> : <span class="db-ic db-ic--fb">{e.badge}</span>}
+                  <b>{e.name}</b>
+                  <span class="db-meta">{e.lang} · {e.port === 'file' ? d.supported.file : `${d.supported.port} ${e.port}`}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="section db" id="coming" aria-labelledby="coming-h">
+    <div class="wrap">
+      <div class="grid">
+        <h2 id="coming-h" class="span-5">{d.soon.h2}</h2>
+        <div class="span-6 start-7 stack-4">
+          <p class="t-lead">{d.soon.p}</p>
+          <a class="link" href={`${REPO}/issues`}>{d.soon.ask}</a>
+        </div>
+      </div>
+      <div class="db-soon">
+        {soon.map((g) => (
+          <div class="db-row">
+            <div class="db-row__head"><p class="db-label">{d.soon.groups[g.id]}</p><span class="db-soon__badge">{d.soon.badge}</span></div>
+            <ul class="db-tiles">
+              {g.engines.map((e) => (
+                <li>
+                  {e.icon ? <span class="db-ic"><img src={`${b}${e.icon}.svg`} alt="" width="24" height="24" loading="lazy" /></span> : <span class="db-ic db-ic--fb" style="background:#1f70c1">{e.badge}</span>}
+                  <span>{e.name}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+</main>
+</Shell>

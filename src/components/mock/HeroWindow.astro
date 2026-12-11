@@ -1,0 +1,38 @@
+---
+import Bar from './Bar.astro';
+import Approval from './Approval.astro';
+import Icon from './Icon.astro';
+// The hero's window, played by public/js/manta-live.js: you ask Claude Code for a column, its read runs at
+// once, its ALTER waits in the approvals panel, you approve, the agent gets the result. Written on its
+// finished picture, which is what a still page, a phone and reduced motion show.
+const { t, b } = Astro.props;
+const m = t.mock;
+---
+<div class="mw mw--hero" data-ui="" data-ui-loop data-live="hero">
+	<Bar t={t} b={b} badge="hidden" tabs={[{ label: 'loyalty_points', icon: 'claude-code', on: true }]} />
+	<div class="mw-body">
+		<div class="mw-side"></div>
+		<div class="mw-main">
+			<div class="mw-term">
+				<div class="mw-term__head"><img class="brand" src={`${b}brand/claude-code.svg`} alt="" width="16" height="16" loading="lazy" /><b>Claude Code</b><span class="mut">Demo PostgreSQL 16 · demo_shop</span><span class="mw-chip">○ {m.approvalRequired}</span></div>
+				<div class="mw-term__body mw-term__body--cc">
+					<div class="mw-log" data-k="log">
+						<div class="mw-you" data-k="you">› {m.promptShort}</div>
+						<div class="mut is-gone" data-k="think"><span class="mw-glyph" data-k="glyph">✻</span> <span class="mw-shim">Thinking…</span> <span data-k="secs"></span></div>
+						<div class="cmd" data-k="read"><span class="ok">●</span> <b>manta schema</b> customers</div>
+						<div class="mut mw-out" data-k="readout">table public.customers · id bigint PK NOT NULL</div>
+						<div class="cmd" data-k="cmd"><span class="warn">●</span> <b>manta mutate</b> "ALTER TABLE customers ADD COLUMN loyalty_points integer DEFAULT 0" --reason "Track loyalty points"</div>
+						<div class="warn mw-out" data-k="wait">still waiting for human approval; run: manta wait 7f3c2a1e</div>
+						<div class="ok mw-out" data-k="ok">executed (0 rows affected)</div>
+						<div data-k="reply"><span class="ok">●</span> {m.reply}</div>
+					</div>
+					<div class="mw-input"><span class="mut">›</span> <span data-k="input"></span><i class="mw-caret"></i></div>
+				</div>
+			</div>
+		</div>
+		<div class="mw-right">
+			<div class="mw-right__head">{m.approvals}<span class="mut is-gone" data-k="count">{m.waitingCount}</span><span class="x"><Icon name="x" /></span></div>
+			<Approval t={t} done />
+		</div>
+	</div>
+</div>

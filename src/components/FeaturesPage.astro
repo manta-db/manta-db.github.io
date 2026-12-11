@@ -1,0 +1,161 @@
+---
+import Shell from './Shell.astro';
+import Screens from './mock/Screens.astro';
+import Extra from './mock/Extra.astro';
+import { strings, RELEASES, CLASSIFY, type Lang } from '../i18n/landing';
+import { featureStrings } from '../i18n/features';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const t = strings[lang];
+const f = featureStrings[lang];
+const b = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const L = lang === 'vi' ? `${b}vi/` : b;
+const docs = `${L}docs/start/introduction/`;
+const arrow = '<svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true"><path class="m-arrow__stem" d="M1 6h8"/><path class="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5"/></svg>';
+const by = Object.fromEntries(f.sections.map((s) => [s.id, s]));
+const shared = ['review', 'query', 'plan', 'schema'];
+// three compositions, so no one layout repeats down the page: text beside a window (split), the heading
+// over a full-width window (wide), and two features as a pair of cards
+const plan = [
+	{ kind: 'split', ids: ['approvals'] },
+	{ kind: 'wide', ids: ['agents'] },
+	{ kind: 'split', ids: ['editor'] },
+	{ kind: 'wide', ids: ['grid'] },
+	{ kind: 'duo', id: 'views', h2: f.pairs.views, ids: ['explain', 'schema'] },
+	{ kind: 'wide', ids: ['compare'] },
+	{ kind: 'pair', id: 'setup', h2: f.pairs.setup, ids: ['connections', 'themes'] },
+];
+const mock = (m: string) => shared.includes(m);
+---
+<Shell lang={lang} path="features/" title={f.title} description={f.description}>
+<style is:inline slot="head">
+  .nav__logo img { width: 28px; height: 28px; border-radius: 6px; }
+  .hero--centred h1 { max-width: 20ch; }
+  .hero--centred .hero__lead { color: var(--ink); }
+  .fx-classify { margin-top: var(--s-8); }
+  .fx-classify .mw-cl { padding: 12px 22px; }
+  .fx .t-lead, .fx .card > p { color: var(--ink); }
+  .fx .frame { --ratio: 118%; }
+  .fx .frame .stage > .at-corner { --ax: 48px; --ay: 48px; --w: 600px; }
+  .fx .app-slot { margin-top: var(--s-7); min-height: 420px; display: grid; }
+  .fx .app-slot > .mw { height: auto; }
+  .fx .card > .panel { --p-h: 300px; }
+  .fx-duo { display: flex; flex-direction: column; gap: var(--s-3); }
+  .fx-duo > p { color: var(--ink); margin: 0; }
+  .fx-duo h3 { margin: 0; font-size: 18px; line-height: 26px; font-weight: 560; }
+  .fx-duo .fx-win { margin-top: var(--s-4); height: 440px; display: grid; }
+  .fx-duo .fx-win > .mw { height: auto; }
+  .fx .card > .panel .at-corner { --ax: 32px; --ay: 32px; --w: 560px; }
+  .fx .card .checks { margin-top: var(--s-4); }
+  .fx .card .link { margin-top: var(--s-4); display: inline-block; }
+  /* a window cut by its frame or panel (.wide runs 64px past it): its right-hand controls stay inside */
+  .fx :is(.frame, .panel) :is(.mw-main > .mw-tool, .mw-main > .mw-foot, .mw-main > .mw-subtabs, .mw-form .mw-foot, .mw-set) { padding-right: 76px; }
+  .fx :is(.frame, .panel) :is(.mw-term, .mw-cmp, .mw-fields, .mw-form__head) { margin-right: 64px; }
+  @media (max-width: 639px) {
+    /* a phone-wide window: its toolbars wrap, the secondary buttons and the far columns go */
+    .fx :is(.mw-foot, .mw-set__row, .mw-tool, .mw-subtabs) { flex-wrap: wrap; height: auto; min-height: 34px; padding-block: 6px; }
+    .fx .mw-foot .mw-btn:not(.mw-btn--blue, .mw-btn--danger), .fx .mw-foot .mut, .fx .mw-set__row .mw-btn { display: none; }
+    .fx .mw-grid :is(th, td):nth-child(n+5), #editor .mw-grid :is(th, td):nth-child(n+4), .fx .mw--staged .mw-grid :is(th, td):nth-child(2) { display: none; }
+    .fx .mw-editor span, .fx-classify code { white-space: normal; }
+  }
+</style>
+<main id="top">
+  <section class="hero hero--centred" data-enter aria-labelledby="hero-h">
+    <div class="wrap"><div class="hero-text">
+      <div class="hero__c">
+        <h1 id="hero-h">{f.hero.h1}</h1>
+        <p class="hero__lead">{f.hero.lead}</p>
+        <div class="btn-row"><a class="btn btn--primary" href={RELEASES}>{t.primary}<Fragment set:html={arrow} /></a><a class="btn btn--secondary" href={docs}>{t.secondary}</a></div>
+      </div>
+      <div class="ui mw mw--classify fx-classify" data-ui="" data-ui-cycles="1" data-ui-hover data-live="classify" role="img" aria-label={t.statement.label}>
+        {CLASSIFY.map(([eng, stmt, kind, runs]) => (
+          <div class="mw-cl"><img class="brand" src={`${b}brand/${eng}.svg`} alt="" width="16" height="16" /><code>{stmt}</code><span class={`mw-chip ${runs ? 'mw-chip--ok' : ''}`}>{kind}</span><span class={runs ? 'ok' : 'warn'}>{runs ? t.statement.runs : t.statement.waits}</span></div>
+        ))}
+      </div>
+    </div></div>
+  </section>
+  {plan.map((row) => {
+    const s = by[row.ids[0]];
+    if (row.kind === 'split') return (
+      <section class="section fx" id={s.id} aria-labelledby={`${s.id}-h`}>
+        <div class="wrap"><div class="grid">
+          <div class="span-5 stack-6">
+            <h2 id={`${s.id}-h`}>{s.h2}</h2>
+            <p class="t-lead">{s.p}</p>
+            <ul class="checks">{s.points.map((p) => <li>{p}</li>)}</ul>
+            <a class="link" href={`${L}${s.href}`}>{s.link}</a>
+          </div>
+          <div class="frame frame--split frame--lit span-6 start-7">
+            <div class="stage stage--fade-br">
+              <div class="at-corner to-edge wide" data-ui-cycles="1" data-ui-hover role="img" aria-label={s.name}><div class="ui" style="height:100%">
+                {mock(s.mock) ? <Screens t={t} b={b} which={s.mock} /> : <Extra t={t} b={b} which={s.mock} />}
+              </div></div>
+            </div>
+          </div>
+        </div></div>
+      </section>
+    );
+    if (row.kind === 'wide') return (
+      <section class="section fx" id={s.id} aria-labelledby={`${s.id}-h`}>
+        <div class="wrap">
+          <div class="grid">
+            <h2 id={`${s.id}-h`} class="span-5">{s.h2}</h2>
+            <div class="span-6 start-7 stack-4">
+              <p class="t-lead">{s.p}</p>
+              <ul class="checks">{s.points.map((p) => <li>{p}</li>)}</ul>
+              <a class="link" href={`${L}${s.href}`}>{s.link}</a>
+            </div>
+          </div>
+          <div class="app-slot fill ui" data-ui-cycles="1" data-ui-hover role="img" aria-label={s.name}>
+            {mock(s.mock) ? <Screens t={t} b={b} which={s.mock} /> : <Extra t={t} b={b} which={s.mock} />}
+          </div>
+        </div>
+      </section>
+    );
+    if (row.kind === 'duo') return (
+      <section class="section fx" id={row.id} aria-labelledby={`${row.id}-h`}>
+        <div class="wrap">
+          <div class="section-head"><h2 id={`${row.id}-h`}>{row.h2}</h2></div>
+          <div class="grid">
+            {row.ids.map((id) => { const c = by[id]; return (
+              <div class="span-6 fx-duo" id={c.id}>
+                <h3>{c.h2}</h3>
+                <p>{c.p}</p>
+                <a class="link" href={`${L}${c.href}`}>{c.link}</a>
+                <div class="fx-win ui" data-ui-cycles="1" data-ui-hover role="img" aria-label={c.name}>
+                  {mock(c.mock) ? <Screens t={t} b={b} which={c.mock} /> : <Extra t={t} b={b} which={c.mock} />}
+                </div>
+              </div>
+            ); })}
+          </div>
+        </div>
+      </section>
+    );
+    return (
+      <section class="section fx" id={row.id} aria-labelledby={`${row.id}-h`}>
+        <div class="wrap">
+          <div class="section-head"><h2 id={`${row.id}-h`}>{row.h2}</h2></div>
+          <div class="grid">
+            {row.ids.map((id) => { const c = by[id]; return (
+              <article class="card card--row card--open span-6" id={c.id}>
+                <h3>{c.h2}</h3>
+                <p>{c.p}</p>
+                <ul class="checks">{c.points.map((p) => <li>{p}</li>)}</ul>
+                <a class="link" href={`${L}${c.href}`}>{c.link}</a>
+                <div class="panel">
+                  <div class="stage stage--fade-br">
+                    <div class="at-corner to-edge wide" data-ui-cycles="1" data-ui-hover role="img" aria-label={c.name}><div class="ui" style="height:100%">
+                      {mock(c.mock) ? <Screens t={t} b={b} which={c.mock} /> : <Extra t={t} b={b} which={c.mock} />}
+                    </div></div>
+                  </div>
+                </div>
+              </article>
+            ); })}
+          </div>
+        </div>
+      </section>
+    );
+  })}
+</main>
+</Shell>

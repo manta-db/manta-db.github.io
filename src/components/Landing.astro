@@ -1,0 +1,173 @@
+---
+import Shell from './Shell.astro';
+import { strings, RELEASES, REPO, CLASSIFY as classify, type Lang } from '../i18n/landing';
+import HeroWindow from './mock/HeroWindow.astro';
+import AppFrame from './mock/AppFrame.astro';
+import Screens from './mock/Screens.astro';
+import Cli from './mock/Cli.astro';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const t = strings[lang];
+const b = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+// site pages in this language: the docs, blog and changelog live under /vi/ for Vietnamese
+const L = lang === 'vi' ? `${b}vi/` : b;
+const docs = `${L}docs/start/introduction/`;
+const arrow = '<svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true"><path class="m-arrow__stem" d="M1 6h8"/><path class="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5"/></svg>';
+
+const agents = [
+	['claude-code', 'Claude Code'], ['codex', 'Codex'], ['gemini-color', 'Gemini CLI'], ['opencode', 'OpenCode'],
+	['antigravity', 'Antigravity'], ['cursor', 'Cursor Agent'], ['goose', 'Goose'], ['pi', 'Pi'],
+];
+const engines = [
+	['postgresql', 'PostgreSQL'], ['mysql', 'MySQL'], ['mariadb', 'MariaDB'], ['sqlite', 'SQLite'],
+	['clickhouse', 'ClickHouse'], ['duckdb', 'DuckDB'], ['mongodb', 'MongoDB'], ['redis', 'Redis'],
+];
+---
+<Shell lang={lang} title={t.title} description={t.description}>
+<Fragment slot="head">
+<link rel="modulepreload" href={`${b}assets/moments/moments.js`}>
+<link rel="modulepreload" href={`${b}assets/moments/lib.js`}>
+<link rel="modulepreload" href={`${b}assets/moments/letters-assemble/moment.js`}>
+<link rel="modulepreload" href={`${b}assets/moments/line-carries-colour/moment.js`}>
+<style is:inline>
+  /* page CSS: only what sits inside a visual */
+  .nav__logo img { width: 28px; height: 28px; border-radius: 6px; }
+  .hero--centred h1 { max-width: 19ch; }
+  #tools .frame { --ratio: 100%; }
+  .hero--centred .hero__window > .ly-piece { width: min(880px, calc(100% - 2 * var(--s-6))); }
+  #workspace .app-slot { margin-top: var(--s-7); min-height: 0; display: grid; }
+  .hero--centred .hero__lead, #workspace .t-lead, #faq .t-lead, #statement .mo-la__sub { color: var(--ink); }
+  #tools .frame .stage > .at-corner { --ax: 56px; --ay: 56px; --w: 760px; }
+  #agents .tools { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 0; padding: 0; }
+  #agents .tools li { display: grid; justify-items: center; align-content: start; gap: var(--s-3); padding: var(--s-6) var(--s-2); text-align: center; font-size: var(--t-small, 14px); color: var(--ink-2, var(--ink)); }
+  #agents .tools img { width: 40px; height: 40px; padding: 16px; box-sizing: content-box; border-radius: var(--r-md); background: var(--g-main, #fff); border: 1px solid var(--line); }
+  #agents .tools-frame { display: block; aspect-ratio: auto; height: auto; padding: 0; }
+  #agents .tools { list-style: none; margin: 0; width: 100%; }
+  #agents .tools img.on-dark { background: #111; }
+  #cli .term-slot { height: 100%; min-height: 420px; }
+  @media (min-width: 1024px) { #cli .term-slot { min-height: min(640px, calc(100svh - 240px)); } }
+  @media (max-width: 639px) { #cli .term-slot { height: 390px; min-height: 0; overflow: hidden; } #cli .rows { display: none; } }
+  @media (max-width: 1023px) { #agents .tools { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+  @media (max-width: 639px) { #agents .tools li { padding: var(--s-4) var(--s-1); } #agents .tools img { width: 32px; height: 32px; padding: 12px; } }
+</style>
+</Fragment>
+<main id="top">
+  <section class="hero hero--centred" data-enter aria-labelledby="hero-h">
+    <div class="wrap"><div class="hero-text">
+      <div class="hero__c">
+        <a class="pill" href={`${L}changelog/`}><span>{t.hero.pill}</span><span class="muted">{t.hero.pillLink}</span></a>
+        <h1 id="hero-h">{t.hero.h1}</h1>
+        <p class="hero__lead">{t.hero.lead}</p>
+        <div class="btn-row"><a class="btn btn--primary" href={RELEASES}>{t.primary}<Fragment set:html={arrow} /></a><a class="btn btn--secondary" href={docs}>{t.secondary}</a></div>
+      </div>
+      <div class="hero__window" data-ui-pause-host data-fx="grain-gradient" data-fx-seed="7" role="img" aria-label={t.hero.windowLabel}>
+        <div class="ly-piece ui" aria-hidden="true"><HeroWindow t={t} b={b} /></div>
+      </div>
+    </div></div>
+  </section>
+
+  <section class="section" id="workspace" aria-labelledby="workspace-h">
+    <div class="wrap">
+      <div class="grid">
+        <h2 id="workspace-h" class="span-5">{t.workspace.h2}</h2>
+        <div class="span-6 start-7 stack-4">
+          <p class="t-lead">{t.workspace.p}</p>
+          <a class="link" href={`${L}docs/guides/agents/`}>{t.workspace.link}</a>
+        </div>
+      </div>
+      <div class="app-slot fill ui" data-ui-cycles="1" data-ui-hover role="img" aria-label={t.workspace.windowLabel}><AppFrame t={t} b={b} /></div>
+    </div>
+  </section>
+
+  <section class="section" id="statement" data-moment="letters-assemble" data-moment-opts='{"spread": 1}' aria-labelledby="statement-h">
+    <div class="wrap">
+      <h2 id="statement-h" class="mo-la__type">{t.statement.h2}</h2>
+      <p class="mo-la__sub t-lead measure">{t.statement.p}</p>
+      <div class="ui mw mw--classify" data-ui="" data-ui-cycles="1" data-ui-hover data-live="classify" role="img" aria-label={t.statement.label}>
+        {classify.map(([eng, stmt, kind, runs]) => (
+          <div class="mw-cl"><img class="brand" src={`${b}brand/${eng}.svg`} alt="" width="16" height="16" loading="lazy" /><code>{stmt}</code><span class={`mw-chip ${runs ? 'mw-chip--ok' : ''}`}>{kind}</span><span class={runs ? 'ok' : 'warn'}>{runs ? t.statement.runs : t.statement.waits}</span></div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="tools" aria-labelledby="tools-h">
+    <div class="wrap">
+      <div class="grid">
+        <div class="span-5 stack-6">
+          <div class="section-head">
+            <h2 id="tools-h">{t.tools.h2}</h2>
+          </div>
+          <div class="tabs" role="tablist" aria-label={t.tools.tablistLabel}>
+            {t.tools.tabs.map((tab, i) => (
+              <button class="tab" type="button" role="tab" id={`tab-${tab.id}`} aria-selected={i === 0 ? 'true' : 'false'} aria-controls={`panel-${tab.id} screen-${tab.id}`}>{tab.label}</button>
+            ))}
+          </div>
+          {t.tools.tabs.map((tab, i) => (
+            <div class="stack-4" role="tabpanel" id={`panel-${tab.id}`} aria-labelledby={`tab-${tab.id}`} hidden={i !== 0}>
+              <p class="t-lead">{tab.p}</p>
+              <a class="link" href={`${L}${tab.href}`}>{tab.link}</a>
+            </div>
+          ))}
+        </div>
+        <div class="frame frame--split frame--lit span-6 start-7">
+          <div class="stage stage--fade-br">
+            {t.tools.tabs.map((tab, i) => (
+              <div class="at-corner to-edge wide" data-ui-cycles="1" data-ui-hover id={`screen-${tab.id}`} hidden={i !== 0} role="img" aria-label={tab.label}>
+                <div class="ui" style="height:100%"><Screens t={t} b={b} which={tab.id} /></div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section ground-surface" id="cli" data-moment="line-carries-colour" data-moment-opts='{"from": "base", "start": 0.25}' aria-labelledby="cli-h">
+    <div class="wrap">
+      <div class="grid">
+        <div class="span-5 stack-5">
+          <h2 id="cli-h">{t.cli.h2}</h2>
+          <p class="t-lead">{t.cli.p}</p>
+          <ul class="rows">
+            {t.cli.facts.map((f) => <li><span class="rows__name">{f}</span></li>)}
+          </ul>
+          <a class="link" href={`${L}docs/reference/agent-cli/`}>{t.cli.link}</a>
+        </div>
+        <div class="span-6 start-7 term-slot ui" data-ui-cycles="1" data-ui-hover><Cli t={t} b={b} /></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="faq" aria-labelledby="faq-h">
+    <div class="wrap">
+      <div class="grid">
+        <div class="span-5 stack-4">
+          <h2 id="faq-h">{t.faq.h2}</h2>
+          <p class="t-lead">{t.faq.muted}</p>
+          <a class="link" href={`${REPO}/issues`}>{t.faq.link}</a>
+        </div>
+        <div class="faq span-6 start-7">
+          {t.faq.items.map(([q, a]) => <div class="faq__item"><h3>{q}</h3><p>{a}</p></div>)}
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="agents" aria-labelledby="agents-h">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 id="agents-h">{t.agents.h2} <span class="muted">{t.agents.muted}</span></h2>
+      </div>
+      <div class="frame frame--lit tools-frame" role="img" aria-label={`${agents.map((a) => a[1]).join(", ")}; ${engines.map((e) => e[1]).join(", ")}`}>
+        <ul class="tools" role="list">
+          {agents.map(([id, name]) => <li><img src={`${b}brand/${id}.svg`} alt="" width="40" height="40" loading="lazy" class={id === 'pi' ? 'on-dark' : undefined}>{name}</li>)}
+          {engines.map(([id, name]) => <li><img src={`${b}brand/${id}.svg`} alt="" width="40" height="40" loading="lazy">{name}</li>)}
+        </ul>
+      </div>
+      <p class="t-lead" style="margin-top:var(--s-6)">{t.agents.p}</p>
+    </div>
+  </section>
+</main>
+</Shell>

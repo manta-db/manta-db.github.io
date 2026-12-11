@@ -1,0 +1,64 @@
+---
+import Bar from './Bar.astro';
+import Approval from './Approval.astro';
+import Icon from './Icon.astro';
+// The whole Manta window: connections, the customers grid, the agent's terminal under it, approvals on the right.
+const { t, b } = Astro.props;
+const m = t.mock;
+const conns = [
+	['postgresql', 'Demo PostgreSQL 16'],
+	['mysql', 'Demo MySQL 8.4'],
+	['mariadb', 'Demo MariaDB 11'],
+	['sqlite', 'Demo SQLite'],
+	['duckdb', 'Demo DuckDB'],
+];
+const rows = [
+	[1, 'Nguyen Van An', 'pro', '{"vip":true,"city":"Hanoi"}', '{vip,early}'],
+	[3, 'Le Minh Chi', 'standard', '{"city":"Danang"}', '{retail}'],
+	[4, 'Pham Hoang Dung', 'pro', '{"city":"Hanoi"}', '{pro,beta}'],
+	[2, 'Tran Thi Binh', 'enterprise', '{"city":"HCMC","seats":25}', '{enterprise}'],
+];
+---
+<div class="mw mw--app" data-ui="" data-live="app">
+	<Bar t={t} b={b} badge="hidden" tabs={[{ label: 'loyalty_points', icon: 'claude-code', on: true }, { label: 'ER · public' }, { label: 'Query' }]} />
+	<div class="mw-body">
+		<div class="mw-side">
+			<div class="mw-side__head"><span>{m.connections}</span><span class="mut"><Icon name="plus" /></span></div>
+			<div class="mw-filter">{m.filterShort}</div>
+			<div class="mw-row"><span class="chev"><Icon name="chev" /></span><span class="star">★</span>{m.favorites}<span class="n">5</span></div>
+			<div class="mw-row is-sel"><span class="chev"><Icon name="down" /></span><img class="brand" src={`${b}brand/postgresql.svg`} alt="" width="16" height="16" loading="lazy" />{conns[0][1]}<span class="star">★</span><span class="dot"></span></div>
+			<div class="mw-row mw-ind" style="--d:1"><span class="chev"><Icon name="down" /></span><Icon name="db" />demo_shop<span class="n">1 tab</span></div>
+			<div class="mw-row mw-ind" style="--d:2"><span class="chev"><Icon name="down" /></span><Icon name="layers" />public</div>
+			<div class="mw-row mw-ind" style="--d:3"><span class="chev"><Icon name="down" /></span><span class="sect">TABLES 4</span></div>
+			{['customers', 'order_items', 'orders', 'products'].map((n) => <div class="mw-row mw-ind" style="--d:4"><Icon name="table" />{n}</div>)}
+			<div class="mw-row mw-ind" style="--d:3"><span class="chev"><Icon name="down" /></span><span class="sect">VIEWS 1</span></div>
+			<div class="mw-row mw-ind" style="--d:4"><Icon name="eye" />v_order_summary</div>
+			<div class="mw-row mw-ind" style="--d:3"><span class="chev"><Icon name="chev" /></span><span class="sect">FUNCTIONS 1</span></div>
+			{conns.slice(1).map(([icon, name]) => <div class="mw-row"><span class="chev"><Icon name="chev" /></span><img class="brand" src={`${b}brand/${icon}.svg`} alt="" width="16" height="16" loading="lazy" />{name}<span class="star">★</span></div>)}
+		</div>
+		<div class="mw-main">
+			<div class="mw-tool"><Icon name="table" /><span class="t">public.customers</span><span>public · 4 rows</span><span class="mw-sp"></span><span class="mw-segbtn"><span class="is-on">{m.data}</span><span>{m.structure}</span></span><Icon name="filter" /><span class="mw-btn mw-btn--line">+ Row</span><span class="mw-chip">○ {m.approvalRequired}</span></div>
+			<div class="mw-grid">
+				<table>
+					<thead><tr><th>#</th><th><span class="pk">⚷</span>id<i>bigint</i></th><th>name<i>text</i></th><th class="c-y">tier<i>text</i></th><th class="c-new" data-k="col">loyalty_points<i>int4</i></th></tr></thead>
+					<tbody>{rows.map((r, i) => <tr><td>{i + 1}</td><td class="r">{r[0]}</td><td>{r[1]}</td><td class="c-y">{r[2]}</td><td class="c-new" data-k="col">0</td></tr>)}</tbody>
+				</table>
+			</div>
+			<div class="mw-foot"><b>{m.rowsInfo}</b><span>{m.perPage}</span></div>
+			<div class="mw-term">
+				<div class="mw-term__head"><img class="brand" src={`${b}brand/claude-code.svg`} alt="" width="16" height="16" loading="lazy" /><b>Claude Code</b><span class="mut">Demo PostgreSQL 16 · demo_shop</span><span class="mw-chip">○ {m.approvalRequired}</span><span class="mw-chip mw-chip--blue">● {m.local}</span></div>
+				<div class="mw-term__body">
+					<div class="mw-prompt">› {m.prompt}</div>
+					<div><b>{m.submitting}</b></div>
+					<div class="cmd">$ <b>manta mutate</b> "ALTER TABLE customers ADD COLUMN loyalty_points integer DEFAULT 0" --reason "Track loyalty points"</div>
+					<div class="ok" data-k="ok">executed (0 rows affected)</div>
+					<div class="mw-dock is-gone" data-k="dock"><span class="warn">❚❚</span>ALTER TABLE customers ADD COLUMN loyalty_points<span class="mw-btn mw-btn--line" data-k="review">{m.review}</span></div>
+				</div>
+			</div>
+		</div>
+		<div class="mw-right">
+			<div class="mw-right__head">{m.approvals}<span class="mut is-gone" data-k="count">{m.waitingCount}</span><span class="x"><Icon name="x" /></span></div>
+			<Approval t={t} done />
+		</div>
+	</div>
+</div>

@@ -1,0 +1,27 @@
+---
+// A real manta CLI session, in the flags and exit codes README.md documents.
+const { t, b } = Astro.props;
+---
+<div class="mw mw--cli" data-ui="" data-live="cli" role="img" aria-label={t.cli.termLabel}>
+	<div class="mw-bar"><span class="mw-tab is-on"><img class="brand" src={`${b}brand/codex.svg`} alt="" width="16" height="16" loading="lazy" />Codex · Demo PostgreSQL 16</span></div>
+	<div class="mw-term" style="margin:0;border:0;border-radius:0;grid-template-rows:minmax(0,1fr)">
+		<div class="mw-term__body">
+			<div><span class="acc">$</span> manta status</div>
+			<div class="mut">connection: Demo PostgreSQL 16<br />engine: Postgres<br />database: demo_shop<br />access_mode: ApprovalRequired</div>
+			<div class="gap"></div>
+			<div><span class="acc">$</span> manta schema customers</div>
+			<div class="mut">table public.customers<br />&nbsp;&nbsp;id bigint PK NOT NULL<br />&nbsp;&nbsp;tier text NOT NULL</div>
+			<div class="gap"></div>
+			<div><span class="acc">$</span> manta query "SELECT id, name, tier FROM customers WHERE id = 3"</div>
+			<div class="mut">id&nbsp;&nbsp;name&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;tier<br />--&nbsp;&nbsp;-----------&nbsp;&nbsp;--------<br />3&nbsp;&nbsp;&nbsp;Le&nbsp;Minh&nbsp;Chi&nbsp;&nbsp;standard<br />(1&nbsp;row,&nbsp;2&nbsp;ms)</div>
+			<div class="gap"></div>
+			<div><span class="acc">$</span> manta mutate "UPDATE customers SET tier = 'pro' WHERE id = 3" \</div>
+			<div>&nbsp;&nbsp;&nbsp;&nbsp;--reason "Upgrade after the annual plan payment" \</div>
+			<div>&nbsp;&nbsp;&nbsp;&nbsp;--preview "SELECT id, tier FROM customers WHERE id = 3"</div>
+			<div class="warn">still waiting for human approval; run: manta wait 7f3c2a1e-…</div>
+			<div class="gap"></div>
+			<div><span class="acc">$</span> manta wait 7f3c2a1e-…</div>
+			<div class="ok">executed (1 rows affected)</div>
+		</div>
+	</div>
+</div>

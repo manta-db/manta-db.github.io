@@ -1,0 +1,173 @@
+---
+import { strings, RELEASES, REPO, type Lang } from '../i18n/landing';
+// The page shell every site page outside Starlight shares: head, the kit's stylesheets and palette,
+// the nav, the closing band and footer, the kit's scripts. `path` is the page under the language root
+// ('' for the home page, 'features/' for the features page).
+interface Props { lang: Lang; path?: string; title: string; description: string }
+const { lang, path = '', title, description } = Astro.props;
+const t = strings[lang];
+const b = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const L = lang === 'vi' ? `${b}vi/` : b;
+const other = lang === 'vi' ? b : `${b}vi/`;
+const H = path ? L : '';   // home anchors: in place on the home page, through the home page elsewhere
+const docs = `${L}docs/start/introduction/`;
+const arrow = '<svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true"><path class="m-arrow__stem" d="M1 6h8"/><path class="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5"/></svg>';
+const year = 2026;
+---
+<!doctype html>
+<html lang={t.htmlLang} data-type="software" data-radius="soft" data-ground="sky" data-buttons="tonal" data-motion>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>{title}</title>
+<meta name="description" content={description}>
+<meta property="og:type" content="website">
+<meta property="og:title" content={title}>
+<meta property="og:description" content={description}>
+<meta property="og:image" content={new URL(`${b}share.jpg`, Astro.site).href}>
+<link rel="canonical" href={new URL(L + path, Astro.site).href}>
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href={`${b}favicon.png`} type="image/png">
+<meta name="theme-color" content="#0e0f11">
+<link rel="alternate" hreflang="en" href={new URL(b + path, Astro.site).href}>
+<link rel="alternate" hreflang="vi" href={new URL(`${b}vi/${path}`, Astro.site).href}>
+<meta name="site-kind" content="software">
+<meta name="page-type" content="software">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Epilogue:wght@400..700&family=JetBrains+Mono:wght@400..500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href={`${b}assets/system.css`}>
+<link rel="stylesheet" href={`${b}assets/ui/cards.css`}>
+<link rel="stylesheet" href={`${b}assets/motion/motion.css`}>
+<link rel="stylesheet" href={`${b}assets/backgrounds/backgrounds.css`}>
+<link rel="stylesheet" href={`${b}assets/layout/layout.css`}>
+<link rel="stylesheet" href={`${b}assets/icons/icon.css`}>
+<style is:inline>
+:root {
+  /* herdr.dev's colours: a near-black page, white type, grey second halves, a white main button */
+  --p-bg: #0e0f11; --p-surface: #18191c; --p-ink: #ffffff; --p-muted: #8b9099;
+  --p-accent: #ffffff; --p-accent-ink: #0e0f11; --p-action: #ffffff; --p-action-ink: #0e0f11;
+  --p-inv-bg: #141518; --p-inv-surface: #1d1f23; --p-inv-ink: #ffffff; --p-inv-muted: #8b9099;
+  --p-inv-accent: #ffffff; --p-inv-accent-ink: #0e0f11; --p-inv-action: #ffffff; --p-inv-action-ink: #0e0f11;
+  --font-display: "Epilogue", system-ui, sans-serif;
+  --font-text: "Epilogue", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  --display-weight: 400;
+  --display-tracking: -0.035em;
+  --display-tracking-xl: -0.045em;
+  --ly-scale: 0.97;
+}
+/* the lit ground in herdr's raised grey, so panels read as a step up from the page, not a pale slab */
+html[data-ground="sky"] { --ground-bg: #18191c; --ground-surface: #1d1f23; --ground-ink: #ffffff; --ground-muted: #8b9099; --ground-accent: #ffffff; }
+</style>
+<link rel="stylesheet" href={`${b}assets/ui/base.css`}>
+<link rel="stylesheet" href={`${b}css/manta-mock.css`}>
+<script is:inline>document.documentElement.classList.add('m-enter');setTimeout(()=>document.documentElement.classList.add('m-enter-done'),700)</script>
+<script is:inline src={`${b}assets/backgrounds/backgrounds.js`}></script>
+<script is:inline>document.documentElement.classList.add('mo-js');setTimeout(()=>document.documentElement.classList.add('mo-safe'),2500)</script>
+<slot name="head" />
+</head>
+<body>
+<!-- type: software
+     deal: hero centred, nav nav-mega, close close-type, footer footer-statement, rhythm space, buttons tonal,
+     mark: the client's own logo (manta-128.png), ground sky, palette white-link-blue, type epilogue,
+     effect grain-gradient in the hero window
+     moments: letters-assemble (#statement, the safety rule set large), line-carries-colour (#cli, onto the surface ground) -->
+<header class="nav">
+  <div class="wrap nav__bar">
+    <a class="skip-link" href="#top">{t.skip}</a>
+    <a class="nav__logo" href={path ? L : '#top'}><img src={`${b}favicon.png`} alt="" width="28" height="28">Manta</a>
+    <nav class="nav__links" aria-label="Main">
+      <div class="nav__item">
+        <a class="nav__link" href={`${H}#workspace`}>{t.nav.product} <svg class="chev" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5l3 3 3-3" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+        <div class="nav__menu">
+          <div class="wrap grid">
+            <div class="menu-col span-3">
+              <p class="t-label">{t.nav.groupWork}</p>
+              <a href={`${H}#workspace`}>{t.nav.links.workspace[0]}<span>{t.nav.links.workspace[1]}</span></a>
+              <a href={`${H}#tools`}>{t.nav.links.tools[0]}<span>{t.nav.links.tools[1]}</span></a>
+              <a href={`${H}#agents`}>{t.nav.links.agents[0]}<span>{t.nav.links.agents[1]}</span></a>
+            </div>
+            <div class="menu-col span-3">
+              <p class="t-label">{t.nav.groupSafety}</p>
+              <a href={`${H}#statement`}>{t.nav.links.statement[0]}<span>{t.nav.links.statement[1]}</span></a>
+              <a href={`${H}#cli`}>{t.nav.links.cli[0]}<span>{t.nav.links.cli[1]}</span></a>
+              <a href={`${H}#faq`}>{t.nav.links.faq[0]}<span>{t.nav.links.faq[1]}</span></a>
+            </div>
+            <a class="menu-card span-3 start-10" href={`${L}changelog/`}>
+              <div class="panel frame--lit"><div class="stage stage--fade-br"><div class="at-corner" style="--ax:24px;--ay:24px"><div class="ui mw" data-ui="" style="width:300px;grid-template-rows:1fr;font-size:12px" role="img" aria-label={t.hero.windowLabel}><div class="mw-right" style="padding:10px"><div class="mw-card" style="gap:6px"><div class="mw-card__head"><b>{t.mock.writeApproval}</b><span class="ddl">DDL</span></div><pre class="mw-sql"><span class="k">ALTER TABLE</span> customers …</pre></div></div></div></div></div></div>
+              <span class="t-card">{t.nav.cardTitle}</span>
+              <span class="t-small muted">{t.nav.cardLine}</span>
+            </a>
+          </div>
+        </div>
+      </div>
+      <div class="nav__item"><a class="nav__link" href={`${L}features/`} aria-current={path === 'features/' ? 'page' : undefined}>{t.nav.features}</a></div>
+      <div class="nav__item"><a class="nav__link" href={`${L}databases/`} aria-current={path === 'databases/' ? 'page' : undefined}>{t.nav.databases}</a></div>
+      <div class="nav__item"><a class="nav__link" href={docs}>{t.nav.docs}</a></div>
+      <div class="nav__item"><a class="nav__link" href={`${L}blog/`}>{t.nav.blog}</a></div>
+      <div class="nav__item"><a class="nav__link" href={`${L}changelog/`}>{t.nav.changelog}</a></div>
+    </nav>
+    <div class="nav__actions">
+      <a class="nav__link" href={other + path} hreflang={lang === 'vi' ? 'en' : 'vi'} aria-label={t.nav.langSwitchLabel}>{t.nav.langSwitch}</a>
+      <a class="btn btn--primary" href={RELEASES}>{t.primary}</a>
+    </div>
+    <button class="nav__toggle" type="button" aria-expanded="false" aria-label={t.menu}>
+      <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M2 5h14M2 13h14" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+    </button>
+  </div>
+</header>
+
+<slot />
+
+
+<footer class="footer closing footer--statement" id="contact" aria-labelledby="close-h">
+  <div class="wrap">
+    <div class="closing__cta close--type">
+      <div class="section-head">
+        <h2 id="close-h">{t.close.h2}</h2>
+        <p class="t-small muted">{t.close.p}</p>
+      </div>
+      <a class="btn btn--primary btn--xl btn--wide" href={RELEASES}>{t.primary}<Fragment set:html={arrow} /></a>
+    </div>
+    <div class="closing__links">
+      <div class="grid">
+        <div class="span-4 stack-4">
+          <a class="nav__logo" href={path ? L : '#top'}><img src={`${b}favicon.png`} alt="" width="28" height="28" loading="lazy">Manta</a>
+          <p class="footer__lede">{t.footer.lede}</p>
+        </div>
+        <div class="span-2 start-7 footer__col"><h3>{t.footer.cols.product}</h3><ul>
+          <li><a href={`${L}features/`}>{t.footer.links.features}</a></li>
+          <li><a href={`${L}databases/`}>{t.footer.links.databases}</a></li>
+          <li><a href={`${H}#workspace`}>{t.footer.links.workspace}</a></li>
+          <li><a href={`${H}#tools`}>{t.footer.links.approvals}</a></li>
+          <li><a href={`${H}#agents`}>{t.footer.links.agents}</a></li>
+          <li><a href={`${H}#cli`}>{t.footer.links.cli}</a></li>
+        </ul></div>
+        <div class="span-2 footer__col"><h3>{t.footer.cols.resources}</h3><ul>
+          <li><a href={docs}>{t.footer.links.docs}</a></li>
+          <li><a href={`${L}changelog/`}>{t.footer.links.changelog}</a></li>
+          <li><a href={`${L}blog/`}>{t.footer.links.blog}</a></li>
+        </ul></div>
+        <div class="span-2 footer__col"><h3>{t.footer.cols.project}</h3><ul>
+          <li><a href={REPO}>{t.footer.links.github}</a></li>
+          <li><a href={RELEASES}>{t.footer.links.releases}</a></li>
+          <li><a href={`${REPO}/blob/main/CONTRIBUTING.md`}>{t.footer.links.contributing}</a></li>
+          <li><a href={`${REPO}/blob/main/TRADEMARKS.md`}>{t.footer.links.trademarks}</a></li>
+        </ul></div>
+      </div>
+      <div class="footer__legal">
+        <span>&copy; {year} {t.footer.legal} &nbsp; AGPL-3.0-or-later</span>
+        <div class="socials"></div>
+        <span class="credits">{t.footer.marks}</span>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<script type="module" is:inline src={`${b}assets/system.js`}></script>
+<script type="module" is:inline src={`${b}assets/motion/motion.js`}></script>
+<script type="module" is:inline src={`${b}assets/layout/layout.js`}></script>
+<script type="module" is:inline src={`${b}js/manta-live.js`}></script>
+</body>
+</html>

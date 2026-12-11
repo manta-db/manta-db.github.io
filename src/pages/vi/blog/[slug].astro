@@ -1,0 +1,12 @@
+---
+import { getCollection } from 'astro:content';
+import BlogPost from '../../../components/site/BlogPost.astro';
+import { slugOf, langOf } from '../../../components/site/ui';
+
+export async function getStaticPaths() {
+	const posts = await getCollection('blog', (e) => langOf(e.id) === 'vi');
+	return posts.map((entry) => ({ params: { slug: slugOf(entry.id) }, props: { entry } }));
+}
+const { entry } = Astro.props;
+---
+<BlogPost entry={entry} lang="vi" />

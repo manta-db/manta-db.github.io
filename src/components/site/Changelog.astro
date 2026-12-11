@@ -1,0 +1,22 @@
+---
+import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
+import { getCollection, render } from 'astro:content';
+import { ui, slugOf, langOf, fmtDate } from './ui';
+import type { Lang } from '../../i18n/landing';
+
+const { lang } = Astro.props as { lang: Lang };
+const w = ui[lang];
+const entries = (await getCollection('changelog', (e) => langOf(e.id) === lang)).sort((a, b) => +b.data.date - +a.data.date);
+const rendered = await Promise.all(entries.map(async (e) => ({ e, ...(await render(e)) })));
+const headings = entries.map((e) => ({ depth: 2, slug: slugOf(e.id), text: e.data.title }));
+---
+<StarlightPage frontmatter={{ title: w.changelogTitle, description: w.changelogDesc }} headings={headings}>
+	<p>{w.changelogDesc}</p>
+	{rendered.map(({ e, Content }) => (
+		<section class="changelog-entry">
+			<h2 id={slugOf(e.id)}>{e.data.title}</h2>
+			<p class="post-date"><time datetime={e.data.date.toISOString().slice(0, 10)}>{fmtDate(e.data.date, lang)}</time> · {w.weekOf} {e.data.version}</p>
+			<Content />
+		</section>
+	))}
+</StarlightPage>

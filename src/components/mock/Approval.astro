@@ -1,0 +1,19 @@
+---
+import Icon from './Icon.astro';
+// The approval card as the app's drawer draws it (crates/manta-app/src/views/approval_drawer.rs);
+// its status line reads as state.rs card_status words it: the agent waiting, then the outcome.
+const { t, done = false } = Astro.props;
+const m = t.mock;
+---
+<div class={done ? 'mw-card is-done' : 'mw-card'} data-k="card" data-wait={m.waitLeft} data-done={m.done}>
+	<div class="mw-card__head"><Icon name="shield" /><b>{m.writeApproval}</b><span class="ddl">DDL</span><span class="exp">{m.expires}</span></div>
+	<div class="mw-card__why">{m.reason}</div>
+	<pre class="mw-sql"><span class="k">ALTER TABLE</span> public.customers <span class="k">ADD COLUMN</span> loyalty_points <span class="ty">integer</span> <span class="k">DEFAULT</span> <span class="n">0</span></pre>
+	<span class="mut">{m.preview}</span>
+	<div class="mw-card__acts">
+		<span class="wait"><i class="mw-live"></i><span data-k="status">{done ? m.done : m.waiting}</span></span>
+		<span class="mw-btn mw-btn--danger">{m.reject}</span>
+		<span class="mw-btn mw-btn--line"><Icon name="edit" />{m.editRun}</span>
+		<span class="mw-btn mw-btn--blue" data-k="approve"><Icon name="play" />{m.approveRun}</span>
+	</div>
+</div>

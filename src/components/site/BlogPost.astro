@@ -1,0 +1,13 @@
+---
+import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
+import { render } from 'astro:content';
+import { ui, fmtDate } from './ui';
+
+const { entry, lang } = Astro.props;
+const { Content, headings } = await render(entry);
+const w = ui[lang as 'en' | 'vi'];
+---
+<StarlightPage frontmatter={{ title: entry.data.title, description: entry.data.description }} headings={headings}>
+	<p class="post-date"><time datetime={entry.data.date.toISOString().slice(0, 10)}>{fmtDate(entry.data.date, lang)}</time> · {w.by} {entry.data.author}</p>
+	<Content />
+</StarlightPage>

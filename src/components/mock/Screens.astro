@@ -1,0 +1,88 @@
+---
+import Bar from './Bar.astro';
+import Approval from './Approval.astro';
+import Icon from './Icon.astro';
+// One window per tab of the tools tour: the approval card, the SQL editor, the EXPLAIN tree, the ER diagram.
+const { t, b, which } = Astro.props;
+const m = t.mock;
+const results = [
+	['Tran Thi Binh', 'enterprise', 1, '10350000'],
+	['Nguyen Van An', 'pro', 1, '2540000'],
+	['Pham Hoang Dung', 'pro', 1, '1450000'],
+	['Le Minh Chi', 'standard', 1, '690000'],
+];
+---
+{which === 'review' && (
+	<div class="mw mw--screen mw--approve" data-ui="" data-live="review">
+		<Bar t={t} b={b} badge="hidden" tabs={[{ label: 'loyalty_points', icon: 'claude-code', on: true }]} />
+		<div class="mw-body">
+			<div class="mw-side"></div>
+			<div class="mw-main"></div>
+			<div class="mw-right">
+				<div class="mw-right__head">{m.approvals}<span class="mut is-gone" data-k="count">{m.waitingCount}</span><span class="x"><Icon name="x" /></span></div>
+				<Approval t={t} done />
+			</div>
+		</div>
+	</div>
+)}
+{which === 'query' && (
+	<div class="mw mw--screen" data-ui="" data-live="query">
+		<Bar t={t} b={b} panel="none" badge={false} tabs={[{ label: 'Query', on: true }]} />
+		<div class="mw-body">
+			<div class="mw-side"></div>
+			<div class="mw-main" style="grid-template-rows: 34px auto 32px minmax(0,1fr)">
+				<div class="mw-tool"><Icon name="doc" /><span class="t">Query</span><span class="mw-sp"></span><span class="mw-btn mw-btn--blue" data-k="run"><Icon name="play" />{m.run}</span><span class="mw-btn">{m.explain}</span><span class="mw-btn">{m.format}</span><span class="mw-btn">{m.save}</span></div>
+				<div class="mw-editor">
+					<div data-l="1"><span><span class="k">select</span> c.name, c.tier, <span class="f">count</span>(o.id) <span class="k">as</span> orders, <span class="f">sum</span>(o.total) <span class="k">as</span> revenue</span></div>
+					<div data-l="2"><span><span class="k">from</span> customers c <span class="k">left join</span> orders o <span class="k">on</span> o.customer_id = c.id</span></div>
+					<div data-l="3"><span><span class="k">group by</span> <span class="n">1</span>, <span class="n">2</span> <span class="k">order by</span> revenue <span class="k">desc nulls last</span>;</span></div>
+				</div>
+				<div class="mw-subtabs"><span class="is-on">{m.results} 4</span><span>{m.charts}</span><span>{m.explain}</span><span>{m.history}</span></div>
+				<div class="mw-grid">
+					<table>
+						<thead><tr><th>#</th><th>name<i>text</i></th><th>tier<i>text</i></th><th>orders<i>int8</i></th><th>revenue<i>int8</i></th></tr></thead>
+						<tbody>{results.map((r, i) => <tr><td>{i + 1}</td><td>{r[0]}</td><td>{r[1]}</td><td class="r">{r[2]}</td><td class="r">{r[3]}</td></tr>)}</tbody>
+					</table>
+				</div>
+			</div>
+		</div>
+	</div>
+)}
+{which === 'plan' && (
+	<div class="mw mw--screen" data-ui="" data-live="plan">
+		<Bar t={t} b={b} panel="none" badge={false} tabs={[{ label: 'Query', on: true }]} />
+		<div class="mw-body">
+			<div class="mw-side"></div>
+			<div class="mw-main" style="grid-template-rows: 32px 34px minmax(0,1fr)">
+				<div class="mw-subtabs"><span>{m.results} 4</span><span>{m.charts}</span><span class="is-on">{m.explain}</span><span>{m.history}</span></div>
+				<div class="mw-tool"><span class="mw-segbtn"><span class="is-on">{m.diagram}</span><span>{m.tree}</span><span>{m.raw}</span></span></div>
+				<div class="mw-canvas">
+					<svg class="links" aria-hidden="true"><path d="M180 76v24" /><path d="M180 160v24" /><path d="M180 244l-80 24" /><path d="M180 244l90 24" /></svg>
+					<div class="mw-node" style="left:96px;top:16px"><b>Sort</b><span>53.8..54.3 · {m.estRows} 200</span><em>{m.costShare} 16%</em></div>
+					<div class="mw-node" style="left:96px;top:100px"><b>Aggregate</b><span>44.2..46.3 · {m.estRows} 200</span><em>{m.costShare} 16%</em></div>
+					<div class="mw-node" style="left:96px;top:184px"><b>Hash Join</b><span>10.8..37.4 · {m.estRows} 400</span><em>{m.costShare} 12%</em></div>
+					<div class="mw-node mw-node--hot" style="left:16px;top:268px"><b>Seq Scan · orders</b><span>0.0..20.0 · {m.estRows} 1000</span><em>{m.costShare} 37%</em></div>
+					<div class="mw-node mw-node--ok" style="left:200px;top:268px"><b>Hash · customers</b><span>12.5..12.5 · {m.estRows} 200</span><em>{m.costShare} 19%</em></div>
+				</div>
+			</div>
+		</div>
+	</div>
+)}
+{which === 'schema' && (
+	<div class="mw mw--screen" data-ui="" data-live="schema">
+		<Bar t={t} b={b} panel="none" badge={false} tabs={[{ label: 'ER · public', on: true }]} />
+		<div class="mw-body">
+			<div class="mw-side"></div>
+			<div class="mw-main" style="grid-template-rows: 34px minmax(0,1fr)">
+				<div class="mw-tool"><Icon name="tree" /><span class="t">ER · public</span><span class="mw-sp"></span><span class="mw-segbtn"><span>{m.allCols}</span><span class="is-on">{m.keys}</span></span><span class="mw-btn">{m.autoLayout}</span><span class="mw-btn">{m.export} ▾</span></div>
+				<div class="mw-canvas">
+					<svg class="links" aria-hidden="true"><path d="M204 86c48 0 48 26 96 26" /><path d="M394 160v64" /><path d="M204 274c48 0 48 30 96 30" /></svg>
+					<div class="mw-er" style="left:16px;top:40px"><b>customers</b><span><i>PK</i>id<em>bigint</em></span><small>{m.moreCols(6)}</small></div>
+					<div class="mw-er" style="left:300px;top:30px"><b>orders</b><span><i>PK</i>id<em>bigint</em></span><span><i class="fk">FK</i>customer_id<em>bigint</em></span><small>{m.moreCols(4)}</small></div>
+					<div class="mw-er" style="left:300px;top:224px"><b>order_items</b><span><i>PK</i>id<em>bigint</em></span><span><i class="fk">FK</i>order_id<em>bigint</em></span><span><i class="fk">FK</i>product_id<em>bigint</em></span><small>{m.moreCols(2)}</small></div>
+					<div class="mw-er" style="left:16px;top:228px"><b>products</b><span><i>PK</i>id<em>bigint</em></span><small>{m.moreCols(4)}</small></div>
+				</div>
+			</div>
+		</div>
+	</div>
+)}

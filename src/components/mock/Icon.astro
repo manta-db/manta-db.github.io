@@ -1,0 +1,29 @@
+---
+// Small line icons drawn like the app's own (Lucide-style strokes); decorative only.
+const P: Record<string, string> = {
+	search: '<circle cx="7" cy="7" r="4.5"/><path d="m10.5 10.5 3 3"/>',
+	table: '<rect x="2" y="2.5" width="12" height="11" rx="1.5"/><path d="M2 6.5h12M6 6.5v7"/>',
+	db: '<ellipse cx="8" cy="4" rx="5" ry="2"/><path d="M3 4v8c0 1.1 2.2 2 5 2s5-.9 5-2V4M3 8c0 1.1 2.2 2 5 2s5-.9 5-2"/>',
+	layers: '<path d="m8 2 6 3-6 3-6-3 6-3Z"/><path d="m2 8 6 3 6-3M2 11l6 3 6-3"/>',
+	eye: '<path d="M1.5 8S4 3.5 8 3.5 14.5 8 14.5 8 12 12.5 8 12.5 1.5 8 1.5 8Z"/><circle cx="8" cy="8" r="2"/>',
+	fn: '<rect x="2.5" y="2.5" width="11" height="11" rx="1.5"/><path d="M9.5 5.5h-1a1 1 0 0 0-1 1v5M6 8h3"/>',
+	chev: '<path d="m6 4 4 4-4 4"/>',
+	down: '<path d="m4 6 4 4 4-4"/>',
+	play: '<path d="M5 3.5v9l7-4.5-7-4.5Z"/>',
+	shield: '<path d="M8 1.8 13 4v4c0 3-2.2 5.4-5 6.2C5.2 13.4 3 11 3 8V4l5-2.2Z"/>',
+	filter: '<path d="M2 3h12l-4.5 5.5V13l-3-1.5v-3L2 3Z"/>',
+	cols: '<rect x="2" y="2.5" width="12" height="11" rx="1.5"/><path d="M6 2.5v11M10 2.5v11"/>',
+	plus: '<path d="M8 3v10M3 8h10"/>',
+	x: '<path d="m4 4 8 8M12 4l-8 8"/>',
+	min: '<path d="M3 8h10"/>',
+	max: '<rect x="3.5" y="3.5" width="9" height="9" rx="1"/>',
+	folder: '<path d="M2 4.5A1.5 1.5 0 0 1 3.5 3h3l1.5 1.5h4.5A1.5 1.5 0 0 1 14 6v5.5a1.5 1.5 0 0 1-1.5 1.5h-9A1.5 1.5 0 0 1 2 11.5v-7Z"/>',
+	doc: '<path d="M4 2.5h5l3 3v8H4z"/><path d="M9 2.5v3h3"/>',
+	gear: '<circle cx="8" cy="8" r="2"/><path d="M8 1.5v2M8 12.5v2M1.5 8h2M12.5 8h2M3.4 3.4l1.4 1.4M11.2 11.2l1.4 1.4M3.4 12.6l1.4-1.4M11.2 4.8l1.4-1.4"/>',
+	tree: '<circle cx="4" cy="4" r="1.5"/><circle cx="12" cy="4" r="1.5"/><circle cx="8" cy="12" r="1.5"/><path d="M4 5.5v1A1.5 1.5 0 0 0 5.5 8h5A1.5 1.5 0 0 0 12 6.5v-1M8 8v2.5"/>',
+	edit: '<path d="M10.5 2.5 13.5 5.5 6 13H3v-3l7.5-7.5Z"/>',
+	key: '<circle cx="5.5" cy="10.5" r="2.5"/><path d="m7.5 8.5 5-5M11 5l1.5 1.5"/>',
+};
+const { name } = Astro.props;
+---
+<svg class="ic" viewBox="0 0 16 16" aria-hidden="true" set:html={P[name]} />

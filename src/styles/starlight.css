@@ -1,0 +1,34 @@
+/* Starlight theme tuned to the landing page: Epilogue text, JetBrains Mono code, herdr.dev's colours
+   (a near-black page, a grey scale with a slight blue cast, white for the current item and links). */
+@import url('https://fonts.googleapis.com/css2?family=Epilogue:wght@400..700&family=JetBrains+Mono:wght@400..500&display=swap');
+
+:root {
+	--sl-font: 'Epilogue', system-ui, sans-serif;
+	--sl-font-mono: 'JetBrains Mono', ui-monospace, monospace;
+}
+/* dark only: this file is unlayered, so a :root grey scale would also override Starlight's light theme */
+:root[data-theme='dark'] {
+	--sl-color-white: #ffffff;
+	--sl-color-gray-1: #eeeeee;
+	--sl-color-gray-2: #c9cbd0;
+	--sl-color-gray-3: #8b9099;
+	--sl-color-gray-4: #62666e;
+	--sl-color-gray-5: #3a3d43;
+	--sl-color-gray-6: #18191c;
+	--sl-color-black: #0e0f11;
+	--sl-color-accent-low: #1d1f23;
+	--sl-color-accent: #ffffff;
+	--sl-color-accent-high: #ffffff;
+}
+:root[data-theme='light'] {
+	--sl-color-accent-low: #e9eaec;
+	--sl-color-accent: #0e0f11;
+	--sl-color-accent-high: #0e0f11;
+}
+
+/* blog and changelog lists */
+.post-date { color: var(--sl-color-gray-3); font-size: var(--sl-text-sm); }
+.post-list { display: grid; gap: 2rem; margin-top: 2rem; }
+.post-item h2 { margin-top: 0.25rem; font-size: var(--sl-text-h3); }
+.post-item h2 a { text-decoration: none; }
+.changelog-entry + .changelog-entry { margin-top: 3rem; padding-top: 2rem; border-top: 1px solid var(--sl-color-hairline); }

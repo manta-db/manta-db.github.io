@@ -1,0 +1,23 @@
+---
+import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
+import { getCollection } from 'astro:content';
+import { ui, slugOf, langOf, fmtDate } from './ui';
+import type { Lang } from '../../i18n/landing';
+
+const { lang } = Astro.props as { lang: Lang };
+const w = ui[lang];
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/') + (lang === 'vi' ? 'vi/' : '');
+const posts = (await getCollection('blog', (e) => langOf(e.id) === lang)).sort((a, b) => +b.data.date - +a.data.date);
+---
+<StarlightPage frontmatter={{ title: w.blogTitle, description: w.blogDesc, tableOfContents: false }}>
+	<p>{w.blogDesc}</p>
+	<div class="post-list">
+		{posts.map((p) => (
+			<article class="post-item">
+				<p class="post-date"><time datetime={p.data.date.toISOString().slice(0, 10)}>{fmtDate(p.data.date, lang)}</time></p>
+				<h2><a href={`${base}blog/${slugOf(p.id)}/`}>{p.data.title}</a></h2>
+				<p>{p.data.description}</p>
+			</article>
+		))}
+	</div>
+</StarlightPage>

@@ -1,0 +1,178 @@
+---
+import Bar from './Bar.astro';
+import Icon from './Icon.astro';
+import { supported } from '../../i18n/databases';
+// The windows only the features and databases pages draw: agent panes, staged grid edits, compare and sync, the
+// connection form, the theme picker, the engine picker. Labels and colours follow the app (connection_form.rs,
+// row_ops.rs, compare_sync.rs, theme_catalog.rs, engine_picker.rs; SQL Server's tile is the app's fallback badge).
+const { t, b, which } = Astro.props;
+const agents = [
+	['claude-code', 'Claude Code', 'work', 'Working'],
+	['codex', 'Codex', 'need', 'Needs you'],
+	['gemini-color', 'Gemini CLI', 'done', 'Done'],
+	['opencode', 'OpenCode', 'idle', 'Idle'],
+];
+const rows = [
+	[1, 'Nguyen Van An', 'pro', ''],
+	[3, 'Le Minh Chi', 'standard', 'ed'],
+	[4, 'Pham Hoang Dung', 'pro', 'del'],
+	[2, 'Tran Thi Binh', 'enterprise', ''],
+];
+const objects = [
+	['table', 'customers', 'Different', 'warn', true],
+	['table', 'loyalty_rewards', 'Only Source', 'src', true],
+	['view', 'v_order_summary', 'Identical', 'same', false],
+	['function', 'order_total', 'Different', 'warn', true],
+	['table', 'legacy_carts', 'Only Target', 'dst', false],
+];
+// panel, accent, success, warning, danger
+const themes = [
+	['Manta Dark', ['#161b22', '#58a6ff', '#3fb950', '#d29922', '#f85149']],
+	['Tokyo Night', ['#1a1b26', '#7aa2f7', '#9ece6a', '#e0af68', '#f7768e']],
+	['Catppuccin Mocha', ['#1e1e2e', '#89b4fa', '#a6e3a1', '#f9e2af', '#f38ba8']],
+	['Nord', ['#2e3440', '#88c0d0', '#a3be8c', '#ebcb8b', '#e68992']],
+];
+---
+{which === 'agents' && (
+	<div class="mw mw--screen mw--agents" data-ui="" data-live="agents">
+		<Bar t={t} b={b} panel="none" badge={false} tabs={[{ label: 'Claude Code', icon: 'claude-code', on: true }]} />
+		<div class="mw-body">
+			<div class="mw-side">
+				<div class="mw-side__head">Agents<span class="mut">4</span></div>
+				{agents.map(([id, name, st, label]) => (
+					<div class={id === 'claude-code' ? 'mw-row is-sel' : 'mw-row'}><img class="brand" src={`${b}brand/${id}.svg`} alt="" width="16" height="16" loading="lazy" />{name}<span class={`mw-st mw-st--${st}`} data-k={id === 'claude-code' ? 'st' : undefined}>{label}</span></div>
+				))}
+			</div>
+			<div class="mw-main">
+				<div class="mw-term">
+					<div class="mw-term__head"><img class="brand" src={`${b}brand/claude-code.svg`} alt="" width="16" height="16" loading="lazy" /><b>Claude Code</b><span class="mut">Demo PostgreSQL 16 · demo_shop</span><span class="mw-chip mw-chip--grey">repo</span></div>
+					<div class="mw-term__body">
+						<div><span class="mw-you">› Which customers ordered nothing in the last 90 days?</span></div>
+						<div data-k="l"><span class="acc">●</span> <b>manta query</b> <span class="mut">"select c.name, c.tier from customers c left join orders o …"</span></div>
+						<div class="mw-out" data-k="l"><span>name</span><span>tier</span><span>---------------</span><span>--------</span><span>Le Minh Chi</span><span>standard</span><span>Pham Hoang Dung</span><span>pro</span><span class="mut">(2 rows, 3 ms)</span></div>
+						<div data-k="l"><span class="acc">●</span> Two customers: Le Minh Chi and Pham Hoang Dung. Both last ordered in July.</div>
+						<div data-k="spin"><span class="mw-glyph">✻</span> <span class="mw-shim">Working…</span></div>
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+)}
+{which === 'grid' && (
+	<div class="mw mw--screen mw--staged" data-ui="" data-live="grid">
+		<Bar t={t} b={b} panel="none" badge={false} tabs={[{ label: 'customers', on: true }]} />
+		<div class="mw-body">
+			<div class="mw-main">
+				<div class="mw-tool"><Icon name="table" /><span class="t" style="color:var(--m-text)">public.customers</span><span>public · 4 rows</span><span class="mw-sp"></span><span class="mw-segbtn"><span class="is-on">Data</span><span>Structure</span></span><Icon name="filter" /><span class="mw-btn mw-btn--line"><Icon name="plus" />Row</span></div>
+				<div class="mw-grid">
+					<table>
+						<thead><tr><th>#</th><th><span class="pk">⚷</span>id<i>bigint</i></th><th>name<i>text</i></th><th>tier<i>text</i></th></tr></thead>
+						<tbody>{rows.map(([id, name, tier, s], i) => (
+							<tr class={s === 'del' ? 'is-del' : undefined} data-k={s || undefined}><td>{i + 1}</td><td class="r">{id}</td><td>{name}</td><td class={s === 'ed' ? 'is-ed' : undefined} data-was={s === 'ed' ? tier : undefined}>{s === 'ed' ? 'pro' : tier}</td></tr>
+						))}</tbody>
+					</table>
+				</div>
+				<pre class="mw-sql mw-preview" data-k="preview"><span class="k">DELETE FROM</span> public.customers <span class="k">WHERE</span> id = <span class="n">4</span>;<br /><span class="k">UPDATE</span> public.customers <span class="k">SET</span> tier = <span class="s">'pro'</span> <span class="k">WHERE</span> id = <span class="n">3</span>;</pre>
+				<div class="mw-foot mw-staged"><span data-k="sum" data-one="1 edit">1 edit · 1 delete</span><span class="mw-sp"></span><span class="mw-btn mw-btn--line is-on" data-k="pv">Preview SQL</span><span class="mw-btn">Discard</span><span class="mw-btn mw-btn--danger" data-k="commit">Commit (1 delete)</span></div>
+			</div>
+		</div>
+	</div>
+)}
+{which === 'compare' && (
+	<div class="mw mw--screen mw--compare" data-ui="" data-live="compare">
+		<Bar t={t} b={b} panel="none" badge={false} tabs={[{ label: 'Compare & Sync', on: true }]} />
+		<div class="mw-body">
+			<div class="mw-main">
+				<div class="mw-tool mw-ends"><span class="mw-end"><span class="mw-env mw-env--staging">staging</span>demo_shop</span><span>→</span><span class="mw-end"><span class="mw-env mw-env--prod">prod</span>demo_shop</span><span class="mw-sp"></span><span class="mw-segbtn"><span class="is-on">Schema</span><span>Rows</span></span></div>
+				<div class="mw-subtabs"><span class="is-on">All 5</span><span>Tables</span><span>Views</span><span>Routines</span><span class="mw-sp"></span><span>Safe</span><span>All</span><span>None</span></div>
+				<div class="mw-cmp">
+					<div class="mw-objs">
+						{objects.map(([kind, name, label, st, on]) => (
+							<div class="mw-obj" data-k="obj"><span class={on ? 'mw-box is-on' : 'mw-box'}></span><span class="mut">{kind}</span><span class="nm">{name}</span><span class={`mw-st mw-st--${st}`}>{label}</span></div>
+						))}
+					</div>
+					<div class="mw-sqlpane">
+						<div class="mw-sqlpane__head">Live SQL</div>
+						<pre class="mw-sql" data-k="sql"><span class="k">ALTER TABLE</span> public.customers<br />  <span class="k">ADD COLUMN</span> loyalty_points <span class="ty">integer</span> <span class="k">DEFAULT</span> <span class="n">0</span>;<br /><br /><span class="k">CREATE TABLE</span> public.loyalty_rewards (<br />  id <span class="ty">bigint</span> <span class="k">PRIMARY KEY</span>,<br />  customer_id <span class="ty">bigint</span> <span class="k">REFERENCES</span> customers(id),<br />  points <span class="ty">integer</span> <span class="k">NOT NULL</span><br />);<br /><br /><span class="k">CREATE OR REPLACE FUNCTION</span> public.order_total(…)</pre>
+					</div>
+				</div>
+				<div class="mw-foot"><span class="mut">3 of 5 selected</span><span class="mw-sp"></span><span class="mw-btn mw-btn--line">Copy SQL</span><span class="mw-btn mw-btn--line">Open in Query</span><span class="mw-btn mw-btn--blue" data-k="apply">Apply Sync…</span></div>
+			</div>
+		</div>
+	</div>
+)}
+{which === 'conn' && (
+	<div class="mw mw--screen mw--conn" data-ui="" data-live="conn">
+		<Bar t={t} b={b} panel="none" badge={false} tabs={[{ label: 'Edit connection', on: true }]} />
+		<div class="mw-body">
+			<div class="mw-main">
+				<div class="mw-form">
+					<div class="mw-form__head"><img class="brand" src={`${b}brand/postgresql.svg`} alt="" width="16" height="16" loading="lazy" /><b>Prod PostgreSQL 16</b><span class="mw-env mw-env--prod">prod</span></div>
+					<div class="mw-subtabs"><span>General</span><span class="is-on">Tunnel</span><span>TLS</span><span>Safety</span></div>
+					<div class="mw-fields">
+						<span class="mw-segbtn"><span>Off</span><span class="is-on">SSH</span><span>Command</span></span>
+						<label class="mw-f mw-f--wide"><span>SSH host</span><span class="mw-field">bastion.internal</span></label>
+						<label class="mw-f"><span>Port</span><span class="mw-field">22</span></label>
+						<label class="mw-f mw-f--wide"><span>Username</span><span class="mw-field">deploy</span></label>
+						<span class="mw-segbtn"><span>Password</span><span class="is-on">Private key</span><span>SSH Agent</span></span>
+						<label class="mw-f mw-f--full"><span>Private key</span><span class="mw-field mono">~/.ssh/id_ed25519</span></label>
+						<span class="mw-check"><span class="mw-box is-on"></span>Connect via jump host (bastion)</span>
+					</div>
+					<div class="mw-foot"><span class="mw-btn mw-btn--line" data-k="test">Test connection</span><span class="ok" data-k="result">✓ Connected · 14 ms</span><span class="mw-sp"></span><span class="mw-btn">Cancel</span><span class="mw-btn mw-btn--blue">Save changes</span></div>
+				</div>
+			</div>
+		</div>
+	</div>
+)}
+{which === 'themes' && (
+	<div class="mw mw--screen mw--themes" data-ui="" data-live="themes">
+		<Bar t={t} b={b} panel="none" badge={false} tabs={[{ label: 'Settings', on: true }]} />
+		<div class="mw-body">
+			<div class="mw-side">
+				{['Appearance', 'Agents', 'Accounts', 'MCP', 'Data', 'Updates'].map((n, i) => <div class={i ? 'mw-row' : 'mw-row is-sel'}>{n}</div>)}
+			</div>
+			<div class="mw-main">
+				<div class="mw-set">
+					<div class="mw-set__row"><b>Mode</b><span class="mw-segbtn"><span class="is-on">System</span><span>Light</span><span>Dark</span></span></div>
+					<div class="mw-set__row"><b>Dark theme</b><span class="mw-sp"></span><span class="mw-btn mw-btn--line">Edit theme</span><span class="mw-btn mw-btn--line">Import VS Code theme</span></div>
+					<div class="mw-themes">
+						{themes.map(([name, c], i) => (
+							<div class={i === 1 ? 'mw-theme is-on' : 'mw-theme'} data-k="theme" style={`--t-bg:${c[0]};--t-acc:${c[1]}`}><span class="mw-sw">{(c as string[]).map((x) => <i style={`background:${x}`}></i>)}</span>{name}</div>
+						))}
+					</div>
+					<div class="mw-prev" data-k="prev" style="--t-bg:#1a1b26">
+						<span class="mw-badge2">Text on panel <b>AA</b></span>
+						<span class="mw-badge2">Muted on selection <b>AA</b></span>
+						<span class="mw-badge2">Text on accent <b>AA</b></span>
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+)}
+{which === 'picker' && (
+	<div class="mw mw--screen mw--picker" data-ui="" data-live="picker">
+		<Bar t={t} b={b} panel="none" badge={false} tabs={[{ label: 'New connection', on: true }]} />
+		<div class="mw-body">
+			<div class="mw-main">
+				<div class="mw-pick">
+					<div class="mw-field mw-pick__search"><Icon name="search" />Search engines…</div>
+					{supported.map((g) => (
+						<div class="mw-pick__group" data-k="group">
+							<div class="mw-pick__label">{g.group}</div>
+							<div class="mw-pick__grid">
+								{g.engines.map((e) => (
+									<div class={e.name === 'PostgreSQL' ? 'mw-tile is-on' : 'mw-tile'} data-k={e.name === 'PostgreSQL' ? 'pg' : 'tile'}>
+										{e.icon ? <img src={`${b}${e.icon}.svg`} alt="" width="24" height="24" /> : <span class="mw-fb">{e.badge}</span>}
+										<span>{e.name}</span>
+									</div>
+								))}
+							</div>
+						</div>
+					))}
+				</div>
+				<div class="mw-foot"><span class="mw-sp"></span><span class="mw-btn mw-btn--line">Cancel</span><span class="mw-btn mw-btn--blue">Next ›</span></div>
+			</div>
+		</div>
+	</div>
+)}

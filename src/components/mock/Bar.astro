@@ -1,0 +1,20 @@
+---
+import Icon from './Icon.astro';
+// The window's title bar: search, the open tabs, the right panel switch, the window controls.
+const { t, b, tabs = [], panel = 'approvals', badge = true } = Astro.props;
+const m = t.mock;
+---
+<div class="mw-bar">
+	<span class="mw-search"><img src={`${b}favicon.png`} alt="" width="14" height="14" loading="lazy" />{m.search}<kbd>Ctrl K</kbd></span>
+	{tabs.map((tab: { label: string; icon?: string; on?: boolean }) => (
+		<span class={tab.on ? 'mw-tab is-on' : 'mw-tab'}>{tab.icon && <img class="brand" src={`${b}brand/${tab.icon}.svg`} alt="" width="16" height="16" loading="lazy" />}{tab.label}{tab.on && <span class="x">×</span>}</span>
+	))}
+	<span class="mw-sp"></span>
+	<span class="mw-seg">
+		<span class={panel === 'inspector' ? 'is-on' : ''}>{m.inspector}</span>
+		<span class={panel === 'approvals' ? 'is-on' : ''}>{m.approvals}{badge && <span class={badge === 'hidden' ? 'mw-badge is-gone' : 'mw-badge'}>1</span>}</span>
+		<span>{m.history}</span>
+		<span>{m.usage}</span>
+	</span>
+	<span class="mw-ctl"><Icon name="min" /><Icon name="max" /><Icon name="x" /></span>
+</div>
