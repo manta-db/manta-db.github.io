@@ -59,6 +59,12 @@ const year = 2026;
 }
 /* the lit ground in herdr's raised grey, so panels read as a step up from the page, not a pale slab */
 html[data-ground="sky"] { --ground-bg: #18191c; --ground-surface: #1d1f23; --ground-ink: #ffffff; --ground-muted: #8b9099; --ground-accent: #ffffff; }
+/* a short laptop screen (a MacBook's browser window is 700-860px tall): the kit sizes desktop sections to
+   exactly one screen, so content laid out for 900px ran into the next section; keep the 900px layout and scroll */
+@media (min-width: 1280px) and (max-height: 899px) {
+  main > :is(section, .section), footer.closing { height: calc(var(--h, 1) * 900px); }
+  main > :is(.hero, .section--hero) { height: 900px; }
+}
 </style>
 <link rel="stylesheet" href={`${b}assets/ui/base.css`}>
 <link rel="stylesheet" href={`${b}css/manta-mock.css`}>

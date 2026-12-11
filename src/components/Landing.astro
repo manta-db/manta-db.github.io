@@ -38,6 +38,8 @@ const engines = [
   .hero--centred .hero__window > .ly-piece { width: min(880px, calc(100% - 2 * var(--s-6))); }
   #workspace .app-slot { margin-top: var(--s-7); min-height: 0; display: grid; }
   .hero--centred .hero__lead, #workspace .t-lead, #faq .t-lead, #statement .mo-la__sub { color: var(--ink); }
+  /* the Vietnamese line breaks in three: size it to the screen's height too, so it never runs into the list under it */
+  html[lang="vi"] #statement .mo-la__type { font-size: clamp(56px, min(10vw, 16svh), 160px); }
   #tools .frame .stage > .at-corner { --ax: 56px; --ay: 56px; --w: 760px; }
   #agents .tools { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 0; padding: 0; }
   #agents .tools li { display: grid; justify-items: center; align-content: start; gap: var(--s-3); padding: var(--s-6) var(--s-2); text-align: center; font-size: var(--t-small, 14px); color: var(--ink-2, var(--ink)); }
