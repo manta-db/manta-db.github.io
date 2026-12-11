@@ -84,6 +84,7 @@ In the history list: `Enter` opens an entry, `Delete` deletes it (also `Cmd+Back
 | Toggle cell inspector | `Space` | `Space` | Table and query results |
 | Copy cell or selected rows | `Ctrl+C` | `Cmd+C` | Table and query results |
 | Find and replace | `Ctrl+F` | `Cmd+F` | Table |
+| Find | `Ctrl+F` | `Cmd+F` | Query results |
 | Commit staged edits | `Ctrl+S` | `Cmd+S` | Table and cell inspector |
 | Undo staged edit | `Ctrl+Z` | `Cmd+Z` | Table |
 | Delete selected rows | `Delete` | `Delete` or `Cmd+Backspace` | Table |

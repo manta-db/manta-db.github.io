@@ -64,7 +64,7 @@ target/debug/manta-app
 
 ### Desktop entry trên Linux
 
-Bản build từ mã nguồn không cài desktop entry. Cài thủ công để launcher, dock và Wayland nhận đúng app id `manta`:
+Bản build từ mã nguồn tự ghi `~/.local/share/applications/manta.desktop` và icon 256px ở lần khởi động đầu tiên, trừ khi đã có gói hệ thống cung cấp `manta.desktop`. Entry trỏ tới binary đang chạy lúc đó. Nếu muốn cài đủ mọi cỡ icon để launcher, dock và Wayland nhận đúng app id `manta`:
 
 ```bash
 for s in 16 24 32 48 64 128 256 512; do
@@ -74,7 +74,7 @@ done
 install -Dm644 crates/manta-app/assets/logo/manta.desktop ~/.local/share/applications/manta.desktop
 ```
 
-Entry chạy `Exec=manta-app`, nên binary phải nằm trong `PATH`. Nếu không, hãy sửa entry.
+Entry này chạy `Exec=manta-app`, nên binary phải nằm trong `PATH`. Nếu không, hãy sửa entry.
 
 ### Build với SQLCipher
 

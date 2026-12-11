@@ -356,7 +356,7 @@ Mỗi điều kiện sau điều kiện đầu được nối bằng **AND** ho�
 
 ### Tìm và thay thế
 
-`Ctrl+F` (trên macOS là `Cmd+F`), hoặc **Find** trong menu **…**, mở thanh tìm kiếm trong tab bảng.
+`Ctrl+F` (trên macOS là `Cmd+F`), hoặc **Find** trong menu **…**, mở thanh tìm kiếm trong tab bảng. Trong kết quả query, `Ctrl+F` mở cùng thanh này nhưng không có **Replace**, và `Esc` đóng nó.
 
 - Nó tìm trên trang hiện tại, trong các cột đang hiện, không phân biệt hoa thường. Ô `NULL` và ô binary không bao giờ khớp.
 - `Enter` tới kết quả tiếp theo và `Shift+Enter` về kết quả trước. Thanh hiện `<i> of <n>`.
@@ -384,11 +384,7 @@ Thay đổi đang chờ được tô màu: dòng mới màu xanh lá có dấu `
 
 **Commit** (`Ctrl+S`, trên macOS là `Cmd+S`) áp dụng mọi thay đổi đang chờ trong một transaction.
 
-Khi có dòng chờ xóa, nút chuyển sang màu đỏ và ghi `Commit (<n> deletes)`. Khi đó, commit bằng `Ctrl+S` sẽ mở hộp thoại `Commit <n> deletes?` kèm SQL để bạn xem lại trước khi chạy.
-
-:::caution
-Ở phiên bản hiện tại, bấm nút **Commit** màu đỏ sẽ commit ngay, không qua hộp thoại xác nhận xóa. Dùng `Ctrl+S` nếu bạn muốn xem lại các dòng bị xóa trước.
-:::
+Khi có dòng chờ xóa, nút chuyển sang màu đỏ và ghi `Commit (<n> deletes)`. Khi đó, commit sẽ mở hộp thoại `Commit <n> deletes?` kèm SQL để bạn xem lại trước khi chạy. Điều này đúng cho cả nút, mục **Commit** trong menu **…** và `Ctrl+S`.
 
 Sau khi commit, chân grid hiện `Committed: <n> changes (<m> rows affected)`. Nếu có thay đổi không khớp dòng nào, nó báo `<x> of <n> edits matched no row — the row may have changed`. Khi lỗi, nó hiện `Commit failed: <error>` và giữ nguyên các thay đổi đang chờ.
 
