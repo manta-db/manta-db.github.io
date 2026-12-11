@@ -1,0 +1,137 @@
+---
+title: Your first agent session
+description: Create a local SQLite database, open an agent beside it, and ask it a question about your data.
+sidebar:
+  order: 1
+---
+
+import { Steps } from '@astrojs/starlight/components';
+
+In this tutorial you create a small SQLite database, fill it with sample data, open a coding agent beside it, and ask the agent a question. The agent answers with a read query, which runs without asking you. By the end you will have the database that the next tutorial, [Approve a write](/docs/tutorials/approve-a-write/), uses.
+
+SQLite needs no server and no password, so it is the quickest way to try Manta.
+
+## Before you start
+
+- Manta is installed and running. See [Install](/docs/start/install/).
+- An agent CLI is installed and on your `PATH`, for example Claude Code (`claude`) or Codex (`codex`), and you are signed in to it. See [Agents](/docs/guides/agents/) for the full list.
+- The `manta` CLI sits next to the app. Release packages include it. Without it, the agent cannot reach the database.
+
+## Create the database
+
+<Steps>
+
+1. Click **New Connection** in the Connection Hub, or the **+** button in the sidebar. You can also run **New Connection…** from the command palette (`Ctrl+K`).
+
+2. Pick **SQLite**. Type in **Search engines…** to find it faster, then click **Next ›**.
+
+3. On the **General** tab, fill in:
+
+   | Field | Value |
+   |---|---|
+   | **Name** | `tutorial` |
+   | **Environment** | `local` |
+   | **Database file** | The full path of a new file, for example `manta-tutorial.db` in your home folder |
+
+   **Browse…** only picks a file that already exists. For a new database, type the path.
+
+4. Click **Test connection**. Because the file does not exist yet, Manta shows `File not found — it will be created when you first connect`.
+
+5. Leave the **Safety** tab as it is. Both switches off means approval required: agent reads run, agent writes wait for you.
+
+6. Click **Save**.
+
+7. Click the connection in the sidebar to connect, then click its `main` database to open it. Manta creates the file now.
+
+</Steps>
+
+## Add sample data
+
+<Steps>
+
+1. Open a query tab with **New Query** (`Ctrl+N`).
+
+2. Paste this script:
+
+   ```sql
+   CREATE TABLE customers (
+     id INTEGER PRIMARY KEY,
+     name TEXT NOT NULL,
+     country TEXT
+   );
+
+   CREATE TABLE orders (
+     id INTEGER PRIMARY KEY,
+     customer_id INTEGER NOT NULL REFERENCES customers(id),
+     total REAL NOT NULL,
+     status TEXT NOT NULL DEFAULT 'pending'
+   );
+
+   INSERT INTO customers (id, name, country) VALUES
+     (1, 'Linh', 'VN'),
+     (2, 'Sam', 'US'),
+     (3, 'Ana', 'BR');
+
+   INSERT INTO orders (id, customer_id, total, status) VALUES
+     (1, 1, 120.00, 'shipped'),
+     (2, 1, 45.50, 'pending'),
+     (3, 2, 300.00, 'pending'),
+     (4, 3, 80.00, 'shipped'),
+     (5, 2, 15.25, 'pending');
+   ```
+
+3. Run every statement with **Run all** (`Ctrl+Shift+Enter`, `Cmd+Shift+Enter` on macOS).
+
+</Steps>
+
+:::note
+Your own statements in the SQL editor run when you run them. Approvals apply only to agents.
+:::
+
+## Ask the agent a question
+
+<Steps>
+
+1. With the `main` database open, click **+** in the tab row and choose your agent, for example **Claude Code**.
+
+   If the menu shows the agent as `not found`, Manta could not find the command. Click **Configure AI Agents…** and set its **Program** path.
+
+2. Wait for the agent to start in its terminal tab. The pane header shows the working folder (`scratch` for this connection) and the connection's access mode.
+
+3. Type a question and press `Enter`:
+
+   ```text
+   Which customer has spent the most? Show each customer's total, highest first, and open the result in a tab.
+   ```
+
+4. Watch the agent work. Manta told it to run `manta status` first and to read the schema before it queries, so you will see commands like these in the terminal:
+
+   ```bash
+   manta status
+   manta schema orders
+   manta query "SELECT c.name, SUM(o.total) AS spent FROM orders o JOIN customers c ON c.id = o.customer_id GROUP BY c.name ORDER BY spent DESC" --open-tab
+   ```
+
+   The exact commands depend on the agent.
+
+5. See the result. `manta query` prints a text table in the agent's terminal, and `--open-tab` also opens the result in a tab in Manta.
+
+</Steps>
+
+The query is a read, so it ran at once and no approval card appeared. While the agent works, the sidebar's **Agents** section shows it as **Working**. When it waits for your next message, it shows **Idle**.
+
+:::tip
+You can keep the agent open and start another one on the same database from **+**. Each gets its own session.
+:::
+
+## What happened
+
+- Manta started the agent in a terminal tab with a session token bound to this connection and the `main` database only.
+- The agent reached the database through the `manta` CLI. It never saw a path, password or connection string.
+- Manta classified the `SELECT` as a read, so it ran immediately.
+
+## Next
+
+- [Approve a write](/docs/tutorials/approve-a-write/): ask the same agent to change data, and review its request.
+- [Agents](/docs/guides/agents/): supported CLIs, accounts and what Manta wires into each session.
+- [Agent CLI](/docs/reference/agent-cli/): every `manta` command the agent can run.

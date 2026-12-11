@@ -1,5 +1,6 @@
 ---
 import { strings, RELEASES, REPO, type Lang } from '../i18n/landing';
+import { featureStrings } from '../i18n/features';
 // The page shell every site page outside Starlight shares: head, the kit's stylesheets and palette,
 // the nav, the closing band and footer, the kit's scripts. `path` is the page under the language root
 // ('' for the home page, 'features/' for the features page).
@@ -10,9 +11,12 @@ const b = import.meta.env.BASE_URL.replace(/\/?$/, '/');
 const L = lang === 'vi' ? `${b}vi/` : b;
 const other = lang === 'vi' ? b : `${b}vi/`;
 const H = path ? L : '';   // home anchors: in place on the home page, through the home page elsewhere
-const docs = `${L}docs/start/introduction/`;
+const docs = `${L}docs/`;
 const arrow = '<svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true"><path class="m-arrow__stem" d="M1 6h8"/><path class="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5"/></svg>';
 const year = 2026;
+// the features menu: the features page's sections in four groups, each linked to its section
+const fs = featureStrings[lang].sections;
+const featureMenu = [[0, 1], [2, 3], [4, 5], [6, 7, 8]].map((ids, i) => ({ label: t.nav.featureGroups[i], items: ids.map(n => fs[n]) }));
 ---
 <!doctype html>
 <html lang={t.htmlLang} data-type="software" data-radius="soft" data-ground="sky" data-buttons="tonal" data-motion>
@@ -108,7 +112,19 @@ html[data-ground="sky"] { --ground-bg: #18191c; --ground-surface: #1d1f23; --gro
           </div>
         </div>
       </div>
-      <div class="nav__item"><a class="nav__link" href={`${L}features/`} aria-current={path === 'features/' ? 'page' : undefined}>{t.nav.features}</a></div>
+      <div class="nav__item">
+        <a class="nav__link" href={`${L}features/`} aria-current={path === 'features/' ? 'page' : undefined}>{t.nav.features} <svg class="chev" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5l3 3 3-3" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+        <div class="nav__menu">
+          <div class="wrap grid">
+            {featureMenu.map(g => (
+              <div class="menu-col span-3">
+                <p class="t-label">{g.label}</p>
+                {g.items.map(f => <a href={`${L}features/#${f.id}`}>{f.name}<span>{f.h2}</span></a>)}
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
       <div class="nav__item"><a class="nav__link" href={`${L}databases/`} aria-current={path === 'databases/' ? 'page' : undefined}>{t.nav.databases}</a></div>
       <div class="nav__item"><a class="nav__link" href={docs}>{t.nav.docs}</a></div>
       <div class="nav__item"><a class="nav__link" href={`${L}blog/`}>{t.nav.blog}</a></div>

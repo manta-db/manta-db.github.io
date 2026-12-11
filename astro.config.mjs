@@ -22,11 +22,30 @@ export default defineConfig({
 				vi: { label: 'Tiếng Việt', lang: 'vi' },
 			},
 			customCss: ['./src/styles/starlight.css'],
+			components: {
+				PageTitle: './src/components/docs/PageTitle.astro',
+				SocialIcons: './src/components/docs/SiteLinks.astro',
+			},
+			expressiveCode: {
+				themes: ['github-dark-default', 'github-light-default'],
+				styleOverrides: {
+					borderRadius: '0.5rem',
+					codeFontFamily: "'JetBrains Mono', ui-monospace, monospace",
+					uiFontFamily: "'Epilogue', system-ui, sans-serif",
+					codeBackground: ({ theme }) => (theme.type === 'dark' ? '#141518' : '#f6f7f8'),
+					frames: { shadowColor: 'transparent' },
+				},
+			},
 			sidebar: [
 				{
 					label: 'Start',
 					translations: { vi: 'Bắt đầu' },
 					items: [{ autogenerate: { directory: 'docs/start' } }],
+				},
+				{
+					label: 'Tutorials',
+					translations: { vi: 'Hướng dẫn từng bước' },
+					items: [{ autogenerate: { directory: 'docs/tutorials' } }],
 				},
 				{
 					label: 'Guides',
@@ -37,6 +56,11 @@ export default defineConfig({
 					label: 'Reference',
 					translations: { vi: 'Tham khảo' },
 					items: [{ autogenerate: { directory: 'docs/reference' } }],
+				},
+				{
+					label: 'Help',
+					translations: { vi: 'Trợ giúp' },
+					items: [{ autogenerate: { directory: 'docs/help' } }],
 				},
 				{
 					label: 'Project',

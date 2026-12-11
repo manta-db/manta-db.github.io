@@ -1,0 +1,137 @@
+---
+title: Phiên agent đầu tiên
+description: Tạo một database SQLite trên máy, mở agent bên cạnh và hỏi nó một câu về dữ liệu của bạn.
+sidebar:
+  order: 1
+---
+
+import { Steps } from '@astrojs/starlight/components';
+
+Trong bài này, bạn tạo một database SQLite nhỏ, thêm dữ liệu mẫu, mở một coding agent bên cạnh và hỏi agent một câu. Agent trả lời bằng một query đọc, và query này chạy ngay mà không cần hỏi bạn. Cuối bài, bạn sẽ có sẵn database dùng cho bài tiếp theo, [Duyệt một lệnh ghi](/vi/docs/tutorials/approve-a-write/).
+
+SQLite không cần server và không cần password, nên đây là cách nhanh nhất để thử Manta.
+
+## Trước khi bắt đầu
+
+- Manta đã được cài và đang chạy. Xem [Cài đặt](/vi/docs/start/install/).
+- Đã cài một agent CLI và nó nằm trong `PATH`, ví dụ Claude Code (`claude`) hoặc Codex (`codex`), và bạn đã đăng nhập vào nó. Danh sách đầy đủ ở [Agent](/vi/docs/guides/agents/).
+- `manta` CLI nằm cạnh app. Các gói phát hành đã kèm sẵn. Thiếu nó, agent không truy cập được database.
+
+## Tạo database
+
+<Steps>
+
+1. Bấm **New Connection** trong Connection Hub, hoặc nút **+** ở sidebar. Bạn cũng có thể chạy **New Connection…** từ command palette (`Ctrl+K`).
+
+2. Chọn **SQLite**. Gõ vào **Search engines…** để tìm nhanh hơn, rồi bấm **Next ›**.
+
+3. Ở tab **General**, điền:
+
+   | Trường | Giá trị |
+   |---|---|
+   | **Name** | `tutorial` |
+   | **Environment** | `local` |
+   | **Database file** | Đường dẫn đầy đủ tới một file mới, ví dụ `manta-tutorial.db` trong thư mục home của bạn |
+
+   **Browse…** chỉ chọn được file đã tồn tại. Với database mới, hãy gõ đường dẫn.
+
+4. Bấm **Test connection**. Vì file chưa tồn tại, Manta hiện `File not found — it will be created when you first connect`.
+
+5. Giữ nguyên tab **Safety**. Cả hai công tắc đều tắt nghĩa là approval required: lệnh đọc của agent chạy ngay, lệnh ghi của agent chờ bạn duyệt.
+
+6. Bấm **Save**.
+
+7. Bấm vào connection trong sidebar để kết nối, rồi bấm vào database `main` của nó để mở. Lúc này Manta mới tạo file.
+
+</Steps>
+
+## Thêm dữ liệu mẫu
+
+<Steps>
+
+1. Mở một tab query bằng **New Query** (`Ctrl+N`).
+
+2. Dán script sau:
+
+   ```sql
+   CREATE TABLE customers (
+     id INTEGER PRIMARY KEY,
+     name TEXT NOT NULL,
+     country TEXT
+   );
+
+   CREATE TABLE orders (
+     id INTEGER PRIMARY KEY,
+     customer_id INTEGER NOT NULL REFERENCES customers(id),
+     total REAL NOT NULL,
+     status TEXT NOT NULL DEFAULT 'pending'
+   );
+
+   INSERT INTO customers (id, name, country) VALUES
+     (1, 'Linh', 'VN'),
+     (2, 'Sam', 'US'),
+     (3, 'Ana', 'BR');
+
+   INSERT INTO orders (id, customer_id, total, status) VALUES
+     (1, 1, 120.00, 'shipped'),
+     (2, 1, 45.50, 'pending'),
+     (3, 2, 300.00, 'pending'),
+     (4, 3, 80.00, 'shipped'),
+     (5, 2, 15.25, 'pending');
+   ```
+
+3. Chạy toàn bộ câu lệnh bằng **Run all** (`Ctrl+Shift+Enter`, trên macOS là `Cmd+Shift+Enter`).
+
+</Steps>
+
+:::note
+Câu lệnh bạn tự chạy trong SQL editor sẽ chạy ngay khi bạn chạy. Approval chỉ áp dụng cho agent.
+:::
+
+## Hỏi agent một câu
+
+<Steps>
+
+1. Khi database `main` đang mở, bấm **+** ở hàng tab và chọn agent, ví dụ **Claude Code**.
+
+   Nếu menu hiện agent với nhãn `not found`, Manta không tìm thấy lệnh của nó. Bấm **Configure AI Agents…** và đặt đường dẫn **Program** cho agent.
+
+2. Chờ agent khởi động trong tab terminal. Header của pane hiện thư mục làm việc (`scratch` với connection này) và access mode của connection.
+
+3. Gõ câu hỏi rồi nhấn `Enter`:
+
+   ```text
+   Which customer has spent the most? Show each customer's total, highest first, and open the result in a tab.
+   ```
+
+4. Theo dõi agent làm việc. Manta đã dặn nó chạy `manta status` trước và đọc schema trước khi query, nên bạn sẽ thấy trong terminal những lệnh như:
+
+   ```bash
+   manta status
+   manta schema orders
+   manta query "SELECT c.name, SUM(o.total) AS spent FROM orders o JOIN customers c ON c.id = o.customer_id GROUP BY c.name ORDER BY spent DESC" --open-tab
+   ```
+
+   Lệnh cụ thể tùy vào từng agent.
+
+5. Xem kết quả. `manta query` in một bảng dạng text trong terminal của agent, và `--open-tab` mở thêm kết quả trong một tab của Manta.
+
+</Steps>
+
+Query này là lệnh đọc, nên nó chạy ngay và không có thẻ approval nào hiện ra. Khi agent đang làm việc, mục **Agents** ở sidebar hiện nó là **Working**. Khi nó chờ tin nhắn tiếp theo của bạn, mục này hiện **Idle**.
+
+:::tip
+Bạn có thể giữ agent này và mở thêm agent khác trên cùng database từ **+**. Mỗi agent có session riêng.
+:::
+
+## Chuyện gì đã xảy ra
+
+- Manta khởi động agent trong một tab terminal, với session token chỉ gắn với connection này và database `main`.
+- Agent truy cập database qua `manta` CLI. Nó không hề thấy đường dẫn, password hay connection string.
+- Manta phân loại `SELECT` là lệnh đọc, nên nó chạy ngay.
+
+## Tiếp theo
+
+- [Duyệt một lệnh ghi](/vi/docs/tutorials/approve-a-write/): nhờ chính agent này thay đổi dữ liệu, rồi xem xét request của nó.
+- [Agent](/vi/docs/guides/agents/): các CLI được hỗ trợ, tài khoản, và những gì Manta gắn vào mỗi session.
+- [Agent CLI](/vi/docs/reference/agent-cli/): mọi lệnh `manta` mà agent có thể chạy.

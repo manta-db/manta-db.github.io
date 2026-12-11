@@ -1,0 +1,66 @@
+---
+title: Manta documentation
+description: Install Manta, follow step-by-step tutorials, read every feature in detail, and fix problems.
+template: splash
+hero:
+  tagline: Everything you need to connect a database, let a coding agent work on it, and approve every write.
+  actions:
+    - text: Get started
+      link: /docs/start/introduction/
+      icon: right-arrow
+      variant: primary
+    - text: Your first agent session
+      link: /docs/tutorials/first-agent-session/
+      variant: minimal
+---
+
+import { CardGrid, LinkCard } from '@astrojs/starlight/components';
+
+## Start
+
+<CardGrid>
+	<LinkCard title="Introduction" description="What Manta is and how an agent works on your database" href="/docs/start/introduction/" />
+	<LinkCard title="Install" description="Linux, macOS and Windows" href="/docs/start/install/" />
+	<LinkCard title="First connection" description="Open a database in a few minutes" href="/docs/start/first-connection/" />
+</CardGrid>
+
+## Tutorials
+
+<CardGrid>
+	<LinkCard title="Your first agent session" description="Connect, open an agent, ask it a read question" href="/docs/tutorials/first-agent-session/" />
+	<LinkCard title="Approve a write" description="Approve & Run, Edit & Run or Reject" href="/docs/tutorials/approve-a-write/" />
+	<LinkCard title="Compare and sync" description="From staging to prod, safely" href="/docs/tutorials/compare-and-sync/" />
+	<LinkCard title="Connect through an SSH tunnel" description="A database behind a bastion, TLS and the keyring" href="/docs/tutorials/ssh-tunnel/" />
+</CardGrid>
+
+## Features in detail
+
+<CardGrid>
+	<LinkCard title="Connections" description="Engines, SSH, TLS, keyring, environment tags" href="/docs/guides/connections/" />
+	<LinkCard title="Agents" description="Supported CLIs, sessions, MCP, custom agents" href="/docs/guides/agents/" />
+	<LinkCard title="Approvals and access policy" description="Statement classes, access modes, history" href="/docs/guides/approvals/" />
+	<LinkCard title="Workspace" description="Editor, data grid, structure, EXPLAIN, ER" href="/docs/guides/workspace/" />
+	<LinkCard title="Compare and sync" description="Schema and data between two databases" href="/docs/guides/compare-sync/" />
+	<LinkCard title="Themes" description="Built-in themes and importing your own" href="/docs/guides/themes/" />
+</CardGrid>
+
+## Reference and help
+
+<CardGrid>
+	<LinkCard title="Agent CLI" description="manta commands, flags and exit codes" href="/docs/reference/agent-cli/" />
+	<LinkCard title="MCP server" description="Use manta mcp with your agent" href="/docs/reference/mcp/" />
+	<LinkCard title="Keyboard shortcuts" description="Every shortcut in the app" href="/docs/reference/shortcuts/" />
+	<LinkCard title="Troubleshooting" description="Common errors and how to fix them" href="/docs/help/troubleshooting/" />
+	<LinkCard title="FAQ" description="Privacy, engines, platforms, licence" href="/docs/help/faq/" />
+</CardGrid>
+
+## Ask AI about Manta
+
+Every docs page has **Ask Claude**, **Ask ChatGPT** and **Copy as Markdown** under its title. To ask about the whole documentation, open your assistant with the combined file:
+
+<CardGrid>
+	<LinkCard title="Ask Claude" description="Open Claude with the whole Manta documentation" href="https://claude.ai/new?q=Read%20https%3A//manta-db.github.io/llms-full.txt%20%28the%20whole%20Manta%20documentation%29%20and%20answer%20my%20questions%20about%20Manta." />
+	<LinkCard title="Ask ChatGPT" description="Open ChatGPT with the whole Manta documentation" href="https://chatgpt.com/?q=Read%20https%3A//manta-db.github.io/llms-full.txt%20%28the%20whole%20Manta%20documentation%29%20and%20answer%20my%20questions%20about%20Manta." />
+</CardGrid>
+
+Agents and AI tools can read the docs through [`/llms.txt`](/llms.txt) (the page list) and [`/llms-full.txt`](/llms-full.txt) (every page in one file). Every page also has a Markdown version: add `.md` to its path.

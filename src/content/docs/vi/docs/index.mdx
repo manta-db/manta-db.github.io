@@ -1,0 +1,66 @@
+---
+title: Tài liệu Manta
+description: Cài đặt, hướng dẫn từng bước, chi tiết từng tính năng và trợ giúp cho Manta.
+template: splash
+hero:
+  tagline: Mọi thứ để kết nối database, cho agent làm việc trên đó và duyệt từng lệnh ghi.
+  actions:
+    - text: Bắt đầu
+      link: /vi/docs/start/introduction/
+      icon: right-arrow
+      variant: primary
+    - text: Phiên agent đầu tiên
+      link: /vi/docs/tutorials/first-agent-session/
+      variant: minimal
+---
+
+import { CardGrid, LinkCard } from '@astrojs/starlight/components';
+
+## Bắt đầu
+
+<CardGrid>
+	<LinkCard title="Giới thiệu" description="Manta là gì và agent làm việc với database ra sao" href="/vi/docs/start/introduction/" />
+	<LinkCard title="Cài đặt" description="Linux, macOS và Windows" href="/vi/docs/start/install/" />
+	<LinkCard title="Kết nối đầu tiên" description="Mở một database trong vài phút" href="/vi/docs/start/first-connection/" />
+</CardGrid>
+
+## Hướng dẫn từng bước
+
+<CardGrid>
+	<LinkCard title="Phiên agent đầu tiên" description="Kết nối, mở agent, hỏi một câu đọc dữ liệu" href="/vi/docs/tutorials/first-agent-session/" />
+	<LinkCard title="Duyệt một lệnh ghi" description="Approve & Run, Edit & Run hoặc Reject" href="/vi/docs/tutorials/approve-a-write/" />
+	<LinkCard title="So sánh và đồng bộ" description="Từ staging sang prod một cách an toàn" href="/vi/docs/tutorials/compare-and-sync/" />
+	<LinkCard title="Kết nối qua SSH tunnel" description="Database sau bastion, TLS và keyring" href="/vi/docs/tutorials/ssh-tunnel/" />
+</CardGrid>
+
+## Tính năng
+
+<CardGrid>
+	<LinkCard title="Kết nối" description="Engine, SSH, TLS, keyring, tag môi trường" href="/vi/docs/guides/connections/" />
+	<LinkCard title="Agent" description="CLI được hỗ trợ, phiên, MCP, agent tuỳ chỉnh" href="/vi/docs/guides/agents/" />
+	<LinkCard title="Duyệt lệnh và chính sách" description="Phân loại lệnh, chế độ truy cập, lịch sử" href="/vi/docs/guides/approvals/" />
+	<LinkCard title="Workspace" description="Editor, lưới dữ liệu, cấu trúc, EXPLAIN, ER" href="/vi/docs/guides/workspace/" />
+	<LinkCard title="So sánh và đồng bộ" description="Schema và dữ liệu giữa hai database" href="/vi/docs/guides/compare-sync/" />
+	<LinkCard title="Theme" description="Theme có sẵn và nhập theme riêng" href="/vi/docs/guides/themes/" />
+</CardGrid>
+
+## Tham khảo và trợ giúp
+
+<CardGrid>
+	<LinkCard title="Agent CLI" description="Lệnh manta, tham số và mã thoát" href="/vi/docs/reference/agent-cli/" />
+	<LinkCard title="MCP server" description="Dùng manta mcp với agent của bạn" href="/vi/docs/reference/mcp/" />
+	<LinkCard title="Phím tắt" description="Mọi phím tắt trong app" href="/vi/docs/reference/shortcuts/" />
+	<LinkCard title="Xử lý sự cố" description="Lỗi thường gặp và cách sửa" href="/vi/docs/help/troubleshooting/" />
+	<LinkCard title="Câu hỏi thường gặp" description="Quyền riêng tư, engine, nền tảng, giấy phép" href="/vi/docs/help/faq/" />
+</CardGrid>
+
+## Hỏi AI về Manta
+
+Mỗi trang tài liệu có nút **Hỏi Claude**, **Hỏi ChatGPT** và **Sao chép Markdown** dưới tiêu đề. Để hỏi về toàn bộ tài liệu, mở trợ lý của bạn với file tổng hợp:
+
+<CardGrid>
+	<LinkCard title="Hỏi Claude" description="Mở Claude với toàn bộ tài liệu Manta" href="https://claude.ai/new?q=%C4%90%E1%BB%8Dc%20https%3A//manta-db.github.io/llms-full.txt%20%28to%C3%A0n%20b%E1%BB%99%20t%C3%A0i%20li%E1%BB%87u%20Manta%29%20r%E1%BB%93i%20tr%E1%BA%A3%20l%E1%BB%9Di%20c%C3%A2u%20h%E1%BB%8Fi%20c%E1%BB%A7a%20t%C3%B4i%20v%E1%BB%81%20Manta." />
+	<LinkCard title="Hỏi ChatGPT" description="Mở ChatGPT với toàn bộ tài liệu Manta" href="https://chatgpt.com/?q=%C4%90%E1%BB%8Dc%20https%3A//manta-db.github.io/llms-full.txt%20%28to%C3%A0n%20b%E1%BB%99%20t%C3%A0i%20li%E1%BB%87u%20Manta%29%20r%E1%BB%93i%20tr%E1%BA%A3%20l%E1%BB%9Di%20c%C3%A2u%20h%E1%BB%8Fi%20c%E1%BB%A7a%20t%C3%B4i%20v%E1%BB%81%20Manta." />
+</CardGrid>
+
+Agent và công cụ AI đọc tài liệu qua [`/llms.txt`](/llms.txt) (danh sách trang) và [`/llms-full.txt`](/llms-full.txt) (toàn bộ nội dung, tiếng Anh). Mỗi trang cũng có bản Markdown: thêm `.md` vào cuối đường dẫn.

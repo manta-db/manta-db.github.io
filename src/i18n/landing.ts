@@ -23,6 +23,7 @@ const en = {
 		langSwitchLabel: 'Đọc bằng tiếng Việt',
 		groupWork: 'Workspace',
 		groupSafety: 'Safety',
+		featureGroups: ['Agents', 'Query and data', 'Plans and schema', 'Connect and sync'],
 		links: {
 			workspace: ['Agent beside the data', 'Terminal next to the grid'],
 			tools: ['SQL, plans and schema', 'Editor, EXPLAIN, ER diagram'],
@@ -233,6 +234,7 @@ const vi: Strings = {
 		langSwitchLabel: 'Read in English',
 		groupWork: 'Workspace',
 		groupSafety: 'An toàn',
+		featureGroups: ['Agent', 'Truy vấn và dữ liệu', 'Plan và schema', 'Kết nối và đồng bộ'],
 		links: {
 			workspace: ['Agent cạnh dữ liệu', 'Terminal ngay cạnh lưới dữ liệu'],
 			tools: ['SQL, plan và schema', 'Editor, EXPLAIN, sơ đồ ER'],

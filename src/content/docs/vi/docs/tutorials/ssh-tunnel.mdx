@@ -1,0 +1,148 @@
+---
+title: Kết nối qua SSH bastion
+description: Truy cập database trong mạng nội bộ qua một SSH server, với key, jump host tùy chọn, TLS, và secret được giữ trong keyring hệ thống.
+sidebar:
+  order: 4
+---
+
+import { Steps } from '@astrojs/starlight/components';
+
+Trong bài này, bạn kết nối tới một database PostgreSQL chỉ truy cập được từ bên trong mạng nội bộ. Manta mở một SSH tunnel tới bastion, chuyển tiếp port của database qua tunnel đó, rồi kết nối qua tunnel. Bạn cũng thêm một bước nhảy thứ hai, bật TLS, và xem Manta cất password và passphrase ở đâu.
+
+Mạng ví dụ:
+
+| Máy | Địa chỉ | Vai trò |
+|---|---|---|
+| Bastion | `bastion.internal`, port 22 | SSH server bạn truy cập được |
+| Database | `db.internal`, port 5432 | PostgreSQL, chỉ truy cập được từ bastion |
+
+## Trước khi bắt đầu
+
+- Một tài khoản SSH trên bastion và một private key được bastion chấp nhận, ví dụ `~/.ssh/id_ed25519`. Bạn cũng có thể dùng password hoặc key đã nạp trong SSH agent.
+- Username và password của database PostgreSQL.
+- Bastion truy cập được `db.internal` ở port 5432.
+
+## Điền thông tin database
+
+<Steps>
+
+1. Bấm **New Connection**, chọn **PostgreSQL**, rồi bấm **Next ›**.
+
+2. Ở tab **General**, nhập thông tin database theo góc nhìn của bastion:
+
+   | Trường | Giá trị |
+   |---|---|
+   | **Name** | `orders-prod` |
+   | **Environment** | `prod` |
+   | **Host** | `db.internal` |
+   | **Port** | `5432` |
+   | **Database** | `orders` |
+   | **Username** | `app` |
+   | **Password** | Password của database |
+
+   Host được phân giải trên bastion, không phải trên máy của bạn. Nếu PostgreSQL chạy ngay trên bastion, dùng `127.0.0.1`.
+
+</Steps>
+
+## Thêm SSH tunnel
+
+<Steps>
+
+1. Mở tab **Tunnel** và chọn **SSH**.
+
+2. Nhập thông tin bastion:
+
+   | Trường | Giá trị |
+   |---|---|
+   | **SSH host** | `bastion.internal` |
+   | **Port** | `22` (mặc định) |
+   | **SSH username** | User SSH của bạn |
+
+3. Chọn cách đăng nhập vào bastion:
+
+   - **Private key**: nhập **Private key path**, ví dụ `~/.ssh/id_ed25519`, và **Key passphrase** nếu key có passphrase.
+   - **Password**: nhập **SSH password**.
+   - **SSH Agent**: không cần nhập gì. Manta dùng các key đã nạp trong ssh-agent trên máy bạn (`SSH_AUTH_SOCK` trên Linux và macOS, named pipe của OpenSSH hoặc Pageant trên Windows).
+
+4. Bấm **Test connection**.
+
+5. Lần đầu, Manta chưa biết host key của bastion và hiện `Unknown SSH host key bastion.internal:22 (<fingerprint>)`. So fingerprint với fingerprint do quản trị viên cung cấp, rồi bấm **Trust & retry**.
+
+6. Khi test thành công, bạn thấy `✓ Connected · <n> ms`.
+
+</Steps>
+
+:::note
+Manta đọc `~/.ssh/known_hosts` nhưng không bao giờ ghi vào đó. Các key bạn tin tưởng được lưu vào một file `known_hosts` riêng trong thư mục dữ liệu của Manta. Nếu sau này key của một host đã biết thay đổi, Manta từ chối kết nối và hiện `SSH host key changed for <host>:<port>`.
+:::
+
+## Thêm jump host nếu cần hai bước nhảy
+
+Một số mạng đặt bastion phía trước một SSH server thứ hai, và chỉ server này truy cập được database. Manta hỗ trợ một jump host trước SSH host. Jump host là bước nhảy thứ nhất. **SSH host** là bước thứ hai.
+
+<Steps>
+
+1. Ở tab **Tunnel**, đặt **SSH host** là server bên trong, ví dụ `app.internal`.
+
+2. Bật **Connect via jump host (bastion)**.
+
+3. Điền **Jump host** (`bastion.internal`), **Port** của nó (`22`) và **Jump username**.
+
+4. Chọn cách đăng nhập riêng cho jump host: **Password** (**Jump password**), **Private key** (**Jump private key path** và **Jump key passphrase**), hoặc **SSH Agent**.
+
+5. Bấm **Test connection**. Manta xác minh host key của cả hai bước nhảy, nên bạn có thể được hỏi tin tưởng từng host một.
+
+</Steps>
+
+Nếu jump host không tới được server bên trong, test thất bại với `SSH jump host <host>:<port> could not reach <host>:<port>: <error>`.
+
+## Bật TLS
+
+SSH tunnel mã hóa đường truyền giữa bạn và bastion. TLS mã hóa thêm đoạn giữa bastion và database, và cho phép bạn xác minh server.
+
+<Steps>
+
+1. Mở tab **TLS** và bật **Encrypt with TLS**.
+
+2. Nếu server dùng certificate authority riêng, đặt **CA certificate** là file của nó, ví dụ `~/certs/db-ca.pem`. Manta tin các root certificate của hệ thống cộng với file này.
+
+3. Nếu server yêu cầu client certificate, đặt cả **Client certificate** và **Client key**. Thiếu một trong hai sẽ bị từ chối với `Client certificate is required with a client key` hoặc `Client key is required with a client certificate`.
+
+4. Để tắt **Accept invalid server certificates (insecure)**. Chỉ bật nó khi cần thử với một server có certificate bạn không xác minh được.
+
+5. Bấm **Test connection** lần nữa.
+
+</Steps>
+
+## Bảo vệ production rồi lưu
+
+<Steps>
+
+1. Mở tab **Safety**. Với database production, để tắt cả hai công tắc để mọi lệnh ghi của agent phải chờ bạn duyệt, hoặc bật **Read-only** để chặn hẳn lệnh ghi của agent.
+
+2. Bấm **Save**.
+
+</Steps>
+
+## Secret được lưu ở đâu
+
+Manta lưu các secret bạn đã nhập trong keyring của OS: Keychain trên macOS, Credential Manager trên Windows, Secret Service trên Linux. Trong bài này gồm:
+
+- **Password** của database,
+- **SSH password** hoặc **Key passphrase**,
+- **Jump password** hoặc **Jump key passphrase**,
+- **Client key** của TLS: Manta đọc file PEM khi bạn lưu và cất nội dung của nó, không phải đường dẫn.
+
+Bản thân connection được lưu, không kèm secret, trong `connections.json` ở thư mục config của Manta. Agent không bao giờ thấy những thông tin này: chúng chỉ truy cập database qua `manta` CLI.
+
+Khi bạn sửa connection sau này, một secret đã lưu hiện `(unchanged)`. Để trống để giữ giá trị đã lưu, gõ giá trị mới để thay thế, hoặc bấm **Clear** để xóa. Xóa connection sẽ xóa các mục keyring của nó.
+
+:::caution
+Thay đổi host, port, user, database, cấu hình SSH, cấu hình TLS hoặc một secret đã lưu sẽ từ chối mọi lệnh ghi đang chờ của agent trên connection này với `Connection settings changed — please resubmit`.
+:::
+
+## Tiếp theo
+
+- [Connection](/vi/docs/guides/connections/): tunnel command, SOCKS5, credential profile, AWS RDS IAM và SSH tunnel profile dùng lại được.
+- [So sánh và đồng bộ staging với production](/vi/docs/tutorials/compare-and-sync/): dùng connection này làm target để đồng bộ.
+- [Phiên agent đầu tiên](/vi/docs/tutorials/first-agent-session/): mở một agent trên database này.

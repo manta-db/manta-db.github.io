@@ -1,0 +1,148 @@
+---
+title: Connect through an SSH bastion
+description: Reach a database on a private network through an SSH server, with a key, an optional jump host, TLS, and secrets kept in the system keyring.
+sidebar:
+  order: 4
+---
+
+import { Steps } from '@astrojs/starlight/components';
+
+In this tutorial you connect to a PostgreSQL database that is only reachable from inside a private network. Manta opens an SSH tunnel to a bastion, forwards the database port through it, and connects over that tunnel. You also add a second hop, turn on TLS, and check where Manta keeps the passwords and passphrases.
+
+The example network:
+
+| Machine | Address | Role |
+|---|---|---|
+| Bastion | `bastion.internal`, port 22 | SSH server you can reach |
+| Database | `db.internal`, port 5432 | PostgreSQL, reachable from the bastion only |
+
+## Before you start
+
+- An SSH account on the bastion and a private key it accepts, for example `~/.ssh/id_ed25519`. You can also use a password or a key loaded in your SSH agent.
+- A database user and password for PostgreSQL.
+- The bastion can reach `db.internal` on port 5432.
+
+## Fill in the database details
+
+<Steps>
+
+1. Click **New Connection**, pick **PostgreSQL**, and click **Next ›**.
+
+2. On the **General** tab, enter the database as the bastion sees it:
+
+   | Field | Value |
+   |---|---|
+   | **Name** | `orders-prod` |
+   | **Environment** | `prod` |
+   | **Host** | `db.internal` |
+   | **Port** | `5432` |
+   | **Database** | `orders` |
+   | **Username** | `app` |
+   | **Password** | The database password |
+
+   The host is resolved on the bastion, not on your machine. If PostgreSQL runs on the bastion itself, use `127.0.0.1`.
+
+</Steps>
+
+## Add the SSH tunnel
+
+<Steps>
+
+1. Open the **Tunnel** tab and choose **SSH**.
+
+2. Enter the bastion:
+
+   | Field | Value |
+   |---|---|
+   | **SSH host** | `bastion.internal` |
+   | **Port** | `22` (the default) |
+   | **SSH username** | Your SSH user |
+
+3. Choose how to sign in to the bastion:
+
+   - **Private key**: enter the **Private key path**, for example `~/.ssh/id_ed25519`, and the **Key passphrase** if the key has one.
+   - **Password**: enter the **SSH password**.
+   - **SSH Agent**: nothing to enter. Manta uses the keys loaded in your local ssh-agent (`SSH_AUTH_SOCK` on Linux and macOS, the OpenSSH named pipe or Pageant on Windows).
+
+4. Click **Test connection**.
+
+5. The first time, Manta does not know the bastion's host key and shows `Unknown SSH host key bastion.internal:22 (<fingerprint>)`. Compare the fingerprint with the one your administrator gives you, then click **Trust & retry**.
+
+6. When the test passes, you see `✓ Connected · <n> ms`.
+
+</Steps>
+
+:::note
+Manta reads `~/.ssh/known_hosts` but never writes to it. Keys you trust go to a separate `known_hosts` file in Manta's data directory. If a known host's key changes later, Manta refuses to connect and shows `SSH host key changed for <host>:<port>`.
+:::
+
+## Add a jump host, if you need two hops
+
+Some networks put the bastion in front of a second SSH server that can reach the database. Manta supports one jump host before the SSH host. The jump host is the first hop. The **SSH host** is the second.
+
+<Steps>
+
+1. On the **Tunnel** tab, set **SSH host** to the inner server, for example `app.internal`.
+
+2. Turn on **Connect via jump host (bastion)**.
+
+3. Fill in **Jump host** (`bastion.internal`), its **Port** (`22`) and **Jump username**.
+
+4. Choose the jump host's own sign-in: **Password** (**Jump password**), **Private key** (**Jump private key path** and **Jump key passphrase**), or **SSH Agent**.
+
+5. Click **Test connection**. Manta verifies the host key of both hops, so you may be asked to trust each one.
+
+</Steps>
+
+If the jump host cannot reach the inner server, the test fails with `SSH jump host <host>:<port> could not reach <host>:<port>: <error>`.
+
+## Turn on TLS
+
+The SSH tunnel encrypts traffic between you and the bastion. TLS also encrypts it between the bastion and the database, and lets you verify the server.
+
+<Steps>
+
+1. Open the **TLS** tab and turn on **Encrypt with TLS**.
+
+2. If the server uses a private certificate authority, set **CA certificate** to its file, for example `~/certs/db-ca.pem`. Manta trusts the system root certificates plus this file.
+
+3. If the server requires client certificates, set both **Client certificate** and **Client key**. One without the other is refused with `Client certificate is required with a client key` or `Client key is required with a client certificate`.
+
+4. Leave **Accept invalid server certificates (insecure)** off. Turn it on only to test against a server with a certificate you cannot verify.
+
+5. Click **Test connection** again.
+
+</Steps>
+
+## Protect production and save
+
+<Steps>
+
+1. Open the **Safety** tab. For a production database, leave both switches off, so every agent write waits for your approval, or turn on **Read-only** to block agent writes entirely.
+
+2. Click **Save**.
+
+</Steps>
+
+## Where the secrets go
+
+Manta stores the secrets you typed in the OS keyring: Keychain on macOS, Credential Manager on Windows, Secret Service on Linux. In this tutorial that is:
+
+- the database **Password**,
+- the **SSH password** or **Key passphrase**,
+- the **Jump password** or **Jump key passphrase**,
+- the TLS **Client key**: Manta reads the PEM file when you save and stores its content, not the path.
+
+The connection itself is saved without secrets in `connections.json` in Manta's config folder. Agents never see any of it: they reach the database through the `manta` CLI only.
+
+When you edit the connection later, a stored secret shows `(unchanged)`. Leave it empty to keep the stored value, type a new one to replace it, or click **Clear** to remove it. Deleting the connection removes its keyring entries.
+
+:::caution
+Changing the host, port, user, database, SSH settings, TLS settings or a stored secret rejects any pending agent writes on this connection with `Connection settings changed — please resubmit`.
+:::
+
+## Next
+
+- [Connections](/docs/guides/connections/): tunnel commands, SOCKS5, credential profiles, AWS RDS IAM and reusable SSH tunnel profiles.
+- [Compare and sync staging with production](/docs/tutorials/compare-and-sync/): use this connection as a sync target.
+- [Your first agent session](/docs/tutorials/first-agent-session/): open an agent on this database.

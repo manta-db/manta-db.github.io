@@ -1,0 +1,161 @@
+---
+title: Approve, edit or reject an agent write
+description: Ask an agent to change data, review its write request, and see what the agent gets back for each decision.
+sidebar:
+  order: 2
+---
+
+import { Steps } from '@astrojs/starlight/components';
+
+In this tutorial you ask an agent for three changes and make a different decision each time: approve the first, edit the second before it runs, and reject the third. You will see where a request appears, what the card shows, how long it stays open, and what the agent receives.
+
+## Before you start
+
+- Finish [Your first agent session](/docs/tutorials/first-agent-session/). You need the `tutorial` SQLite connection with the `customers` and `orders` tables, and an agent open on its `main` database.
+- The connection uses the default policy, approval required: on its **Safety** tab, **Read-only** and **Auto-approve AI writes** are both off.
+
+## Approve a write
+
+<Steps>
+
+1. In the agent's tab, ask:
+
+   ```text
+   Mark order 3 as shipped.
+   ```
+
+2. The agent sends the change through `manta mutate`, with a reason and a read-only preview of the rows it will touch. For example:
+
+   ```bash
+   manta mutate "UPDATE orders SET status = 'shipped' WHERE id = 3" \
+     --reason "user asked to mark order 3 as shipped" \
+     --preview "SELECT id, status FROM orders WHERE id = 3"
+   ```
+
+   Manta classifies the statement as a `write`, runs the preview once, and files a request. The agent now waits.
+
+3. Notice the signals:
+
+   - A strip under the agent's pane shows the first line of the statement and a **Review** button.
+   - The agent shows **Needs you** in the sidebar's **Agents** section and in its pane header.
+   - The **Approvals** toggle at the right of the tab row shows the number of waiting requests.
+   - The status bar shows `1 needs you`.
+
+4. Click **Review**, or press `Ctrl+Shift+A` (on macOS too). The **Approvals** panel opens on the right with the **Write approval** card.
+
+5. Read the card from top to bottom:
+
+   | Part | What you see |
+   |---|---|
+   | Header | **Write approval**, the kind (`write`), the agent's name and `tutorial/main` |
+   | Time left | Minutes and seconds until the request expires |
+   | Reason | The agent's `--reason` |
+   | Statement | The `UPDATE`, highlighted and copyable |
+   | Preview | `Preview: SELECT id, status FROM orders WHERE id = 3` and its row |
+   | Status line | Whether the agent is still waiting, and for how many more seconds |
+
+6. Click **Approve & Run**. The card shows the outcome for about 3 seconds, then leaves the panel.
+
+7. Back in the agent's terminal, the command ends with exit code `0` and prints:
+
+   ```text
+   executed (1 rows affected)
+   ```
+
+</Steps>
+
+## Edit a write before it runs
+
+<Steps>
+
+1. Ask the agent:
+
+   ```text
+   Cancel all pending orders.
+   ```
+
+2. A new card arrives with a statement such as:
+
+   ```sql
+   UPDATE orders SET status = 'cancelled' WHERE status = 'pending'
+   ```
+
+   Say you only want to cancel the orders of customer 2.
+
+3. Click **Edit & Run**. The statement becomes editable. Change it to:
+
+   ```sql
+   UPDATE orders SET status = 'cancelled' WHERE status = 'pending' AND customer_id = 2
+   ```
+
+4. Click **Run edited statement**. To go back to the agent's version instead, click **Cancel** or press `Esc`.
+
+</Steps>
+
+Manta checks your edited statement against the connection's policy before it runs. An empty statement (`The statement is empty`), a read, or a session switch such as `PRAGMA ... = ...` is refused, and the error appears on the card so you can keep editing.
+
+The agent gets the result of your version, and the **History** panel records your edited statement, not the original.
+
+:::tip
+Tell the agent what you changed. It only sees the outcome, for example `executed (1 rows affected)`, not your edit.
+:::
+
+## Reject a write
+
+<Steps>
+
+1. Ask the agent:
+
+   ```text
+   Drop the country column from customers.
+   ```
+
+2. The card's header shows the kind `DDL`, because `ALTER TABLE` changes the schema.
+
+3. Click **Reject**. A field opens: `Note for the agent (optional)`. Type:
+
+   ```text
+   Keep country. The monthly report uses it.
+   ```
+
+4. Click **Reject** again to confirm. **Cancel** goes back without deciding.
+
+5. In the terminal, the command exits with `2` and the agent receives:
+
+   ```text
+   rejected by reviewer: Keep country. The monthly report uses it.
+   ```
+
+   Without a note, it receives `rejected by reviewer`.
+
+</Steps>
+
+## When you do not answer right away
+
+A request does not run until you decide. Two timers apply:
+
+- **The agent's wait.** `manta mutate` blocks for 90 seconds by default (`MANTA_WAIT_SECS`, 1 to 600). Through MCP the default is 30 seconds and the maximum 60. When the wait ends, the agent prints `still waiting for human approval; run: manta wait <id>` and exits with `3`. The request stays open. If you approve it later, Manta runs it, and the agent picks up the result with `manta wait <id>`.
+- **The request's expiry.** A request expires 30 minutes after it was filed. The agent then gets `approval expired` with exit code `4`. The expired card stays in the panel, dimmed, until you close it with **Dismiss** (×).
+
+A request also ends without your decision if you close the agent's tab (`approval cancelled`, exit `4`), switch the connection to read-only (`Connection changed to read-only`, exit `2`), or change how the connection is made (`Connection settings changed — please resubmit`, exit `2`).
+
+## What the agent gets back
+
+| Outcome | Exit code | Message |
+|---|---|---|
+| Executed | `0` | `executed (<n> rows affected)` |
+| Blocked by policy, or the statement failed | `1` | The error, for example `execution failed: <error>` |
+| Rejected | `2` | `rejected by reviewer: <note>`, or `rejected by reviewer` |
+| Still pending, or approved and still running | `3` | `still waiting for human approval; run: manta wait <id>` |
+| Expired | `4` | `approval expired` |
+| Cancelled | `4` | `approval cancelled` |
+
+## Check the history
+
+Open the **History** panel, next to **Approvals** on the right. It lists what agents wrote to the active database, newest first: the approved `UPDATE`, your edited `UPDATE` with its row count, and the rejected `ALTER TABLE` with your note.
+
+## Next
+
+- [Approvals and access policy](/docs/guides/approvals/): how statements are classified, read-only and auto-approve modes, and every expiry rule.
+- [Agent CLI](/docs/reference/agent-cli/): `manta mutate`, `manta wait` and their flags.
+- [Compare and sync two databases](/docs/tutorials/compare-and-sync/): the next tutorial.

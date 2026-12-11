@@ -1,0 +1,135 @@
+---
+title: Compare and sync staging with production
+description: Compare the schema and rows of a staging and a production database, review the sync script, and apply it safely.
+sidebar:
+  order: 3
+---
+
+import { Steps } from '@astrojs/starlight/components';
+
+In this tutorial you compare a staging database (the source) with a production database (the target). You first bring the production schema in line with staging using only safe changes, then sync the rows of one table. Along the way you see every check Manta runs before it touches the target.
+
+The examples use PostgreSQL. The same steps work for SQLite to SQLite and for MySQL or MariaDB to MySQL or MariaDB.
+
+## Before you start
+
+- Two saved connections of the same engine family, for example:
+
+  | Connection | **Environment** | Database |
+  |---|---|---|
+  | `orders-staging` | `staging` | `orders` |
+  | `orders-prod` | `prod` | `orders` |
+
+  See [Connections](/docs/guides/connections/) to add them, and [Connect through an SSH bastion](/docs/tutorials/ssh-tunnel/) if production is behind one.
+- The target connection is not read-only. A read-only target can be compared, but Apply is blocked with `Target is Read-Only`.
+- A recent backup of the production database, or a way to restore it.
+
+:::caution
+Apply Sync is your own action. It runs on the target as soon as you confirm, and does not go through the Approvals panel.
+:::
+
+## Compare the schema
+
+<Steps>
+
+1. Open Compare & Sync with `Ctrl+Shift+Y` (`Cmd+Shift+Y` on macOS), **Compare & Sync…** in a database's menu, or **Compare & Sync Databases…** in the command palette.
+
+2. Make sure **Schema** is selected in the `Schema | Rows` toggle.
+
+3. Under **Source**, choose the `orders-staging` connection and the `orders` database. On PostgreSQL, also choose the schema, for example `public`.
+
+4. Under **Target**, choose `orders-prod`, `orders` and the same schema. The target shows a `PROD` badge.
+
+   Picked them the wrong way round? Use **Swap Source and Target**.
+
+5. Click **Compare**. Manta shows `Comparing table schemas on Source and Target…` while it works.
+
+6. Read the summary chips. Each object is one of:
+
+   | Status | Meaning | Sync generates |
+   |---|---|---|
+   | **Only Source** | Exists on staging, missing on prod | `CREATE` |
+   | **Different** | Exists on both, but columns, indexes, foreign keys or the definition differ | The changes needed |
+   | **Only Target** | Exists on prod only | `DROP`, only if you check it |
+   | **Identical** | Same on both | Nothing |
+
+   Click a chip to filter the list, or use **Tables**, **Views** and **Routines**.
+
+7. Click an object to see its differences side by side. For a table, the detail lists **Columns**, **Indexes** and **Foreign Keys**.
+
+</Steps>
+
+## Pick only safe changes
+
+<Steps>
+
+1. Click **Safe**. It checks every non-destructive, supported change and unchecks every destructive one. Tables that exist only on the target stay unchecked, so no `DROP TABLE` is generated.
+
+2. Adjust by hand if needed. Check or uncheck single objects, or single changes inside a **Different** table.
+
+3. Read the SQL pane at the bottom. Its title shows `Sync Script (<n> statements)`, plus a `<n> destructive` count if any selected statement drops or deletes. The footer shows how many objects are selected and how many statements they produce.
+
+</Steps>
+
+:::tip
+To run the script yourself instead, click **Open in Query**. It opens the full script in a query tab on the target, where you can edit it and run parts of it.
+:::
+
+## Apply the schema sync
+
+<Steps>
+
+1. Click **Apply Sync…** in the footer. If the button is disabled, the footer shows why, for example `Target is Read-Only`, `Cross-engine schema sync disabled` or `No executable statements selected`.
+
+2. Check the **Apply Sync to Target?** dialog:
+
+   - the target connection, database and schema, with its environment badge,
+   - `Statements to execute: <n>` and how the script runs, for example `Runs atomically in one transaction`,
+   - the SQL,
+   - a warning `Includes <n> destructive DROP/DELETE statement(s). Verify before applying.` if any are selected.
+
+3. Because the target is tagged `prod`, the dialog asks for **Production target confirmation**: `Type "orders" to enable Apply Sync:`. Type the database name exactly.
+
+4. Click **Apply Sync**.
+
+5. Read the result in the corner of the tab. On success it says `Applied <n> statements (<n> rows) in <n> ms`. Click **Re-compare** to check that the objects are now **Identical**.
+
+</Steps>
+
+If a statement fails, the result says `Sync failed` with the error. On PostgreSQL and SQLite the script runs in one transaction, so it adds `Rolled back — no changes committed.` On MySQL and MariaDB each DDL statement commits on its own, so the note reads `MySQL/MariaDB DDL commits implicitly per statement — earlier statements may have committed.`
+
+## Sync rows of one table
+
+<Steps>
+
+1. Switch the toggle to **Rows**. Source and target stay the same.
+
+2. Pick a table. The list offers only tables that exist on both sides.
+
+3. Check the key columns. Manta matches rows by key and uses the primary key when the table has one. Without one, it shows `Table has no primary key — select key column(s) above to compare rows.` Pick the key columns yourself.
+
+4. Optionally type a filter in the **WHERE** field, for example `created_at > now() - interval '7 days'`.
+
+5. Click **Compare**. Manta streams up to 50,000 rows per side, in key order.
+
+6. Review the rows. **Only Source** rows become `INSERT`, **Different** rows become `UPDATE` (only the changed columns), and **Only Target** rows become `DELETE`. Only Target rows start unchecked. **Safe** checks Only Source and Different rows, and unchecks Only Target rows.
+
+7. Click **Apply Sync…**, confirm as before, and click **Apply Sync**. A row sync always runs in one transaction.
+
+</Steps>
+
+:::caution
+If either side has more than 50,000 rows in scope, the comparison is cut and Manta shows `Capped at 50,000 rows per side — Apply Sync is disabled. Add a WHERE filter for complete results.` Narrow the **WHERE** filter until the warning goes away.
+:::
+
+Rows whose key appears more than once on a side are left out of the diff and the sync, and Manta says how many it excluded.
+
+## Save the setup for next time
+
+Open **More actions** (⋯) in the toolbar, then **Presets: none** → **Save current as preset…**. Enter a name, for example `Staging → Prod`, and click **Save**. Next time, pick the preset from the same menu to restore both endpoints, the mode and, in Rows mode, the table and key columns.
+
+## Next
+
+- [Compare and sync](/docs/guides/compare-sync/): the reference for both modes and every limit.
+- [Approvals and access policy](/docs/guides/approvals/): how read-only targets and agent writes are handled.
+- [Connect through an SSH bastion](/docs/tutorials/ssh-tunnel/): reach a production database that is not exposed directly.

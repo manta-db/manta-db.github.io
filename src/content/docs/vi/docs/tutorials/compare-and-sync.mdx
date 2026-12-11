@@ -1,0 +1,135 @@
+---
+title: So sánh và đồng bộ staging với production
+description: So sánh schema và dữ liệu giữa database staging và production, xem lại sync script, rồi áp dụng một cách an toàn.
+sidebar:
+  order: 3
+---
+
+import { Steps } from '@astrojs/starlight/components';
+
+Trong bài này, bạn so sánh một database staging (source) với một database production (target). Trước tiên, bạn đưa schema của production về giống staging, chỉ với các thay đổi an toàn. Sau đó, bạn đồng bộ dữ liệu của một bảng. Trên đường đi, bạn sẽ thấy mọi bước kiểm tra Manta chạy trước khi đụng vào target.
+
+Ví dụ dùng PostgreSQL. Các bước tương tự áp dụng cho SQLite sang SQLite, và MySQL hoặc MariaDB sang MySQL hoặc MariaDB.
+
+## Trước khi bắt đầu
+
+- Hai connection đã lưu, cùng họ engine, ví dụ:
+
+  | Connection | **Environment** | Database |
+  |---|---|---|
+  | `orders-staging` | `staging` | `orders` |
+  | `orders-prod` | `prod` | `orders` |
+
+  Xem [Connection](/vi/docs/guides/connections/) để thêm chúng, và [Kết nối qua SSH bastion](/vi/docs/tutorials/ssh-tunnel/) nếu production nằm sau một bastion.
+- Connection target không ở chế độ read-only. Target read-only vẫn so sánh được, nhưng Apply bị chặn với `Target is Read-Only`.
+- Một bản backup gần đây của database production, hoặc một cách để khôi phục nó.
+
+:::caution
+Apply Sync là thao tác của chính bạn. Nó chạy trên target ngay khi bạn xác nhận, và không đi qua panel Approvals.
+:::
+
+## So sánh schema
+
+<Steps>
+
+1. Mở Compare & Sync bằng `Ctrl+Shift+Y` (trên macOS là `Cmd+Shift+Y`), **Compare & Sync…** trong menu của database, hoặc **Compare & Sync Databases…** trong command palette.
+
+2. Đảm bảo **Schema** đang được chọn ở nút gạt `Schema | Rows`.
+
+3. Ở **Source**, chọn connection `orders-staging` và database `orders`. Với PostgreSQL, chọn thêm schema, ví dụ `public`.
+
+4. Ở **Target**, chọn `orders-prod`, `orders` và cùng schema đó. Target hiện nhãn `PROD`.
+
+   Chọn ngược hai phía? Dùng **Swap Source and Target**.
+
+5. Bấm **Compare**. Manta hiện `Comparing table schemas on Source and Target…` trong lúc so sánh.
+
+6. Đọc các chip tổng kết. Mỗi đối tượng thuộc một trong các trạng thái:
+
+   | Trạng thái | Ý nghĩa | Sync tạo ra |
+   |---|---|---|
+   | **Only Source** | Có trên staging, thiếu trên prod | `CREATE` |
+   | **Different** | Có ở cả hai phía, nhưng khác cột, index, khóa ngoại hoặc định nghĩa | Các thay đổi cần thiết |
+   | **Only Target** | Chỉ có trên prod | `DROP`, chỉ khi bạn tick chọn |
+   | **Identical** | Giống nhau ở hai phía | Không có gì |
+
+   Bấm một chip để lọc danh sách, hoặc dùng **Tables**, **Views** và **Routines**.
+
+7. Bấm vào một đối tượng để xem khác biệt hai bên cạnh nhau. Với bảng, phần chi tiết liệt kê **Columns**, **Indexes** và **Foreign Keys**.
+
+</Steps>
+
+## Chỉ chọn thay đổi an toàn
+
+<Steps>
+
+1. Bấm **Safe**. Nút này tick mọi thay đổi không phá hủy và được hỗ trợ, đồng thời bỏ tick mọi thay đổi phá hủy. Các bảng chỉ có trên target vẫn không được tick, nên không có `DROP TABLE` nào được tạo.
+
+2. Chỉnh tay nếu cần. Tick hoặc bỏ tick từng đối tượng, hoặc từng thay đổi bên trong một bảng **Different**.
+
+3. Đọc pane SQL ở phía dưới. Tiêu đề của nó hiện `Sync Script (<n> statements)`, kèm số `<n> destructive` nếu có câu lệnh nào được chọn xóa bảng hoặc xóa dữ liệu. Footer hiện số đối tượng đã chọn và số câu lệnh chúng tạo ra.
+
+</Steps>
+
+:::tip
+Muốn tự chạy script, bấm **Open in Query**. Nút này mở toàn bộ script trong một tab query trên target, nơi bạn có thể sửa và chạy từng phần.
+:::
+
+## Áp dụng đồng bộ schema
+
+<Steps>
+
+1. Bấm **Apply Sync…** ở footer. Nếu nút bị vô hiệu, footer cho biết lý do, ví dụ `Target is Read-Only`, `Cross-engine schema sync disabled` hoặc `No executable statements selected`.
+
+2. Kiểm tra hộp thoại **Apply Sync to Target?**:
+
+   - connection, database và schema của target, kèm nhãn môi trường,
+   - `Statements to execute: <n>` và cách script chạy, ví dụ `Runs atomically in one transaction`,
+   - nội dung SQL,
+   - cảnh báo `Includes <n> destructive DROP/DELETE statement(s). Verify before applying.` nếu có câu lệnh phá hủy được chọn.
+
+3. Vì target được gắn tag `prod`, hộp thoại yêu cầu **Production target confirmation**: `Type "orders" to enable Apply Sync:`. Gõ chính xác tên database.
+
+4. Bấm **Apply Sync**.
+
+5. Đọc kết quả ở góc tab. Khi thành công, nó hiện `Applied <n> statements (<n> rows) in <n> ms`. Bấm **Re-compare** để kiểm tra các đối tượng giờ đã **Identical**.
+
+</Steps>
+
+Nếu một câu lệnh lỗi, kết quả hiện `Sync failed` kèm lỗi. Trên PostgreSQL và SQLite, script chạy trong một transaction, nên có thêm `Rolled back — no changes committed.` Trên MySQL và MariaDB, mỗi câu DDL tự commit, nên ghi chú là `MySQL/MariaDB DDL commits implicitly per statement — earlier statements may have committed.`
+
+## Đồng bộ dữ liệu của một bảng
+
+<Steps>
+
+1. Chuyển nút gạt sang **Rows**. Source và target giữ nguyên.
+
+2. Chọn một bảng. Danh sách chỉ có các bảng tồn tại ở cả hai phía.
+
+3. Kiểm tra các cột khóa. Manta ghép dòng theo khóa và dùng primary key nếu bảng có. Nếu không có, Manta hiện `Table has no primary key — select key column(s) above to compare rows.` Khi đó bạn tự chọn cột khóa.
+
+4. Nếu muốn, gõ bộ lọc vào ô **WHERE**, ví dụ `created_at > now() - interval '7 days'`.
+
+5. Bấm **Compare**. Manta đọc tối đa 50.000 dòng mỗi phía, theo thứ tự khóa.
+
+6. Xem lại các dòng. Dòng **Only Source** thành `INSERT`, dòng **Different** thành `UPDATE` (chỉ các cột thay đổi), và dòng **Only Target** thành `DELETE`. Dòng Only Target ban đầu không được tick. **Safe** tick các dòng Only Source và Different, và bỏ tick các dòng Only Target.
+
+7. Bấm **Apply Sync…**, xác nhận như trên, rồi bấm **Apply Sync**. Đồng bộ dữ liệu luôn chạy trong một transaction.
+
+</Steps>
+
+:::caution
+Nếu một phía có hơn 50.000 dòng trong phạm vi so sánh, kết quả bị cắt và Manta hiện `Capped at 50,000 rows per side — Apply Sync is disabled. Add a WHERE filter for complete results.` Thu hẹp bộ lọc **WHERE** cho đến khi cảnh báo biến mất.
+:::
+
+Các dòng có khóa xuất hiện nhiều lần ở một phía bị loại khỏi phần so sánh và đồng bộ, và Manta cho biết đã loại bao nhiêu dòng.
+
+## Lưu cấu hình cho lần sau
+
+Mở **More actions** (⋯) trên thanh công cụ, rồi chọn **Presets: none** → **Save current as preset…**. Nhập tên, ví dụ `Staging → Prod`, rồi bấm **Save**. Lần sau, chọn preset từ cùng menu đó để khôi phục hai phía, chế độ so sánh và, ở chế độ Rows, cả bảng và các cột khóa.
+
+## Tiếp theo
+
+- [So sánh và đồng bộ](/vi/docs/guides/compare-sync/): tài liệu tham khảo cho cả hai chế độ và mọi giới hạn.
+- [Approval và access policy](/vi/docs/guides/approvals/): cách xử lý target read-only và lệnh ghi của agent.
+- [Kết nối qua SSH bastion](/vi/docs/tutorials/ssh-tunnel/): truy cập database production không mở trực tiếp ra ngoài.

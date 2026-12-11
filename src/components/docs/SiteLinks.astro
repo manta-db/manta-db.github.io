@@ -1,0 +1,23 @@
+---
+// Starlight's SocialIcons slot in the docs header, with the site's own pages before the GitHub icon,
+// so the docs read as part of the site rather than a separate one.
+import Default from '@astrojs/starlight/components/SocialIcons.astro';
+const { lang } = Astro.locals.starlightRoute;
+const b = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const L = lang === 'vi' ? `${b}vi/` : b;
+const links = lang === 'vi'
+	? [['Tính năng', 'features/'], ['Cơ sở dữ liệu', 'databases/'], ['Blog', 'blog/'], ['Nhật ký thay đổi', 'changelog/']]
+	: [['Features', 'features/'], ['Databases', 'databases/'], ['Blog', 'blog/'], ['Changelog', 'changelog/']];
+---
+
+<nav class="site-links" aria-label={lang === 'vi' ? 'Trang web' : 'Site'}>
+	{links.map(([label, href]) => <a href={L + href}>{label}</a>)}
+</nav>
+<Default />
+
+<style>
+	.site-links { display: flex; gap: 1rem; margin-inline-end: 0.5rem; }
+	.site-links a { color: var(--sl-color-gray-2); text-decoration: none; font-size: var(--sl-text-sm); white-space: nowrap; }
+	.site-links a:hover { color: var(--sl-color-white); }
+	@media (max-width: 80rem) { .site-links { display: none; } }
+</style>

@@ -1,0 +1,64 @@
+---
+// The page title, then a row of page actions: copy the page as Markdown, open the Markdown, or ask
+// Claude or ChatGPT about it. The site is static, so the AI runs in the reader's own assistant: the
+// link opens it with a prompt that points at this page's Markdown.
+import Default from '@astrojs/starlight/components/PageTitle.astro';
+const { id, lang, entry } = Astro.locals.starlightRoute;
+const b = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const md = `${b}${id}.md`;
+const mdUrl = new URL(md, Astro.site).href;
+const vi = lang === 'vi';
+const t = vi
+	? { copy: 'Sao chép Markdown', copied: 'Đã sao chép', view: 'Xem Markdown', ask: 'Hỏi', prompt: `Đọc tài liệu Manta tại ${mdUrl} rồi trả lời câu hỏi của tôi về trang "${entry.data.title}".` }
+	: { copy: 'Copy as Markdown', copied: 'Copied', view: 'View Markdown', ask: 'Ask', prompt: `Read the Manta docs page at ${mdUrl} and answer my questions about "${entry.data.title}".` };
+const q = encodeURIComponent(t.prompt);
+const show = entry.data.template !== 'splash';
+---
+
+<Default />
+{show && (
+	<div class="page-actions" data-md={md} data-copied={t.copied}>
+		<button type="button" class="pa-copy">
+			<svg viewBox="0 0 16 16" aria-hidden="true"><rect x="5" y="5" width="9" height="9" rx="2"/><path d="M11 5V3.5A1.5 1.5 0 0 0 9.5 2h-6A1.5 1.5 0 0 0 2 3.5v6A1.5 1.5 0 0 0 3.5 11H5"/></svg>
+			<span>{t.copy}</span>
+		</button>
+		<a href={md}>
+			<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2h5l3 3v9H4z"/><path d="M9 2v3h3"/></svg>
+			{t.view}
+		</a>
+		<a href={`https://claude.ai/new?q=${q}`} target="_blank" rel="noopener">
+			<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.5v3M8 11.5v3M1.5 8h3M11.5 8h3M3.4 3.4l2.1 2.1M10.5 10.5l2.1 2.1M3.4 12.6l2.1-2.1M10.5 5.5l2.1-2.1"/></svg>
+			{t.ask} Claude
+		</a>
+		<a href={`https://chatgpt.com/?q=${q}`} target="_blank" rel="noopener">
+			<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 3.5h11v7h-6l-3 2.5v-2.5h-2z"/></svg>
+			{t.ask} ChatGPT
+		</a>
+	</div>
+)}
+
+<script>
+	for (const row of document.querySelectorAll<HTMLElement>('.page-actions')) {
+		const btn = row.querySelector<HTMLButtonElement>('.pa-copy')!;
+		const label = btn.querySelector('span')!;
+		const idle = label.textContent;
+		btn.addEventListener('click', async () => {
+			const text = await (await fetch(row.dataset.md!)).text();
+			await navigator.clipboard.writeText(text);
+			label.textContent = row.dataset.copied!;
+			setTimeout(() => (label.textContent = idle), 1600);
+		});
+	}
+</script>
+
+<style>
+	.page-actions { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 1rem; }
+	.page-actions :is(a, button) {
+		display: inline-flex; align-items: center; gap: 0.4rem; height: 2rem; padding: 0 0.75rem;
+		border: 1px solid var(--sl-color-gray-5); border-radius: 6px; background: transparent;
+		color: var(--sl-color-gray-2); font: inherit; font-size: var(--sl-text-xs); text-decoration: none; cursor: pointer;
+		transition: color 120ms, border-color 120ms, background 120ms;
+	}
+	.page-actions :is(a, button):hover { color: var(--sl-color-white); border-color: var(--sl-color-gray-3); background: var(--sl-color-gray-6); }
+	.page-actions svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; }
+</style>

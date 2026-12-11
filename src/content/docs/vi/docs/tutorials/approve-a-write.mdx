@@ -1,0 +1,161 @@
+---
+title: Duyệt, sửa hoặc từ chối lệnh ghi của agent
+description: Nhờ agent thay đổi dữ liệu, xem xét request ghi của nó, và xem agent nhận lại gì với mỗi quyết định.
+sidebar:
+  order: 2
+---
+
+import { Steps } from '@astrojs/starlight/components';
+
+Trong bài này, bạn nhờ agent thực hiện ba thay đổi và đưa ra một quyết định khác nhau cho mỗi lần: duyệt lần thứ nhất, sửa lần thứ hai trước khi chạy, và từ chối lần thứ ba. Bạn sẽ thấy request xuất hiện ở đâu, thẻ hiển thị gì, request mở trong bao lâu, và agent nhận lại gì.
+
+## Trước khi bắt đầu
+
+- Hoàn thành [Phiên agent đầu tiên](/vi/docs/tutorials/first-agent-session/). Bạn cần connection SQLite `tutorial` có bảng `customers` và `orders`, và một agent đang mở trên database `main` của nó.
+- Connection dùng policy mặc định, approval required: ở tab **Safety**, cả **Read-only** và **Auto-approve AI writes** đều tắt.
+
+## Duyệt một lệnh ghi
+
+<Steps>
+
+1. Trong tab của agent, hỏi:
+
+   ```text
+   Mark order 3 as shipped.
+   ```
+
+2. Agent gửi thay đổi qua `manta mutate`, kèm lý do và một preview chỉ đọc cho các dòng sẽ bị ảnh hưởng. Ví dụ:
+
+   ```bash
+   manta mutate "UPDATE orders SET status = 'shipped' WHERE id = 3" \
+     --reason "user asked to mark order 3 as shipped" \
+     --preview "SELECT id, status FROM orders WHERE id = 3"
+   ```
+
+   Manta phân loại câu lệnh là `write`, chạy preview một lần, rồi tạo request. Agent bắt đầu chờ.
+
+3. Để ý các tín hiệu:
+
+   - Một dải bên dưới pane của agent hiện dòng đầu của câu lệnh và nút **Review**.
+   - Agent hiện **Needs you** ở mục **Agents** trên sidebar và trong header của pane.
+   - Nút **Approvals** ở bên phải hàng tab hiện số request đang chờ.
+   - Status bar hiện `1 needs you`.
+
+4. Bấm **Review**, hoặc nhấn `Ctrl+Shift+A` (trên macOS cũng vậy). Panel **Approvals** mở ra ở bên phải với thẻ **Write approval**.
+
+5. Đọc thẻ từ trên xuống:
+
+   | Phần | Nội dung |
+   |---|---|
+   | Header | **Write approval**, loại lệnh (`write`), tên agent và `tutorial/main` |
+   | Thời gian còn lại | Số phút và giây trước khi request hết hạn |
+   | Lý do | `--reason` của agent |
+   | Câu lệnh | Câu `UPDATE`, được tô màu cú pháp và sao chép được |
+   | Preview | `Preview: SELECT id, status FROM orders WHERE id = 3` và dòng kết quả |
+   | Dòng trạng thái | Agent còn đang chờ không, và còn chờ bao nhiêu giây |
+
+6. Bấm **Approve & Run**. Thẻ hiện kết quả khoảng 3 giây rồi rời khỏi panel.
+
+7. Quay lại terminal của agent, lệnh kết thúc với exit code `0` và in ra:
+
+   ```text
+   executed (1 rows affected)
+   ```
+
+</Steps>
+
+## Sửa lệnh ghi trước khi chạy
+
+<Steps>
+
+1. Hỏi agent:
+
+   ```text
+   Cancel all pending orders.
+   ```
+
+2. Một thẻ mới xuất hiện với câu lệnh như:
+
+   ```sql
+   UPDATE orders SET status = 'cancelled' WHERE status = 'pending'
+   ```
+
+   Giả sử bạn chỉ muốn hủy các đơn của customer 2.
+
+3. Bấm **Edit & Run**. Câu lệnh chuyển sang chế độ sửa được. Đổi nó thành:
+
+   ```sql
+   UPDATE orders SET status = 'cancelled' WHERE status = 'pending' AND customer_id = 2
+   ```
+
+4. Bấm **Run edited statement**. Muốn quay về bản của agent, bấm **Cancel** hoặc nhấn `Esc`.
+
+</Steps>
+
+Manta kiểm tra câu lệnh đã sửa theo policy của connection trước khi chạy. Câu lệnh rỗng (`The statement is empty`), lệnh đọc, hoặc session switch như `PRAGMA ... = ...` đều bị từ chối. Lỗi hiện ngay trên thẻ để bạn sửa tiếp.
+
+Agent nhận kết quả của bản bạn đã sửa, và panel **History** ghi lại câu lệnh đã sửa chứ không phải bản gốc.
+
+:::tip
+Hãy nói cho agent biết bạn đã sửa gì. Nó chỉ thấy kết quả, ví dụ `executed (1 rows affected)`, chứ không thấy phần bạn sửa.
+:::
+
+## Từ chối lệnh ghi
+
+<Steps>
+
+1. Hỏi agent:
+
+   ```text
+   Drop the country column from customers.
+   ```
+
+2. Header của thẻ hiện loại `DDL`, vì `ALTER TABLE` thay đổi schema.
+
+3. Bấm **Reject**. Một ô nhập hiện ra: `Note for the agent (optional)`. Gõ:
+
+   ```text
+   Keep country. The monthly report uses it.
+   ```
+
+4. Bấm **Reject** lần nữa để xác nhận. **Cancel** quay lại mà không quyết định.
+
+5. Trong terminal, lệnh thoát với exit code `2` và agent nhận được:
+
+   ```text
+   rejected by reviewer: Keep country. The monthly report uses it.
+   ```
+
+   Nếu không có ghi chú, agent nhận `rejected by reviewer`.
+
+</Steps>
+
+## Khi bạn chưa trả lời ngay
+
+Request không chạy cho đến khi bạn quyết định. Có hai mốc thời gian:
+
+- **Thời gian chờ của agent.** `manta mutate` chờ mặc định 90 giây (`MANTA_WAIT_SECS`, từ 1 đến 600). Qua MCP, mặc định là 30 giây và tối đa 60. Hết thời gian chờ, agent in `still waiting for human approval; run: manta wait <id>` và thoát với exit code `3`. Request vẫn mở. Nếu sau đó bạn duyệt, Manta vẫn chạy nó, và agent lấy kết quả bằng `manta wait <id>`.
+- **Thời hạn của request.** Request hết hạn sau 30 phút kể từ khi được tạo. Khi đó agent nhận `approval expired` với exit code `4`. Thẻ hết hạn vẫn nằm trong panel, mờ đi, cho đến khi bạn đóng nó bằng **Dismiss** (×).
+
+Request cũng kết thúc mà không cần bạn quyết định nếu bạn đóng tab của agent (`approval cancelled`, exit `4`), chuyển connection sang read-only (`Connection changed to read-only`, exit `2`), hoặc thay đổi cách kết nối (`Connection settings changed — please resubmit`, exit `2`).
+
+## Agent nhận lại gì
+
+| Kết quả | Exit code | Thông báo |
+|---|---|---|
+| Đã chạy | `0` | `executed (<n> rows affected)` |
+| Bị policy chặn, hoặc câu lệnh lỗi | `1` | Lỗi, ví dụ `execution failed: <error>` |
+| Bị từ chối | `2` | `rejected by reviewer: <note>`, hoặc `rejected by reviewer` |
+| Vẫn đang chờ, hoặc đã duyệt và đang chạy | `3` | `still waiting for human approval; run: manta wait <id>` |
+| Hết hạn | `4` | `approval expired` |
+| Bị hủy | `4` | `approval cancelled` |
+
+## Xem lịch sử
+
+Mở panel **History**, cạnh **Approvals** ở bên phải. Panel này liệt kê những gì agent đã ghi vào database đang mở, mới nhất trước: câu `UPDATE` đã duyệt, câu `UPDATE` bạn đã sửa kèm số dòng, và câu `ALTER TABLE` bị từ chối kèm ghi chú của bạn.
+
+## Tiếp theo
+
+- [Approval và access policy](/vi/docs/guides/approvals/): cách phân loại câu lệnh, chế độ read-only và auto-approve, và mọi quy tắc hết hạn.
+- [Agent CLI](/vi/docs/reference/agent-cli/): `manta mutate`, `manta wait` và các flag của chúng.
+- [So sánh và đồng bộ hai database](/vi/docs/tutorials/compare-and-sync/): bài tiếp theo.
