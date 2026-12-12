@@ -132,7 +132,7 @@ html[data-ground="sky"] { --ground-bg: #18191c; --ground-surface: #1d1f23; --gro
     </nav>
     <div class="nav__actions">
       <a class="nav__link" href={other + path} hreflang={lang === 'vi' ? 'en' : 'vi'} aria-label={t.nav.langSwitchLabel}>{t.nav.langSwitch}</a>
-      <a class="btn btn--primary" href={RELEASES}>{t.primary}</a>
+      <a class="btn btn--primary" href={`${L}download/`}>{t.primary}</a>
     </div>
     <button class="nav__toggle" type="button" aria-expanded="false" aria-label={t.menu}>
       <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M2 5h14M2 13h14" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
@@ -150,7 +150,7 @@ html[data-ground="sky"] { --ground-bg: #18191c; --ground-surface: #1d1f23; --gro
         <h2 id="close-h">{t.close.h2}</h2>
         <p class="t-small muted">{t.close.p}</p>
       </div>
-      <a class="btn btn--primary btn--xl btn--wide" href={RELEASES}>{t.primary}<Fragment set:html={arrow} /></a>
+      <a class="btn btn--primary btn--xl btn--wide" href={`${L}download/`}>{t.primary}<Fragment set:html={arrow} /></a>
     </div>
     <div class="closing__links">
       <div class="grid">
@@ -173,9 +173,12 @@ html[data-ground="sky"] { --ground-bg: #18191c; --ground-surface: #1d1f23; --gro
         </ul></div>
         <div class="span-2 footer__col"><h3>{t.footer.cols.project}</h3><ul>
           <li><a href={REPO}>{t.footer.links.github}</a></li>
+          <li><a href={`${L}download/`}>{t.footer.links.download}</a></li>
           <li><a href={RELEASES}>{t.footer.links.releases}</a></li>
           <li><a href={`${REPO}/blob/main/CONTRIBUTING.md`}>{t.footer.links.contributing}</a></li>
           <li><a href={`${REPO}/blob/main/TRADEMARKS.md`}>{t.footer.links.trademarks}</a></li>
+          <li><a href={`${L}download/#code-signing-policy`}>{t.footer.links.codeSigning}</a></li>
+          <li><a href={`${L}privacy/`}>{t.footer.links.privacy}</a></li>
         </ul></div>
       </div>
       <div class="footer__legal">

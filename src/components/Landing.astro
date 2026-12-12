@@ -1,6 +1,6 @@
 ---
 import Shell from './Shell.astro';
-import { strings, RELEASES, REPO, CLASSIFY as classify, type Lang } from '../i18n/landing';
+import { strings, REPO, CLASSIFY as classify, type Lang } from '../i18n/landing';
 import HeroWindow from './mock/HeroWindow.astro';
 import AppFrame from './mock/AppFrame.astro';
 import Screens from './mock/Screens.astro';
@@ -61,7 +61,7 @@ const engines = [
         <a class="pill" href={`${L}changelog/`}><span>{t.hero.pill}</span><span class="muted">{t.hero.pillLink}</span></a>
         <h1 id="hero-h">{t.hero.h1}</h1>
         <p class="hero__lead">{t.hero.lead}</p>
-        <div class="btn-row"><a class="btn btn--primary" href={RELEASES}>{t.primary}<Fragment set:html={arrow} /></a><a class="btn btn--secondary" href={docs}>{t.secondary}</a></div>
+        <div class="btn-row"><a class="btn btn--primary" href={`${L}download/`}>{t.primary}<Fragment set:html={arrow} /></a><a class="btn btn--secondary" href={docs}>{t.secondary}</a></div>
       </div>
       <div class="hero__window" data-ui-pause-host data-fx="grain-gradient" data-fx-seed="7" role="img" aria-label={t.hero.windowLabel}>
         <div class="ly-piece ui" aria-hidden="true"><HeroWindow t={t} b={b} /></div>
