@@ -1,7 +1,7 @@
 ---
 import Shell from './Shell.astro';
 import Extra from './mock/Extra.astro';
-import { strings, RELEASES, REPO, type Lang } from '../i18n/landing';
+import { strings, REPO, type Lang } from '../i18n/landing';
 import { databaseStrings, supported, soon } from '../i18n/databases';
 
 interface Props { lang: Lang }
@@ -46,7 +46,7 @@ const arrow = '<svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true"><path
       <div class="span-5 stack-6">
         <h1 id="hero-h">{d.hero.h1}</h1>
         <p class="hero__lead">{d.hero.lead}</p>
-        <div class="btn-row"><a class="btn btn--primary" href={RELEASES}>{t.primary}<Fragment set:html={arrow} /></a><a class="btn btn--secondary" href={docs}>{t.secondary}</a></div>
+        <div class="btn-row"><a class="btn btn--primary" href={`${L}download/`}>{t.primary}<Fragment set:html={arrow} /></a><a class="btn btn--secondary" href={docs}>{t.secondary}</a></div>
       </div>
       <div class="span-6 start-7 db-win ui" data-ui-cycles="1" data-ui-hover role="img" aria-label={d.hero.label}><Extra t={t} b={b} which="picker" /></div>
     </div></div>
