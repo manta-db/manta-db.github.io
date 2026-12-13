@@ -127,10 +127,21 @@ html[data-ground="sky"] { --ground-bg: #18191c; --ground-surface: #1d1f23; --gro
       </div>
       <div class="nav__item"><a class="nav__link" href={`${L}databases/`} aria-current={path === 'databases/' ? 'page' : undefined}>{t.nav.databases}</a></div>
       <div class="nav__item"><a class="nav__link" href={`${L}pricing/`} aria-current={path === 'pricing/' ? 'page' : undefined}>{t.nav.pricing}</a></div>
-      <div class="nav__item"><a class="nav__link" href={`${L}guide/`} aria-current={path === 'guide/' ? 'page' : undefined}>{t.nav.guide}</a></div>
-      <div class="nav__item"><a class="nav__link" href={docs}>{t.nav.docs}</a></div>
-      <div class="nav__item"><a class="nav__link" href={`${L}blog/`}>{t.nav.blog}</a></div>
-      <div class="nav__item"><a class="nav__link" href={`${L}changelog/`}>{t.nav.changelog}</a></div>
+      <div class="nav__item">
+        <a class="nav__link" href={docs} aria-current={path === 'guide/' ? 'page' : undefined}>{t.nav.resources} <svg class="chev" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5l3 3 3-3" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+        <div class="nav__menu">
+          <div class="wrap grid">
+            <div class="menu-col span-3">
+              <a href={`${L}guide/`}>{t.nav.guide}<span>{t.nav.res.guide}</span></a>
+              <a href={docs}>{t.nav.docs}<span>{t.nav.res.docs}</span></a>
+            </div>
+            <div class="menu-col span-3">
+              <a href={`${L}blog/`}>{t.nav.blog}<span>{t.nav.res.blog}</span></a>
+              <a href={`${L}changelog/`}>{t.nav.changelog}<span>{t.nav.res.changelog}</span></a>
+            </div>
+          </div>
+        </div>
+      </div>
     </nav>
     <div class="nav__actions">
       <a class="nav__link" href={other + path} hreflang={lang === 'vi' ? 'en' : 'vi'} aria-label={t.nav.langSwitchLabel}>{t.nav.langSwitch}</a>
