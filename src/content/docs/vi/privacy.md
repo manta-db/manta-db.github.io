@@ -21,7 +21,7 @@ Manta chỉ kết nối tới những gì bạn thiết lập hoặc yêu cầu:
 
 <span id="update-checks"></span>
 
-## Kiểm tra cập nhật
+### Kiểm tra cập nhật
 
 Các bản phát hành của Manta kiểm tra GitHub xem có phiên bản mới không:
 

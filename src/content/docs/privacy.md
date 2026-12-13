@@ -9,7 +9,7 @@ Last updated: 13 December 2026.
 
 ### No telemetry
 
-Manta collects nothing about you. Its code contains no telemetry, analytics or crash reporting, it has no user accounts. The only thing it contacts on its own is GitHub, to check for updates (see [Update checks](#update-checks)).
+Manta collects nothing about you. Its code contains no telemetry, analytics or crash reporting, and it has no user accounts. The only thing it contacts on its own is GitHub, to check for updates (see [Update checks](#update-checks)).
 
 ### What Manta connects to
 
@@ -19,7 +19,7 @@ Manta connects only to what you set up or ask for:
 - the sign-in page of an agent provider, opened in your browser, when you sign in to Claude Code or Codex from Settings;
 - links you click, such as the docs or the Pro checkout, which open in your browser.
 
-## Update checks
+### Update checks
 
 Release builds of Manta check GitHub for a newer version:
 
