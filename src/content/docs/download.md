@@ -57,4 +57,4 @@ The Windows installer (`manta-*-setup.exe`) and the programs inside it (`manta-a
 
 ### Privacy
 
-This program will not transfer any information to other networked systems unless specifically requested by the user or the person installing or operating it. See the [privacy policy](/privacy/) for what Manta connects to when you ask it to.
+This program will not transfer any information to other networked systems unless specifically requested by the user or the person installing or operating it, apart from the update check described in the [privacy policy](/privacy/#update-checks), which you can turn off. See the privacy policy for what Manta connects to.

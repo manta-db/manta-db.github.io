@@ -45,7 +45,7 @@ const themes = [
 			</div>
 			<div class="mw-main">
 				<div class="mw-term">
-					<div class="mw-term__head"><img class="brand" src={`${b}brand/claude-code.svg`} alt="" width="16" height="16" loading="lazy" /><b>Claude Code</b><span class="mut">Demo PostgreSQL 16 · demo_shop</span><span class="mw-chip mw-chip--grey">repo</span></div>
+					<div class="mw-term__head"><img class="brand" src={`${b}brand/claude-code.svg`} alt="" width="16" height="16" loading="lazy" /><b>Claude Code</b><span class="mut">Demo PostgreSQL 16 · demo_shop</span><span class="mw-sp"></span><span class="mw-envdot"><i class="d-local"></i>{t.mock.local}</span></div>
 					<div class="mw-term__body">
 						<div><span class="mw-you">› Which customers ordered nothing in the last 90 days?</span></div>
 						<div data-k="l"><span class="acc">●</span> <b>manta query</b> <span class="mut">"select c.name, c.tier from customers c left join orders o …"</span></div>
@@ -129,7 +129,7 @@ const themes = [
 		<Bar t={t} b={b} panel="none" badge={false} tabs={[{ label: 'Settings', on: true }]} />
 		<div class="mw-body">
 			<div class="mw-side">
-				{['Appearance', 'Agents', 'Accounts', 'MCP', 'Data', 'Updates'].map((n, i) => <div class={i ? 'mw-row' : 'mw-row is-sel'}>{n}</div>)}
+				{['Appearance', 'Agents', 'Accounts', 'MCP', 'Data', 'License', 'Updates'].map((n, i) => <div class={i ? 'mw-row' : 'mw-row is-sel'}>{n}</div>)}
 			</div>
 			<div class="mw-main">
 				<div class="mw-set">

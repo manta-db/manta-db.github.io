@@ -20,7 +20,7 @@ const results = [
 			<div class="mw-main"></div>
 			<div class="mw-right">
 				<div class="mw-right__head">{m.approvals}<span class="mut is-gone" data-k="count">{m.waitingCount}</span><span class="x"><Icon name="x" /></span></div>
-				<Approval t={t} done />
+				<Approval t={t} b={b} done />
 			</div>
 		</div>
 	</div>
@@ -37,7 +37,7 @@ const results = [
 					<div data-l="2"><span><span class="k">from</span> customers c <span class="k">left join</span> orders o <span class="k">on</span> o.customer_id = c.id</span></div>
 					<div data-l="3"><span><span class="k">group by</span> <span class="n">1</span>, <span class="n">2</span> <span class="k">order by</span> revenue <span class="k">desc nulls last</span>;</span></div>
 				</div>
-				<div class="mw-subtabs"><span class="is-on">{m.results} 4</span><span>{m.charts}</span><span>{m.explain}</span><span>{m.history}</span></div>
+				<div class="mw-subtabs"><span class="is-on">{m.results} 4</span><span>{m.charts}</span><span>{m.explain}</span><span>{m.history}</span><i class="mw-subtabs__div"></i><span class="mw-tmode"><b class="is-on">Grid</b><b>JSON</b><b>CSV</b><b>XML</b></span></div>
 				<div class="mw-grid">
 					<table>
 						<thead><tr><th>#</th><th>name<i>text</i></th><th>tier<i>text</i></th><th>orders<i>int8</i></th><th>revenue<i>int8</i></th></tr></thead>
@@ -55,7 +55,7 @@ const results = [
 			<div class="mw-side"></div>
 			<div class="mw-main" style="grid-template-rows: 32px 34px minmax(0,1fr)">
 				<div class="mw-subtabs"><span>{m.results} 4</span><span>{m.charts}</span><span class="is-on">{m.explain}</span><span>{m.history}</span></div>
-				<div class="mw-tool"><span class="mw-segbtn"><span class="is-on">{m.diagram}</span><span>{m.tree}</span><span>{m.raw}</span></span></div>
+				<div class="mw-tool"><span class="mw-segbtn"><span class="is-on">{m.diagram}</span><span>{m.tree}</span><span>{m.raw}</span><span>{m.compare}</span></span></div>
 				<div class="mw-canvas">
 					<svg class="links" aria-hidden="true"><path d="M180 76v24" /><path d="M180 160v24" /><path d="M180 244l-80 24" /><path d="M180 244l90 24" /></svg>
 					<div class="mw-node" style="left:96px;top:16px"><b>Sort</b><span>53.8..54.3 · {m.estRows} 200</span><em>{m.costShare} 16%</em></div>

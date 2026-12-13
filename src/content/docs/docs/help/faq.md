@@ -13,7 +13,7 @@ Manta itself connects only to what you set up: your databases, SSH hosts, tunnel
 
 ### Does Manta collect telemetry?
 
-No. Manta's code contains no telemetry, analytics or crash reporting, and it does not check for updates. Links in the help menu open in your browser only when you click them.
+No. Manta's code contains no telemetry, analytics or crash reporting, and the only thing it contacts on its own is GitHub, to check for updates. That request carries nothing about you, and you can turn it off in Settings → **Updates**. See [Update checks](/privacy/#update-checks). Links in the help menu open in your browser only when you click them.
 
 ### Does Manta have its own AI model?
 
@@ -102,7 +102,7 @@ The GNU Affero General Public License v3.0 or later. The name "Manta" and its lo
 
 ### How do I update Manta?
 
-Download the new version from [GitHub Releases](https://github.com/manta-db/manta/releases) and install it over the old one. Update checks are not built into the app yet. Settings → **Updates** shows the version you run.
+Manta checks for new versions and shows an update card in the bottom-right corner; click **Update** and restart when you're ready. Settings → **Updates** shows the version you run and lets you check now or switch channel. You can also download a version from [GitHub Releases](https://github.com/manta-db/manta/releases) and install it over the old one.
 
 ### Are my settings kept when I update?
 
