@@ -9,11 +9,11 @@ sidebar:
 
 ### Does anything leave my machine?
 
-Manta itself connects only to what you set up: your databases, SSH hosts, tunnel commands and proxies, and AWS when you use IAM sign-in or RDS discovery. The agent CLIs you launch are separate programs. They send your prompts, and any data they read through `manta`, to their own providers under their own terms.
+Manta itself connects only to what you set up: your databases, SSH hosts, tunnel commands and proxies, and AWS when you use IAM sign-in or RDS discovery. On its own, a Free install only contacts GitHub to check for updates (which you can turn off in Settings → **Updates**). If you activate a Pro licence, Manta also contacts `billing.mantadb.dev` to activate and check the licence across up to 3 devices; see [Pro licence activation](/privacy/#pro-licence). The agent CLIs you launch are separate programs. They send your prompts, and any data they read through `manta`, to their own providers under their own terms.
 
 ### Does Manta collect telemetry?
 
-No. Manta's code contains no telemetry, analytics or crash reporting, and the only thing it contacts on its own is GitHub, to check for updates. That request carries nothing about you, and you can turn it off in Settings → **Updates**. See [Update checks](/privacy/#update-checks). Links in the help menu open in your browser only when you click them.
+No. Manta's code contains no telemetry, analytics or crash reporting. On its own, a Free install only contacts GitHub to check for updates; that request carries nothing about you, and you can turn it off in Settings → **Updates** (see [Update checks](/privacy/#update-checks)). A Pro install also contacts `billing.mantadb.dev` to activate and check the licence on up to 3 devices (see [Pro licence activation](/privacy/#pro-licence)). Links in the help menu open in your browser only when you click them.
 
 ### Does Manta have its own AI model?
 

@@ -9,7 +9,7 @@ Cập nhật lần cuối: 13 tháng 12 năm 2026.
 
 ### Không có telemetry
 
-Manta không thu thập gì về bạn. Mã nguồn không có telemetry, analytics hay báo cáo lỗi tự động, và không có tài khoản người dùng. Thứ duy nhất Manta tự liên hệ là GitHub, để kiểm tra bản cập nhật (xem [Kiểm tra cập nhật](#update-checks)).
+Manta không thu thập gì về bạn. Mã nguồn không có telemetry, analytics hay báo cáo lỗi tự động, và không có tài khoản người dùng. Những nơi Manta tự liên hệ chỉ gồm GitHub để kiểm tra bản cập nhật (xem [Kiểm tra cập nhật](#update-checks)) và, nếu bạn kích hoạt key Pro, `billing.mantadb.dev` (xem [Kích hoạt giấy phép Pro](#pro-licence)). Bản Free không bao giờ liên hệ `billing.mantadb.dev`.
 
 ### Manta kết nối tới đâu
 
@@ -33,6 +33,15 @@ Các bản phát hành của Manta kiểm tra GitHub xem có phiên bản mới 
 
 Bản build từ mã nguồn và bản dev không bao giờ kiểm tra cập nhật.
 
+<span id="pro-licence"></span>
+
+### Kích hoạt giấy phép Pro
+
+- **Chỉ áp dụng cho Pro:** Bản Free không bao giờ liên hệ `billing.mantadb.dev`.
+- **Khi nào:** Khi bạn bấm **Activate** hoặc **Remove key** trong Settings → **License**, và mỗi 24 giờ một lần ở chế độ nền khi giấy phép Pro đang hoạt động (để đồng bộ gia hạn và kiểm tra xem thiết bị có bị gỡ trên `billing.mantadb.dev/manage` hay không). Các máy đã kích hoạt vẫn tiếp tục hoạt động offline.
+- **Gửi gì:** Key Pro của bạn, mã băm SHA-256 một chiều của machine ID (không bao giờ gửi số serial phần cứng thô), hostname của máy tính, tên hệ điều hành (`macos`, `windows`, hoặc `linux`), và phiên bản Manta.
+- **Giới hạn thiết bị và quản lý:** Một giấy phép Pro kích hoạt được trên tối đa 3 thiết bị. Xem hoặc gỡ các thiết bị đang hoạt động tại [billing.mantadb.dev/manage](https://billing.mantadb.dev/manage).
+
 ### Agent là chương trình riêng
 
 Các agent CLI bạn chạy từ Manta (Claude Code, Codex, Gemini CLI và các agent khác) là chương trình riêng. Chúng gửi prompt của bạn, và mọi dữ liệu chúng đọc qua CLI `manta`, tới nhà cung cấp của chúng theo chính sách quyền riêng tư của nhà cung cấp đó. Manta giới hạn kết nối mà mỗi agent được dùng và bắt mọi lệnh ghi phải chờ bạn duyệt, nhưng không kiểm soát những gì agent gửi tới nhà cung cấp.
@@ -42,9 +51,9 @@ Các agent CLI bạn chạy từ Manta (Claude Code, Codex, Gemini CLI và các 
 - **Mật khẩu và khóa** nằm trong keyring của hệ điều hành: Keychain trên macOS, Credential Manager trên Windows, Secret Service trên Linux.
 - **Kết nối, cài đặt, tab và nội dung đang soạn** nằm trong thư mục cấu hình và dữ liệu của Manta.
 - **Lịch sử truy vấn** được lưu trên máy, mặc định 90 ngày. Tắt hoặc đổi thời gian lưu trong Settings → **Data**.
-- **Key Pro** được kiểm tra ngay trên máy bạn, không cần mạng. Manta không gửi nó đi đâu.
+- **Key Pro** và activation lease đã ký được lưu trong thư mục cấu hình của Manta và xác minh cục bộ không cần mạng khi khởi động (xem [Kích hoạt giấy phép Pro](#pro-licence)).
 
-Không dữ liệu nào trong số này được gửi tới nhóm phát triển Manta.
+Ngoài việc kích hoạt giấy phép Pro, không dữ liệu nào trong số này được gửi tới nhóm phát triển Manta.
 
 ## Website này
 

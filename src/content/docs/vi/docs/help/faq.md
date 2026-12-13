@@ -9,11 +9,11 @@ sidebar:
 
 ### Có dữ liệu nào rời khỏi máy tôi không?
 
-Bản thân Manta chỉ kết nối tới những gì bạn thiết lập: database, SSH host, tunnel command và proxy, và AWS khi bạn dùng đăng nhập IAM hoặc RDS discovery. Các agent CLI bạn khởi chạy là chương trình riêng. Chúng gửi prompt của bạn, và mọi dữ liệu chúng đọc qua `manta`, tới nhà cung cấp của chính chúng theo điều khoản của họ.
+Bản thân Manta chỉ kết nối tới những gì bạn thiết lập: database, SSH host, tunnel command và proxy, và AWS khi bạn dùng đăng nhập IAM hoặc RDS discovery. Bản Free chỉ tự liên hệ GitHub để kiểm tra bản cập nhật (bạn có thể tắt trong Settings → **Updates**). Nếu bạn kích hoạt giấy phép Pro, Manta còn liên hệ `billing.mantadb.dev` để kích hoạt và kiểm tra giấy phép trên tối đa 3 thiết bị; xem [Kích hoạt giấy phép Pro](/vi/privacy/#pro-licence). Các agent CLI bạn khởi chạy là chương trình riêng. Chúng gửi prompt của bạn, và mọi dữ liệu chúng đọc qua `manta`, tới nhà cung cấp của chính chúng theo điều khoản của họ.
 
 ### Manta có thu thập telemetry không?
 
-Không. Mã nguồn của Manta không có telemetry, analytics hay báo cáo crash, và thứ duy nhất Manta tự liên hệ là GitHub, để kiểm tra bản cập nhật. Request đó không mang thông tin gì về bạn, và bạn có thể tắt trong Settings → **Updates**. Xem [Kiểm tra cập nhật](/vi/privacy/#update-checks). Các liên kết trong menu trợ giúp chỉ mở trong trình duyệt khi bạn bấm vào.
+Không. Mã nguồn của Manta không có telemetry, analytics hay báo cáo crash. Bản Free chỉ tự liên hệ GitHub để kiểm tra bản cập nhật; request đó không mang thông tin gì về bạn, và bạn có thể tắt trong Settings → **Updates** (xem [Kiểm tra cập nhật](/vi/privacy/#update-checks)). Bản Pro còn liên hệ `billing.mantadb.dev` để kích hoạt và kiểm tra giấy phép trên tối đa 3 thiết bị (xem [Kích hoạt giấy phép Pro](/vi/privacy/#pro-licence)). Các liên kết trong menu trợ giúp chỉ mở trong trình duyệt khi bạn bấm vào.
 
 ### Manta có model AI riêng không?
 

@@ -61,4 +61,4 @@ Bộ cài Windows (`manta-*-setup.exe`) và các chương trình bên trong (`ma
 
 ### Quyền riêng tư
 
-Chương trình này không truyền bất kỳ thông tin nào tới hệ thống mạng khác, trừ khi người dùng hoặc người cài đặt, vận hành nó yêu cầu cụ thể, ngoại trừ việc kiểm tra cập nhật được mô tả trong [chính sách quyền riêng tư](/vi/privacy/#update-checks), và bạn có thể tắt việc này. Xem chính sách quyền riêng tư để biết Manta kết nối tới đâu.
+Chương trình này không truyền bất kỳ thông tin nào tới hệ thống mạng khác, trừ khi người dùng hoặc người cài đặt, vận hành nó yêu cầu cụ thể, ngoại trừ việc kiểm tra cập nhật được mô tả trong [chính sách quyền riêng tư](/vi/privacy/#update-checks) (bạn có thể tắt việc này) và [kích hoạt, kiểm tra giấy phép Pro](/vi/privacy/#pro-licence) (chỉ chạy khi bạn nhập key Manta Pro). Bản Free không bao giờ liên hệ `billing.mantadb.dev`. Xem chính sách quyền riêng tư để biết Manta kết nối tới đâu.
