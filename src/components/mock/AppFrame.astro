@@ -2,7 +2,8 @@
 import Bar from './Bar.astro';
 import Approval from './Approval.astro';
 import Icon from './Icon.astro';
-// The whole Manta window: connections, the customers grid, the agent's terminal under it, approvals on the right.
+// The whole Manta window: connections, the customers grid, the agent's terminal with its docked approval
+// sheet under it, RightDock showing the docked placeholder row, and the 28px status bar across the bottom.
 const { t, b } = Astro.props;
 const m = t.mock;
 const conns = [
@@ -37,7 +38,7 @@ const rows = [
 			{conns.slice(1).map(([icon, name]) => <div class="mw-row"><span class="chev"><Icon name="chev" /></span><img class="brand" src={`${b}brand/${icon}.svg`} alt="" width="16" height="16" loading="lazy" />{name}<span class="star">★</span></div>)}
 		</div>
 		<div class="mw-main">
-			<div class="mw-tool"><Icon name="table" /><span class="t">public.customers</span><span>public · 4 rows</span><span class="mw-sp"></span><span class="mw-segbtn"><span class="is-on">{m.data}</span><span>{m.structure}</span></span><Icon name="filter" /><span class="mw-btn mw-btn--line">+ Row</span><span class="mw-chip">○ {m.approvalRequired}</span></div>
+			<div class="mw-tool"><Icon name="table" /><span class="t">public.customers</span><span>public · 4 rows</span><span class="mw-sp"></span><span class="mw-segbtn"><span class="is-on">{m.data}</span><span>{m.structure}</span></span><Icon name="filter" /><span class="mw-btn mw-btn--line">+ Row</span></div>
 			<div class="mw-grid">
 				<table>
 					<thead><tr><th>#</th><th><span class="pk">⚷</span>id<i>bigint</i></th><th>name<i>text</i></th><th class="c-y">tier<i>text</i></th><th class="c-new" data-k="col">loyalty_points<i>int4</i></th></tr></thead>
@@ -46,19 +47,41 @@ const rows = [
 			</div>
 			<div class="mw-foot"><b>{m.rowsInfo}</b><span>{m.perPage}</span></div>
 			<div class="mw-term">
-				<div class="mw-term__head"><img class="brand" src={`${b}brand/claude-code.svg`} alt="" width="16" height="16" loading="lazy" /><b>Claude Code</b><span class="mut">Demo PostgreSQL 16 · demo_shop</span><span class="mw-chip">○ {m.approvalRequired}</span><span class="mw-chip mw-chip--blue">● {m.local}</span></div>
-				<div class="mw-term__body">
-					<div class="mw-prompt">› {m.prompt}</div>
-					<div><b>{m.submitting}</b></div>
-					<div class="cmd">$ <b>manta mutate</b> "ALTER TABLE customers ADD COLUMN loyalty_points integer DEFAULT 0" --reason "Track loyalty points"</div>
-					<div class="ok" data-k="ok">executed (0 rows affected)</div>
-					<div class="mw-dock is-gone" data-k="dock"><span class="warn">❚❚</span>ALTER TABLE customers ADD COLUMN loyalty_points<span class="mw-btn mw-btn--line" data-k="review">{m.review}</span></div>
+				<div class="mw-term__head">
+					<img class="brand" src={`${b}brand/claude-code.svg`} alt="" width="16" height="16" loading="lazy" />
+					<b>Claude Code</b>
+					<span class="mut">Demo PostgreSQL 16 · demo_shop</span>
+					<span class="mw-sp"></span>
+					<span class="mw-envdot"><i class="d-local"></i>{m.local}</span>
 				</div>
+				<div class="mw-term__body">
+					<div class="mw-prompt">› {m.promptShort}</div>
+					<div class="cmd">$ <b>manta mutate</b> "ALTER TABLE customers ADD COLUMN loyalty_points integer DEFAULT 0"</div>
+					<div class="ok" data-k="ok">executed (0 rows affected)</div>
+				</div>
+				<Approval t={t} b={b} mode="docked" done />
 			</div>
 		</div>
 		<div class="mw-right">
 			<div class="mw-right__head">{m.approvals}<span class="mut is-gone" data-k="count">{m.waitingCount}</span><span class="x"><Icon name="x" /></span></div>
-			<Approval t={t} done />
+			<div class="mw-ph is-done" data-k="ph">
+				<div class="mw-ph__head">
+					<img class="brand" src={`${b}brand/claude-code.svg`} alt="" width="14" height="14" loading="lazy" />
+					<b>Claude Code</b>
+					<span class="mw-verb mw-verb--risk">ALTER</span>
+				</div>
+				<div class="mw-ph__note" data-k="ph-note" data-wait={m.shownBelow} data-done={m.done}>{m.done}</div>
+				<div class="mw-ph__sql">ALTER TABLE public.customers ADD COLUMN loyalty_points integer DEFAULT 0</div>
+			</div>
 		</div>
+	</div>
+	<div class="mw-status">
+		<span class="mw-envdot"><i class="d-local"></i><span>Demo PostgreSQL 16 · demo_shop</span></span>
+		<span class="mw-chip">○ {m.approvalRequired}</span>
+		<span>{m.agentsN}</span>
+		<span class="warn is-gone" data-k="needs">{m.needsYouN}</span>
+		<span class="mw-sp"></span>
+		<span class="mw-meter"><img class="brand" src={`${b}brand/claude-code.svg`} alt="" width="12" height="12" loading="lazy" /><span>5h</span><i><b style="width:28%"></b></i><span>28%</span></span>
+		<span class="mw-kbd"><kbd>Ctrl K</kbd>{m.commands}</span>
 	</div>
 </div>

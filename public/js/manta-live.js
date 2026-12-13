@@ -5,7 +5,7 @@
 import ui from '../assets/ui/ui.js';
 
 const GLYPHS = '·✢✳✶✻✽✻✶✳✢';
-const ANIMS = ['mw-in', 'mw-pane', 'mw-pop', 'mw-flash', 'is-press', 'is-now'];
+const ANIMS = ['mw-in', 'mw-pane', 'mw-up', 'mw-pop', 'mw-flash', 'is-press', 'is-now'];
 const $ = (root, k) => root.querySelector(`[data-k="${k}"]`);
 const $$ = (root, sel) => [...root.querySelectorAll(sel)];
 const list = els => [].concat(els).filter(Boolean);
@@ -73,16 +73,17 @@ async function click(root, api, target) {
   target.classList.remove('is-press');
 }
 
-/** the approval card, its countdown, the Approvals badge and the panel's waiting count */
+/** the approval card (drawer or docked sheet), its countdown, the Approvals badge and waiting count */
 function card(root) {
   const el = $(root, 'card');
   const status = $(el, 'status');
-  const marks = list([root.querySelector('.mw-badge'), $(root, 'count')]);
+  const docked = el.classList.contains('mw-sheet');
+  const marks = list([root.querySelector('.mw-badge'), $(root, 'count'), $(root, 'needs')]);
   return {
     el,
     tick: s => { status.textContent = el.dataset.wait.replace('{s}', s); },
     reset(s) { el.classList.remove('is-done'); this.tick(s); gone(el); gone(marks); },
-    arrive() { enter(el, 'mw-pane'); marks.forEach(m => enter(m, 'mw-pop')); },
+    arrive() { enter(el, docked ? 'mw-up' : 'mw-pane'); marks.forEach(m => enter(m, 'mw-pop')); },
     done() { el.classList.add('is-done'); status.textContent = el.dataset.done; gone(marks); },
     finished() { gone(el, false); this.done(); },
   };
@@ -130,67 +131,50 @@ function pick(root, i) {
 }
 
 const stories = {
-  // you ask, the agent thinks, its read runs, its write waits, you approve, it gets the result
+  // the docked approval sheet waits below Claude Code, you approve, it runs and prints the result (~3.6s cycle)
   hero: {
     still(root) {
-      [...$(root, 'log').children].forEach(l => gone(l, l.dataset.k === 'think'));
-      $(root, 'input').textContent = '';
+      gone([$(root, 'read'), $(root, 'cmd'), $(root, 'ok')], false);
       card(root).finished();
     },
     async play(root, api) {
-      const log = $(root, 'log'), input = $(root, 'input'), cd = card(root);
-      const k = n => $(root, n);
-      await dim(root, api, [log, cd.el]);
-      gone([...log.children]);
+      const cd = card(root), ok = $(root, 'ok');
+      await dim(root, api, [ok, cd.el]);
+      gone(ok);
       cd.reset(120);
-      await api.wait(300);
-      await type(api, input, k('you').textContent.replace(/^›\s*/, ''), 20);
-      await api.wait(350);
-      input.textContent = '';
-      enter(k('you'));
-      enter(k('think'));
-      await spin(api, k('glyph'), 1500, k('secs'));
-      gone(k('think'));
-      enter(k('read'));
-      await api.wait(300);
-      enter(k('readout'));
-      await api.wait(700);
-      enter(k('cmd'));
-      await api.wait(600);
-      enter(k('wait'));
       cd.arrive();
-      await waiting(api, cd, 120, 1300);
-      await click(root, api, k('approve'));
+      await waiting(api, cd, 120, 1000);
+      await click(root, api, $(root, 'approve'));
       cd.done();
-      await api.wait(400);
-      enter(k('ok'));
-      await api.wait(700);
-      enter(k('reply'));
+      await api.wait(280);
+      enter(ok);
       clean(root);
-      await api.wait(1800);
+      await api.wait(1400);
     },
   },
 
-  // the write waits in the panel and the terminal's dock; approved, the column lands in the grid
+  // the write docks below the agent chat and RightDock shows its placeholder; approved, the column lands in the grid
   app: {
     still(root) {
       gone($$(root, '[data-k="col"]'), false);
-      gone($(root, 'dock'));
       gone($(root, 'ok'), false);
+      const ph = $(root, 'ph'), note = $(root, 'ph-note');
+      if (ph) { gone(ph, false); ph.classList.add('is-done'); }
+      if (note) note.textContent = note.dataset.done;
       card(root).finished();
     },
     async play(root, api) {
-      const cd = card(root), cols = $$(root, '[data-k="col"]'), dock = $(root, 'dock'), ok = $(root, 'ok');
-      await dim(root, api, [cd.el, ok, ...cols]);
-      gone([...cols, ok]);
+      const cd = card(root), cols = $$(root, '[data-k="col"]'), ok = $(root, 'ok');
+      const ph = $(root, 'ph'), note = $(root, 'ph-note');
+      await dim(root, api, [cd.el, ok, ph, ...cols]);
+      gone([...cols, ok, ph]);
       cd.reset(118);
-      enter(dock);
+      if (ph) { ph.classList.remove('is-done'); if (note) note.textContent = note.dataset.wait; enter(ph, 'mw-pane'); }
       cd.arrive();
-      await waiting(api, cd, 118, 700);
-      const approve = $(root, 'approve');
-      await click(root, api, approve.offsetParent ? approve : $(root, 'review'));
+      await waiting(api, cd, 118, 900);
+      await click(root, api, $(root, 'approve'));
       cd.done();
-      gone(dock);
+      if (ph) { ph.classList.add('is-done'); if (note) note.textContent = note.dataset.done; }
       enter(ok);
       await api.wait(350);
       cols.forEach(c => enter(c, 'mw-flash'));
