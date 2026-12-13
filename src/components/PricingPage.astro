@@ -1,0 +1,175 @@
+---
+import Shell from './Shell.astro';
+import Extra from './mock/Extra.astro';
+import {
+	strings,
+	PRO_BUY_URL,
+	PRO_RENEW_URL,
+	MANAGE_DEVICES_URL,
+	RESEND_KEY_URL,
+	type Lang,
+} from '../i18n/landing';
+import { pricingStrings } from '../i18n/pricing';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const t = strings[lang];
+const p = pricingStrings[lang];
+const b = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const L = lang === 'vi' ? `${b}vi/` : b;
+const arrow = '<svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true"><path class="m-arrow__stem" d="M1 6h8"/><path class="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5"/></svg>';
+---
+<Shell lang={lang} path="pricing/" title={p.title} description={p.description}>
+<Fragment slot="head">
+<link rel="modulepreload" href={`${b}assets/moments/moments.js`}>
+<link rel="modulepreload" href={`${b}assets/moments/lib.js`}>
+<link rel="modulepreload" href={`${b}assets/moments/line-carries-colour/moment.js`}>
+<style is:inline>
+  .nav__logo img { width: 28px; height: 28px; border-radius: 6px; }
+  .pr-hero .hero__lead, .pr .t-lead { color: var(--ink); }
+  .pr-hero .btn--secondary, .pr-cards .btn--secondary { background: #262930; border-color: rgba(255, 255, 255, .34); color: var(--ink); }
+  .pr-hero .btn--secondary:hover, .pr-cards .btn--secondary:hover { background: #31353f; border-color: rgba(255, 255, 255, .55); }
+  .pr-hero .pr-win { height: 420px; display: grid; }
+  .pr-hero .mw-set__row { flex-wrap: wrap; row-gap: 8px; }
+  .pr-hero .pr-win > .mw { height: auto; }
+  .pr-head { margin-bottom: var(--s-6); }
+  .pr-cards { align-items: stretch; }
+  .pr-cards .card--plan { padding: var(--s-6); display: flex; flex-direction: column; transition: transform var(--dur) var(--ease), border-color var(--dur) var(--ease); }
+  .pr-cards .card--plan:hover { transform: translateY(-2px); border-color: var(--line-strong); }
+  .pr-cards .card--plan.is-featured:hover { border-color: var(--action); }
+  .pr-plan__head { display: flex; align-items: center; gap: var(--s-3); }
+  .pr-plan__head h3 { margin: 0; font-family: var(--font-text); font-weight: 500; font-size: var(--t-card); line-height: 1.3; letter-spacing: -0.01em; }
+  .pr-cards .card--plan .price { margin-top: var(--s-1); }
+  .pr-cards .card--plan .price .t-stat { font-size: clamp(28px, 1.8vw + 16px, 42px); line-height: 1; }
+  .pr-cards .card--plan .pr-unit { color: var(--muted); font-size: var(--t-small); }
+  .pr-cards .card--plan .checks { margin-top: var(--s-3); font-size: var(--t-small); gap: var(--s-2); }
+  .pr-cards .card--plan .pr-cta { margin-top: auto; padding-top: var(--s-4); }
+  .pr-utility { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2) var(--s-5); font-size: var(--t-small); color: var(--muted); margin-top: var(--s-5); }
+  .pr-utility a { display: inline-flex; align-items: center; min-height: 44px; color: var(--ink); text-decoration: underline; text-underline-offset: 3px; text-decoration-color: var(--line-strong); transition: text-decoration-color var(--dur) var(--ease); }
+  .pr-utility a:hover { text-decoration-color: currentColor; }
+  .pr-cmp-win { height: 340px; display: grid; margin-top: var(--s-2); }
+  .pr-cmp-win > .mw { height: auto; }
+  .pr-manage-win { height: 240px; display: grid; margin-top: var(--s-4); }
+  .pr-manage-win > .mw { height: auto; }
+  .pr-rows { list-style: none; margin: 0; padding: 0; display: grid; }
+  .pr-rows > li { display: grid; gap: var(--s-2); padding: var(--s-4) 0; border-bottom: 1px solid var(--line); }
+  .pr-rows > li:first-child { padding-top: 0; }
+  .pr-rows h3 { margin: 0; font: 500 var(--t-lead)/1.35 var(--font-text); letter-spacing: 0; color: var(--ink); }
+  .pr-rows p { margin: 0; color: var(--ink); max-width: 60ch; font-size: var(--t-body); }
+  #faq .faq > .faq__item { padding: var(--s-4) 0; }
+  #faq .faq > .faq__item:first-child { padding-top: 0; }
+  @media (max-width: 1023px) {
+    .pr-hero .pr-win { height: 320px; }
+    .pr-cmp-win { height: 300px; }
+  }
+  @media (max-width: 639px) {
+    .pr-hero .pr-win { height: 240px; overflow: hidden; }
+    .pr-hero .mw-side { display: none; }
+    .pr-cards .card--plan { padding: var(--s-5); }
+    .pr-cmp-win { height: 260px; overflow: hidden; }
+    .pr-manage-win { height: 200px; overflow: hidden; }
+  }
+</style>
+</Fragment>
+<main id="top">
+  <section class="hero pr-hero" data-enter aria-labelledby="hero-h">
+    <div class="wrap"><div class="hero-text grid grid--top">
+      <div class="span-5 stack-6">
+        <h1 id="hero-h">{p.hero.h1}</h1>
+        <p class="hero__lead">{p.hero.lead}</p>
+        <div class="btn-row">
+          <a class="btn btn--primary" href={PRO_BUY_URL}>{p.hero.ctaPrimary}<Fragment set:html={arrow} /></a>
+          <a class="btn btn--secondary" href="#plans">{p.hero.ctaSecondary}</a>
+        </div>
+      </div>
+      <div class="span-6 start-7 pr-win ui" role="img" aria-label={p.hero.windowLabel}><Extra t={t} b={b} which="license" /></div>
+    </div></div>
+  </section>
+
+  <section class="section pr" id="plans" style="--hm: 2" aria-labelledby="plans-h">
+    <div class="wrap">
+      <div class="section-head pr-head">
+        <h2 id="plans-h">{p.plans.h2}</h2>
+        <p class="t-lead">{p.plans.lead}</p>
+      </div>
+      <div class="grid pr-cards">
+        <article class="card card--plan span-6">
+          <div class="pr-plan__head"><h3>{p.plans.free.name}</h3></div>
+          <div class="price">
+            <span class="t-stat">{p.plans.free.price}</span>
+            <span class="pr-unit">{p.plans.free.unit}</span>
+          </div>
+          <p>{p.plans.free.summary}</p>
+          <ul class="checks" role="list">
+            {p.plans.free.checks.map((item) => <li>{item}</li>)}
+          </ul>
+          <div class="pr-cta">
+            <a class="btn btn--secondary" href={`${L}download/`}>{p.plans.free.cta}</a>
+          </div>
+        </article>
+
+        <article class="card card--plan is-featured span-6">
+          <div class="pr-plan__head">
+            <h3>{p.plans.pro.name}</h3>
+            <span class="badge">{p.plans.pro.badge}</span>
+          </div>
+          <div class="price">
+            <span class="t-stat">{p.plans.pro.price}</span>
+            <span class="pr-unit">{p.plans.pro.unit}</span>
+          </div>
+          <p>{p.plans.pro.summary}</p>
+          <ul class="checks" role="list">
+            {p.plans.pro.checks.map((item) => <li>{item}</li>)}
+          </ul>
+          <div class="pr-cta">
+            <a class="btn btn--primary" href={PRO_BUY_URL}>{p.plans.pro.cta}<Fragment set:html={arrow} /></a>
+          </div>
+        </article>
+      </div>
+      <div class="pr-utility">
+        <span>{p.utility.lead}</span>
+        <a href={PRO_RENEW_URL}>{p.utility.renew}</a>
+        <a href={MANAGE_DEVICES_URL}>{p.utility.manage}</a>
+        <a href={RESEND_KEY_URL}>{p.utility.resend}</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="section pr ground-surface" id="pro-features" style="--hm: 2" data-moment="line-carries-colour" data-moment-opts='{"from": "base", "start": 0.25}' aria-labelledby="pro-features-h">
+    <div class="wrap">
+      <div class="grid">
+        <div class="span-5 stack-4">
+          <h2 id="pro-features-h">{p.proFeatures.h2}</h2>
+          <p class="t-lead">{p.proFeatures.p}</p>
+          <a class="link" href={`${L}features/`}>{p.proFeatures.link}</a>
+          <div class="pr-cmp-win ui" role="img" aria-label={p.proFeatures.windowLabel}><Extra t={t} b={b} which="compare" /></div>
+        </div>
+        <ul class="pr-rows span-6 start-7" role="list">
+          {p.proFeatures.items.map(([name, desc]) => (
+            <li>
+              <h3>{name}</h3>
+              <p>{desc}</p>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="section pr" id="faq" style="--hm: 2" aria-labelledby="faq-h">
+    <div class="wrap">
+      <div class="grid">
+        <div class="span-5 stack-4">
+          <h2 id="faq-h">{p.faq.h2}</h2>
+          <p class="t-lead">{p.faq.p}</p>
+          <a class="link" href={`${L}privacy/#pro-licence`}>{p.faq.link}</a>
+          <div class="pr-manage-win ui" role="img" aria-label={p.faq.windowLabel}><Extra t={t} b={b} which="manage" /></div>
+        </div>
+        <div class="faq span-6 start-7">
+          {p.faq.items.map(([q, a]) => <div class="faq__item"><h3>{q}</h3><p>{a}</p></div>)}
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+</Shell>

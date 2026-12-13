@@ -1,0 +1,168 @@
+---
+import Shell from './Shell.astro';
+import HeroWindow from './mock/HeroWindow.astro';
+import Screens from './mock/Screens.astro';
+import { strings, REPO, RELEASES, type Lang } from '../i18n/landing';
+import { downloadStrings, INSTALL, PACKAGES, type Os } from '../i18n/download';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const t = strings[lang];
+const d = downloadStrings[lang];
+const b = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const L = lang === 'vi' ? `${b}vi/` : b;
+const arrow = '<svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true"><path class="m-arrow__stem" d="M1 6h8"/><path class="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5"/></svg>';
+const copyIcon = '<svg viewBox="0 0 16 16" aria-hidden="true"><rect x="5" y="5" width="9" height="9" rx="2"/><path d="M11 5V3.5A1.5 1.5 0 0 0 9.5 2h-6A1.5 1.5 0 0 0 2 3.5v6A1.5 1.5 0 0 0 3.5 11H5"/></svg>';
+const oses: Os[] = ['linux', 'macos', 'windows'];
+const latest = `${RELEASES}/latest`;
+const matches = Object.fromEntries(oses.map((o) => [o, PACKAGES[o].match]));
+---
+<Shell lang={lang} path="download/" title={d.title} description={d.description}>
+<Fragment slot="head">
+<link rel="modulepreload" href={`${b}assets/moments/moments.js`}>
+<link rel="modulepreload" href={`${b}assets/moments/lib.js`}>
+<link rel="modulepreload" href={`${b}assets/moments/word-highlight/moment.js`}>
+<style is:inline>
+  .nav__logo img { width: 28px; height: 28px; border-radius: 6px; }
+  .hero--centred h1 { max-width: 22ch; }
+  .hero--centred .hero__lead { color: var(--ink); }
+  .hero--centred .hero__window > .ly-piece { width: min(880px, calc(100% - 2 * var(--s-6))); }
+  .dl-for { display: block; margin-top: var(--s-2); color: var(--muted); font-size: var(--t-small, 14px); }
+  /* a one-line command with its copy button: page CSS inside a visual */
+  .cmd { display: flex; align-items: center; gap: var(--s-2); min-width: 0; padding: 6px 6px 6px 14px; border: 1px solid var(--line); border-radius: var(--r-md, 10px); background: var(--surface); font: 400 13px/20px var(--font-mono); color: var(--ink); }
+  .cmd code { flex: 1; min-width: 0; overflow-wrap: anywhere; font: inherit; }
+  .cmd code::before { content: "$ "; color: var(--muted); }
+  .cmd button { flex: none; display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 12px; border: 1px solid var(--line); border-radius: var(--r-sm, 8px); background: transparent; color: var(--ink); font: 500 13px/1 var(--font-text); cursor: pointer; transition: background .15s, border-color .15s; }
+  .cmd button:hover { background: var(--bg); border-color: var(--muted); }
+  .cmd button:active { transform: translateY(1px); }
+  .cmd svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; }
+  .dl-os { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s-5); margin-top: var(--s-6); }
+  .dl-os__col { display: flex; flex-direction: column; gap: var(--s-4); min-width: 0; padding-top: var(--s-4); border-top: 1px solid var(--line); }
+  .dl-os__col h3 { margin: 0; font-size: 22px; line-height: 28px; font-weight: 500; }
+  .dl-os__col .t-label { margin: 0; color: var(--muted); }
+  .dl-os .rows { margin: 0; }
+  .dl-os .rows > li { grid-template-columns: minmax(0, 1fr); gap: 2px; padding-block: var(--s-3); }
+  .dl-os .rows code { font: 400 12px/18px var(--font-mono); color: var(--muted); overflow-wrap: anywhere; }
+  .dl-os__col .link { margin-top: auto; }
+  #verify .mo-wh__text { max-width: 26ch; }
+  #verify .cmd { width: min(560px, 100%); margin-top: var(--s-6); }
+  .dl-steps { list-style: none; margin: 0; padding: 0; display: grid; counter-reset: step; }
+  .dl-steps li { display: grid; grid-template-columns: 40px minmax(0, 1fr); gap: var(--s-1) var(--s-4); padding-block: var(--s-4); border-top: 1px solid var(--line); counter-increment: step; }
+  .dl-steps li::before { content: counter(step); grid-row: span 3; font: 400 28px/1 var(--font-display); color: var(--muted); }
+  .dl-steps h3 { margin: 0; font-size: 18px; line-height: 26px; font-weight: 560; }
+  .dl-steps p { margin: 0; color: var(--ink); }
+  #next .frame { --ratio: 80%; }
+  .dl-sign { list-style: none; margin: var(--s-7) 0 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s-6) var(--s-7); }
+  .dl-sign li { display: grid; gap: var(--s-2); padding-top: var(--s-4); border-top: 1px solid var(--line); }
+  .dl-sign b { font-weight: 560; }
+  .dl-sign p { margin: 0; color: var(--ink); }
+  .dl-sign__links { display: flex; flex-wrap: wrap; gap: var(--s-3) var(--s-6); margin-top: var(--s-6); }
+  @media (max-width: 1023px) { .dl-os, .dl-sign { grid-template-columns: minmax(0, 1fr); } }
+  @media (max-width: 639px) { .dl-for { display: none; } }
+</style>
+</Fragment>
+<main id="top">
+  <section class="hero hero--centred" data-enter aria-labelledby="hero-h">
+    <div class="wrap"><div class="hero-text">
+      <div class="hero__c">
+        <a class="pill" href={`${REPO}/blob/main/LICENSE`}><span>{d.hero.pill}</span><span class="muted">{d.hero.pillLink}</span></a>
+        <h1 id="hero-h">{d.hero.h1}</h1>
+        <p class="hero__lead">{d.hero.lead}</p>
+        <div class="btn-row"><a class="btn btn--primary" id="dl-main" href={latest} data-matches={JSON.stringify(matches)}>{t.primary}<Fragment set:html={arrow} /></a><a class="btn btn--secondary" href="#packages">{d.hero.packages}</a></div>
+        <span class="dl-for" id="dl-for" data-labels={JSON.stringify(d.hero.forOs)}>{d.hero.forOs.linux}</span>
+      </div>
+      <div class="hero__window" data-ui-pause-host role="img" aria-label={d.hero.windowLabel}>
+        <div class="ly-piece ui" aria-hidden="true"><HeroWindow t={t} b={b} /></div>
+      </div>
+    </div></div>
+  </section>
+
+  <section class="section" id="packages" aria-labelledby="packages-h">
+    <div class="wrap">
+      <div class="section-head"><h2 id="packages-h">{d.packages.h2} <span class="muted">{d.packages.muted}</span></h2></div>
+      <div class="dl-os">
+        {oses.map((o) => (
+          <div class="dl-os__col" id={`os-${o}`}>
+            <h3>{d.packages.os[o]}</h3>
+            <div class="cmd"><code>{o === 'windows' ? INSTALL.windows : INSTALL.unix}</code><button type="button" data-copy data-copied={d.cmd.copied}><Fragment set:html={copyIcon} /><span>{d.cmd.copy}</span></button></div>
+            <ul class="rows">
+              {PACKAGES[o].rows.map(([name, how]) => <li><span class="rows__name">{name}</span><code>{how}</code></li>)}
+            </ul>
+            <a class="link" href={`${REPO}/blob/main/packaging/${o === 'windows' ? 'install.ps1' : 'install.sh'}`}>{o === 'windows' ? d.packages.readWin : d.packages.read}</a>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="section statement" id="verify" data-moment="word-highlight" aria-label={d.statement.label}>
+    <div class="wrap">
+      <p class="t-label">{d.statement.label}</p>
+      <p class="mo-wh__text">{d.statement.text[0]} <strong>{d.statement.text[1]}</strong> {d.statement.text[2]}</p>
+      <div class="cmd"><code>{d.statement.cmd}</code><button type="button" data-copy data-copied={d.cmd.copied}><Fragment set:html={copyIcon} /><span>{d.cmd.copy}</span></button></div>
+    </div>
+  </section>
+
+  <section class="section" id="next" aria-labelledby="next-h">
+    <div class="wrap">
+      <div class="grid">
+        <div class="span-5 stack-6">
+          <h2 id="next-h">{d.next.h2} <span class="muted">{d.next.muted}</span></h2>
+          <ol class="dl-steps">
+            {d.next.steps.map(([h, p, href, link]) => <li><h3>{h}</h3><p>{p}</p><a class="link" href={`${L}${href}`}>{link}</a></li>)}
+          </ol>
+        </div>
+        <div class="frame frame--split frame--lit span-6 start-7">
+          <div class="stage stage--fade-br">
+            <div class="at-corner to-edge wide" data-ui-cycles="1" data-ui-hover role="img" aria-label={d.next.windowLabel}>
+              <div class="ui" style="height:100%"><Screens t={t} b={b} which="review" /></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="code-signing-policy" style="--hm: 2" aria-labelledby="signing-h">
+    <div class="wrap">
+      <div class="section-head"><h2 id="signing-h">{d.signing.h2} <span class="muted">{d.signing.muted}</span></h2></div>
+      <ul class="dl-sign">
+        {d.signing.rows.map(([k, v]) => <li><b>{k}</b><p>{v}</p></li>)}
+      </ul>
+      <div class="dl-sign__links">
+        <a class="link" href={`${REPO}/blob/main/.github/workflows/release.yml`}>{d.signing.build}</a>
+        <a class="link" href={`${L}privacy/`}>{d.signing.privacy}</a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script is:inline>
+(() => {
+  // Copy buttons: the command next to the button.
+  for (const btn of document.querySelectorAll('[data-copy]')) {
+    const label = btn.querySelector('span');
+    const idle = label.textContent;
+    btn.addEventListener('click', async () => {
+      try { await navigator.clipboard.writeText(btn.parentElement.querySelector('code').textContent); } catch { return; }
+      label.textContent = btn.dataset.copied;
+      setTimeout(() => (label.textContent = idle), 1600);
+    });
+  }
+  // The hero follows the visitor's OS: its label, its command and, once GitHub answers, the file itself.
+  const ua = (navigator.userAgentData && navigator.userAgentData.platform) || navigator.platform || navigator.userAgent;
+  const os = /win/i.test(ua) ? 'windows' : /mac|iphone|ipad/i.test(ua) ? 'macos' : 'linux';
+  const main = document.getElementById('dl-main');
+  const forEl = document.getElementById('dl-for');
+  forEl.textContent = JSON.parse(forEl.dataset.labels)[os];
+  const re = new RegExp(JSON.parse(main.dataset.matches)[os]);
+  fetch('https://api.github.com/repos/manta-db/manta/releases/latest')
+    .then((r) => (r.ok ? r.json() : null))
+    .then((rel) => {
+      const asset = rel && rel.assets && rel.assets.find((a) => re.test(a.name));
+      if (asset) main.href = asset.browser_download_url;
+    })
+    .catch(() => {});
+})();
+</script>
+</Shell>

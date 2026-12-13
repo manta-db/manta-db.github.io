@@ -1,6 +1,10 @@
 // Landing page copy, one object per language. Facts come from README.md, PRODUCT.md and the code.
 export const RELEASES = 'https://github.com/manta-db/manta/releases';
 export const REPO = 'https://github.com/manta-db/manta';
+export const PRO_BUY_URL = 'https://buy.polar.sh/polar_cl_C3SW4C9S5MJUEGVuCVdsfA6rrZeGHozoz9IPV0luKCv';
+export const PRO_RENEW_URL = 'https://buy.polar.sh/polar_cl_nJW2XfNb3jKBK0sMnpQaHYjUdI26SLoMF6MKN0ugmKc';
+export const MANAGE_DEVICES_URL = 'https://billing.mantadb.dev/manage';
+export const RESEND_KEY_URL = 'https://billing.mantadb.dev/resend';
 
 export type Lang = 'en' | 'vi';
 
@@ -16,6 +20,8 @@ const en = {
 		agents: 'Agents',
 		features: 'Features',
 		databases: 'Databases',
+		pricing: 'Pricing',
+		guide: 'Guide',
 		docs: 'Docs',
 		blog: 'Blog',
 		changelog: 'Changelog',
@@ -137,10 +143,12 @@ const en = {
 		links: {
 			features: 'Features',
 			databases: 'Databases',
+			pricing: 'Pricing',
 			workspace: 'Workspace',
 			approvals: 'Approvals',
 			agents: 'Agents',
 			cli: 'CLI',
+			guide: 'Guide',
 			docs: 'Docs',
 			changelog: 'Changelog',
 			blog: 'Blog',
@@ -235,6 +243,8 @@ const vi: Strings = {
 		agents: 'Agent',
 		features: 'Tính năng',
 		databases: 'Cơ sở dữ liệu',
+		pricing: 'Bảng giá',
+		guide: 'Hướng dẫn',
 		docs: 'Tài liệu',
 		blog: 'Blog',
 		changelog: 'Thay đổi',
@@ -327,10 +337,12 @@ const vi: Strings = {
 		links: {
 			features: 'Tính năng',
 			databases: 'Cơ sở dữ liệu',
+			pricing: 'Bảng giá',
 			workspace: 'Workspace',
 			approvals: 'Duyệt lệnh',
 			agents: 'Agent',
 			cli: 'CLI',
+			guide: 'Hướng dẫn',
 			docs: 'Tài liệu',
 			changelog: 'Thay đổi',
 			blog: 'Blog',

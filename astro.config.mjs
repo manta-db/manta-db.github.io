@@ -69,6 +69,7 @@ export default defineConfig({
 						{ label: 'Blog', link: '/blog/' },
 						{ label: 'Changelog', translations: { vi: 'Nhật ký thay đổi' }, link: '/changelog/' },
 						{ label: 'Download', translations: { vi: 'Tải về' }, link: '/download/' },
+						{ label: 'Ask an AI', translations: { vi: 'Hỏi AI' }, link: '/guide/' },
 						{ label: 'Privacy policy', translations: { vi: 'Chính sách quyền riêng tư' }, link: '/privacy/' },
 					],
 				},

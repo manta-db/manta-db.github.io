@@ -126,6 +126,8 @@ html[data-ground="sky"] { --ground-bg: #18191c; --ground-surface: #1d1f23; --gro
         </div>
       </div>
       <div class="nav__item"><a class="nav__link" href={`${L}databases/`} aria-current={path === 'databases/' ? 'page' : undefined}>{t.nav.databases}</a></div>
+      <div class="nav__item"><a class="nav__link" href={`${L}pricing/`} aria-current={path === 'pricing/' ? 'page' : undefined}>{t.nav.pricing}</a></div>
+      <div class="nav__item"><a class="nav__link" href={`${L}guide/`} aria-current={path === 'guide/' ? 'page' : undefined}>{t.nav.guide}</a></div>
       <div class="nav__item"><a class="nav__link" href={docs}>{t.nav.docs}</a></div>
       <div class="nav__item"><a class="nav__link" href={`${L}blog/`}>{t.nav.blog}</a></div>
       <div class="nav__item"><a class="nav__link" href={`${L}changelog/`}>{t.nav.changelog}</a></div>
@@ -161,12 +163,14 @@ html[data-ground="sky"] { --ground-bg: #18191c; --ground-surface: #1d1f23; --gro
         <div class="span-2 start-7 footer__col"><h3>{t.footer.cols.product}</h3><ul>
           <li><a href={`${L}features/`}>{t.footer.links.features}</a></li>
           <li><a href={`${L}databases/`}>{t.footer.links.databases}</a></li>
+          <li><a href={`${L}pricing/`}>{t.footer.links.pricing}</a></li>
           <li><a href={`${H}#workspace`}>{t.footer.links.workspace}</a></li>
           <li><a href={`${H}#tools`}>{t.footer.links.approvals}</a></li>
           <li><a href={`${H}#agents`}>{t.footer.links.agents}</a></li>
           <li><a href={`${H}#cli`}>{t.footer.links.cli}</a></li>
         </ul></div>
         <div class="span-2 footer__col"><h3>{t.footer.cols.resources}</h3><ul>
+          <li><a href={`${L}guide/`}>{t.footer.links.guide}</a></li>
           <li><a href={docs}>{t.footer.links.docs}</a></li>
           <li><a href={`${L}changelog/`}>{t.footer.links.changelog}</a></li>
           <li><a href={`${L}blog/`}>{t.footer.links.blog}</a></li>

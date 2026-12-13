@@ -6,8 +6,8 @@ const { lang } = Astro.locals.starlightRoute;
 const b = import.meta.env.BASE_URL.replace(/\/?$/, '/');
 const L = lang === 'vi' ? `${b}vi/` : b;
 const links = lang === 'vi'
-	? [['Tính năng', 'features/'], ['Cơ sở dữ liệu', 'databases/'], ['Blog', 'blog/'], ['Nhật ký thay đổi', 'changelog/']]
-	: [['Features', 'features/'], ['Databases', 'databases/'], ['Blog', 'blog/'], ['Changelog', 'changelog/']];
+	? [['Tính năng', 'features/'], ['Cơ sở dữ liệu', 'databases/'], ['Bảng giá', 'pricing/'], ['Blog', 'blog/'], ['Nhật ký thay đổi', 'changelog/']]
+	: [['Features', 'features/'], ['Databases', 'databases/'], ['Pricing', 'pricing/'], ['Blog', 'blog/'], ['Changelog', 'changelog/']];
 ---
 
 <nav class="site-links" aria-label={lang === 'vi' ? 'Trang web' : 'Site'}>

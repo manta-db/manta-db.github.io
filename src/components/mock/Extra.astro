@@ -150,6 +150,46 @@ const themes = [
 		</div>
 	</div>
 )}
+{which === 'license' && (
+	<div class="mw mw--screen mw--themes" data-ui="">
+		<Bar t={t} b={b} panel="none" badge={false} tabs={[{ label: 'Settings', on: true }]} />
+		<div class="mw-body">
+			<div class="mw-side">
+				{['Appearance', 'Agents', 'Accounts', 'MCP', 'Data', 'License', 'Updates'].map((n) => <div class={n === 'License' ? 'mw-row is-sel' : 'mw-row'}>{n}</div>)}
+			</div>
+			<div class="mw-main">
+				<div class="mw-set">
+					<div class="mw-set__row">
+						<div><b>Pro — alex@studio.example</b><div class="mut">Updates until 2027-12-14 · 2 of 3 devices</div></div>
+						<span class="mw-sp"></span>
+						<span class="mw-btn mw-btn--line">Manage devices</span>
+						<span class="mw-btn mw-btn--line">Remove key</span>
+					</div>
+					<div class="mw-objs" style="border:1px solid var(--m-line);border-radius:8px;overflow:hidden">
+						<div class="mw-obj"><span class="nm">MacBook-Pro</span><span class="mut">macOS · active today</span><span class="mw-st mw-st--ok">This device</span></div>
+						<div class="mw-obj"><span class="nm">dev-workstation</span><span class="mut">Linux · active yesterday</span><span class="mw-st mw-st--same">Active</span></div>
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+)}
+{which === 'manage' && (
+	<div class="mw mw--screen" data-ui="">
+		<Bar t={t} b={b} panel="none" badge={false} tabs={[{ label: 'billing.mantadb.dev/manage', on: true }]} />
+		<div class="mw-body">
+			<div class="mw-main">
+				<div class="mw-set">
+					<div class="mw-set__row"><b>Manta Pro · 2 of 3 devices active</b><span class="mw-sp"></span><span class="mut">Updates until 2027-12-14</span></div>
+					<div class="mw-objs" style="border:1px solid var(--m-line);border-radius:8px;overflow:hidden">
+						<div class="mw-obj"><span class="nm">MacBook-Pro</span><span class="mut">macOS</span><span class="mw-btn mw-btn--line">Remove</span></div>
+						<div class="mw-obj"><span class="nm">dev-workstation</span><span class="mut">Linux</span><span class="mw-btn mw-btn--line">Remove</span></div>
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+)}
 {which === 'picker' && (
 	<div class="mw mw--screen mw--picker" data-ui="" data-live="picker">
 		<Bar t={t} b={b} panel="none" badge={false} tabs={[{ label: 'New connection', on: true }]} />
