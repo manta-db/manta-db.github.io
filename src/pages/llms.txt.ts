@@ -21,5 +21,10 @@ export const GET: APIRoute = async ({ site }) => {
 		out.push('', `## ${NAMES[group]}`, '');
 		for (const e of pages) out.push(`- [${e.data.title}](${new URL(`${b}${e.id}.md`, site).href}): ${e.data.description ?? ''}`.trimEnd());
 	}
+	// site pages that are not docs; facts follow src/i18n/download.ts and src/i18n/pricing.ts
+	out.push('', '## Site', '',
+		`- [Download](${new URL(`${b}download/`, site).href}): One-line install commands and packages (.deb, .rpm, .pkg.tar.zst, AppImage, .dmg, setup.exe, portable .zip) for Linux, macOS and Windows, with SHA256SUMS and the code signing policy.`,
+		`- [Pricing](${new URL(`${b}pricing/`, site).href}): Manta Free is open source under AGPL-3.0. Manta Pro is a $49 one-time perpetual licence for up to 3 devices with 1 year of updates; renewing updates costs $29 per year.`,
+	);
 	return new Response(out.join('\n') + '\n', { headers: { 'Content-Type': 'text/plain; charset=utf-8' } });
 };
