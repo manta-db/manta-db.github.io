@@ -9,7 +9,7 @@ Cập nhật lần cuối: 13 tháng 12 năm 2026.
 
 ### Không có telemetry
 
-Manta không thu thập gì về bạn. Mã nguồn không có telemetry, analytics hay báo cáo lỗi tự động, không có tài khoản người dùng, và không tự kiểm tra cập nhật.
+Manta không thu thập gì về bạn. Mã nguồn không có telemetry, analytics hay báo cáo lỗi tự động, và không có tài khoản người dùng. Thứ duy nhất Manta tự liên hệ là GitHub, để kiểm tra bản cập nhật (xem [Kiểm tra cập nhật](#update-checks)).
 
 ### Manta kết nối tới đâu
 
@@ -18,6 +18,20 @@ Manta chỉ kết nối tới những gì bạn thiết lập hoặc yêu cầu:
 - các cơ sở dữ liệu, máy chủ SSH, lệnh tunnel, proxy và dịch vụ cloud (đăng nhập AWS IAM, dò RDS, Cloud SQL, Cloudflare tunnel) trong các kết nối của bạn;
 - trang đăng nhập của nhà cung cấp agent, mở trong trình duyệt, khi bạn đăng nhập Claude Code hoặc Codex từ Settings;
 - các link bạn bấm, như tài liệu hoặc trang mua Pro, mở trong trình duyệt.
+
+<span id="update-checks"></span>
+
+## Kiểm tra cập nhật
+
+Các bản phát hành của Manta kiểm tra GitHub xem có phiên bản mới không:
+
+- **Lấy gì:** `manifest.json` và chữ ký của nó từ [GitHub Releases](https://github.com/manta-db/manta/releases) của dự án. Với kênh Beta, Manta hỏi GitHub releases API (`api.github.com`) để tìm bản pre-release mới nhất.
+- **Khi nào:** vài giây sau khi mở app, rồi cứ 6 giờ một lần, và khi bạn bấm **Check now**.
+- **Gửi gì:** một request HTTPS thông thường với header `User-Agent: Manta/<version>`. Không kèm bất kỳ thông tin nào về bạn, các kết nối hay dữ liệu của bạn. GitHub thấy địa chỉ IP của bạn, như với mọi lượt tải; xem [tuyên bố quyền riêng tư của GitHub](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement).
+- **Tải về:** phiên bản mới chỉ được tải khi bạn bấm **Update**.
+- **Tắt:** Settings → **Updates** → **Check for updates automatically**.
+
+Bản build từ mã nguồn và bản dev không bao giờ kiểm tra cập nhật.
 
 ### Agent là chương trình riêng
 

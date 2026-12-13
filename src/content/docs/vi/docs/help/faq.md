@@ -13,7 +13,7 @@ Bản thân Manta chỉ kết nối tới những gì bạn thiết lập: datab
 
 ### Manta có thu thập telemetry không?
 
-Không. Mã nguồn của Manta không có telemetry, analytics hay báo cáo crash, và Manta không kiểm tra bản cập nhật. Các liên kết trong menu trợ giúp chỉ mở trong trình duyệt khi bạn bấm vào.
+Không. Mã nguồn của Manta không có telemetry, analytics hay báo cáo crash, và thứ duy nhất Manta tự liên hệ là GitHub, để kiểm tra bản cập nhật. Request đó không mang thông tin gì về bạn, và bạn có thể tắt trong Settings → **Updates**. Xem [Kiểm tra cập nhật](/vi/privacy/#update-checks). Các liên kết trong menu trợ giúp chỉ mở trong trình duyệt khi bạn bấm vào.
 
 ### Manta có model AI riêng không?
 
@@ -102,7 +102,7 @@ GNU Affero General Public License v3.0 hoặc mới hơn. Tên "Manta" và logo 
 
 ### Làm sao để cập nhật Manta?
 
-Tải phiên bản mới từ [GitHub Releases](https://github.com/manta-db/manta/releases) và cài đè lên bản cũ. Ứng dụng chưa có tính năng kiểm tra cập nhật. Settings → **Updates** hiện phiên bản bạn đang chạy.
+Manta tự kiểm tra phiên bản mới và hiện thẻ cập nhật ở góc dưới bên phải; bấm **Update** rồi khởi động lại khi bạn sẵn sàng. Settings → **Updates** hiện phiên bản bạn đang chạy, cho phép kiểm tra ngay hoặc đổi kênh. Bạn cũng có thể tải phiên bản mới từ [GitHub Releases](https://github.com/manta-db/manta/releases) và cài đè lên bản cũ.
 
 ### Thiết lập của tôi có được giữ khi cập nhật không?
 

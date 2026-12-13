@@ -9,7 +9,7 @@ Last updated: 13 December 2026.
 
 ### No telemetry
 
-Manta collects nothing about you. Its code contains no telemetry, analytics or crash reporting, it has no user accounts, and it does not check for updates.
+Manta collects nothing about you. Its code contains no telemetry, analytics or crash reporting, it has no user accounts. The only thing it contacts on its own is GitHub, to check for updates (see [Update checks](#update-checks)).
 
 ### What Manta connects to
 
@@ -18,6 +18,18 @@ Manta connects only to what you set up or ask for:
 - the databases, SSH hosts, tunnel commands, proxies and cloud services (AWS IAM sign-in, RDS discovery, Cloud SQL, Cloudflare tunnels) in your connections;
 - the sign-in page of an agent provider, opened in your browser, when you sign in to Claude Code or Codex from Settings;
 - links you click, such as the docs or the Pro checkout, which open in your browser.
+
+## Update checks
+
+Release builds of Manta check GitHub for a newer version:
+
+- **What it fetches:** `manifest.json` and its signature from the project's [GitHub Releases](https://github.com/manta-db/manta/releases). On the Beta channel it asks the GitHub releases API (`api.github.com`) for the newest pre-release instead.
+- **When:** a few seconds after launch, then every 6 hours, and when you press **Check now**.
+- **What it sends:** a plain HTTPS request with the header `User-Agent: Manta/<version>`. Nothing about you, your connections or your data is included. GitHub sees your IP address, as with any download; see [GitHub's privacy statement](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement).
+- **Downloads:** a new version is downloaded only when you click **Update**.
+- **Turn it off:** Settings → **Updates** → **Check for updates automatically**.
+
+Builds from source and development builds never check for updates.
 
 ### Agents are separate programs
 
