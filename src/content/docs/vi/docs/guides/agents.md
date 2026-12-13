@@ -70,6 +70,10 @@ Bạn có thể chạy nhiều agent trên cùng một database, cùng loại ho
 Agent truy cập database qua binary `manta` nằm cạnh `manta-app`. Nếu thiếu binary này, header của pane agent hiển thị ``manta` CLI not found — build it with `cargo build -p manta-cli` ``, không có MCP config nào được ghi, và agent không thể truy cập database. Xem [Cài đặt](/vi/docs/start/install/).
 :::
 
+### Copy và dán trong terminal
+
+Chọn văn bản bằng chuột sẽ copy nó khi bạn nhả nút. Chuột phải copy vùng chọn và bỏ chọn. Khi không có gì được chọn, chuột phải dán clipboard, giống Windows Terminal.
+
 ### Khi khởi chạy thất bại
 
 Manta hiển thị một banner như `Could not launch <agent>: <reason>` hoặc `Could not start <agent>: <reason>`. Nếu bridge cục bộ không khởi động được, banner là `Agent bridge unavailable: <reason>`. Một lần khởi chạy thất bại sẽ thu hồi token đã cấp cho nó và xóa thư mục session của nó.
@@ -232,7 +236,32 @@ Mở Settings → **Agents**.
 
 ### New agents
 
-**Default Agent** cho biết agent nào được mở đầu tiên từ **+** và khi khởi chạy một tab agent. Khi chưa có mặc định, mục này là **Auto (first installed)**.
+**Default agent** đặt agent nào được mở đầu tiên từ **+** và khi khởi chạy một tab agent. Khi chưa có mặc định, mục này là **Auto (first installed)**.
+
+**Permissions** đặt những gì mọi agent được làm mà không cần hỏi bạn. Đây là preset quyền dùng tool của chính agent. Nó tách biệt với [policy truy cập](/vi/docs/guides/approvals/) của connection: lệnh ghi vào database vẫn chờ bạn duyệt. Mỗi agent có thể ghi đè nó trong thiết lập riêng của mình.
+
+| Preset | Tác dụng |
+|---|---|
+| **Ask for approval** | Agent hỏi trước khi chạy tool hoặc sửa file. |
+| **Approve for me** | Agent tự duyệt các thao tác an toàn và trong workspace, và hỏi với các thao tác rủi ro nếu CLI hỗ trợ. |
+| **Full access** | Agent bỏ qua mọi permission prompt của nó. |
+| **Each agent's own settings** | Manta không truyền flag quyền nào, nên agent dùng cấu hình của chính nó. Đây là mặc định. |
+
+Manta chuyển preset thành flag riêng của từng CLI khi agent khởi động, và một lần nữa khi một session được khôi phục tiếp tục:
+
+| Agent | Ask for approval | Approve for me | Full access |
+|---|---|---|---|
+| Claude Code | `--permission-mode default` | `--permission-mode acceptEdits` | `--dangerously-skip-permissions` |
+| Codex | `--ask-for-approval on-request` | `--sandbox workspace-write --ask-for-approval never` | `--dangerously-bypass-approvals-and-sandbox` |
+| Gemini CLI | `--approval-mode default` | `--approval-mode auto_edit` | `--approval-mode yolo` |
+| OpenCode | permission `ask` | cho phép sửa, mọi thứ khác đều hỏi | permission `allow` |
+| Antigravity | không có flag | `--mode auto` | `--dangerously-skip-permissions` |
+| Cursor Agent | không có flag | `--sandbox enabled --force` | `--force` |
+| Aider | `--no-yes-always` | `--yes-always --no-suggest-shell-commands` | `--yes-always` |
+| Goose | `GOOSE_MODE=approve` | `GOOSE_MODE=smart_approve` | `GOOSE_MODE=auto` |
+| Devin | `--permission-mode normal` | `--permission-mode accept-edits` | `--permission-mode dangerous` |
+
+Pi không có flag quyền, nên preset bị bỏ qua. Nếu **Extra arguments** của một agent đã chứa một trong các flag quyền của nó, Manta không thêm flag nào của mình.
 
 ### Installed và Not installed
 
@@ -245,6 +274,7 @@ Click một dòng để mở thiết lập của nó:
 | Thiết lập | Mô tả |
 |---|---|
 | **Default agent** | **Set as default** đặt agent này mở đầu tiên. Click lần nữa để bỏ mặc định. |
+| **Permissions** | Preset của agent này, hoặc preset được đặt cho mọi agent. Với Pi, mục này là `This CLI has no permission flag; the preset is ignored.` |
 | **Found at** | Đường dẫn đã phát hiện. Chỉ hiển thị khi tìm thấy. |
 | **Program** | Đường dẫn tùy chọn tới một binary khác. Khi được đặt, Manta chỉ dùng đường dẫn này. |
 | **Extra arguments** | Được nối sau các argument của chính Manta. Dấu nháy được tôn trọng. Hỗ trợ `{{skill_file}}`, `{{mcp_config}}`, `{{session_dir}}`, `{{database}}` và `{{engine}}`. |
@@ -253,7 +283,7 @@ Click một dòng để mở thiết lập của nó:
 
 **Program** và **Extra arguments** được lưu khi bạn nhấn Enter hoặc rời khỏi ô.
 
-Manta không có thiết lập model hay permission mode riêng. Hãy truyền chúng qua **Extra arguments**.
+Manta không có thiết lập model riêng. Hãy truyền model qua **Extra arguments**.
 
 ## Profile CLI tùy chỉnh
 

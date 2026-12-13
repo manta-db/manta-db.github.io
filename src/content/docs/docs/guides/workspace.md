@@ -215,6 +215,8 @@ A script that returns rows from two or more statements shows one chip per result
 
 Query results use the same grid as tables, but they are read-only. See [Data grid](#data-grid).
 
+**Grid**, **JSON**, **CSV** and **XML** above the results switch between the grid and the whole result as text, in the grid's column order. JSON is an array of objects, and CSV always has a header row. The text is read-only, but you can select, copy and search it. The same choice is under **View as** in the results menu. The switch is hidden on a script's **Summary**.
+
 ### Run history
 
 Every run is recorded with its connection, database, SQL, time, duration and outcome. Open the history with `Ctrl+Shift+H` (`Cmd+Y` on macOS) or the **History** tab.
@@ -440,7 +442,9 @@ Following a key opens a new tab.
 
 ### Copying
 
-`Ctrl+C` (`Cmd+C` on macOS) copies the current cell, or the selected rows as TSV. Shift-click selects a range of rows, and `Ctrl`-click (`Cmd`-click on macOS) toggles a row.
+Drag across cells to select a range. Dragging past an edge scrolls the grid. `Shift`+arrow keys grow the range from the current cell, and `Ctrl+A` (`Cmd+A` on macOS) selects every cell.
+
+`Ctrl+C` (`Cmd+C` on macOS) copies the current cell, the selected range as TSV, or the selected rows as TSV. Shift-click selects a range of rows, and `Ctrl`-click (`Cmd`-click on macOS) toggles a row.
 
 The **Copy row** menu copies rows as:
 
@@ -449,10 +453,11 @@ The **Copy row** menu copies rows as:
 | TSV, CSV | Header row only when two or more rows are copied |
 | JSON | |
 | Markdown | Always with a header row |
+| XML | `<rows><row>…`, with `nil="true"` for `NULL` |
 | SQL `INSERT`, SQL `UPDATE` | In query results, the source table name, or `results` |
 | `IN (...)` | Tables only. Query results have **Copy column as IN (…)** instead. |
 
-With two or more rows selected, a bar shows `<n> rows selected` with **Copy Markdown**, **Copy IN(&lt;column&gt;)**, **Copy UPDATE**, **More** (TSV, CSV, JSON, SQL `INSERT`), **Delete** or **Restore**, and **Clear selection**.
+With two or more rows selected, a bar shows `<n> rows selected` with **Copy Markdown**, **Copy IN(&lt;column&gt;)**, **Copy UPDATE**, **More** (TSV, CSV, JSON, XML, SQL `INSERT`), **Delete** or **Restore**, and **Clear selection**.
 
 Pasting into the grid is not supported.
 

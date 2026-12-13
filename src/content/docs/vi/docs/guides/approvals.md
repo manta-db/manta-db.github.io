@@ -170,7 +170,8 @@ Panel liệt kê các request đang chờ từ mọi database đang mở, databa
 
 ### Các tín hiệu khác
 
-- **Dưới pane của agent**: một dải hiển thị dòng đầu tiên của câu lệnh đang chờ lâu nhất của agent, số dòng của preview, `+<n> more` nếu còn request khác, và nút **Review**. **Review** mở panel Approvals, cuộn tới thẻ đó và làm nổi bật nó. Bạn không thể duyệt hay từ chối từ dải này.
+- **Dưới pane của agent**: khi agent gửi request đang hiện trên màn hình, thẻ của nó được gắn ngang phía dưới terminal của agent, và bạn quyết định ngay tại đó. Khi agent đó có nhiều request, `‹ 1 / N ›` chuyển qua lại giữa chúng. **Collapse** thu thẻ thành một thanh một dòng `Approval waiting` với `<n> waiting` và **Expand**. Sau khi có quyết định, một thanh một dòng hiển thị kết quả, ví dụ `✓ Approved & executed · 3 rows affected`. Request hết hạn hiển thị `Approval expired` cho tới khi bạn click **Dismiss**. Trong lúc một thẻ đang được gắn, panel Approvals hiển thị nó thành một dòng `Shown below agent chat`; click dòng đó để tới thẻ.
+- **Toast**: khi một request đang chờ trên một tab bạn không xem, hoặc đến từ một MCP client bên ngoài, một toast xuất hiện ở góc dưới bên phải workspace. Toast hiển thị agent, động từ của câu lệnh, một pill **PROD** trên connection production, dòng đầu tiên của câu lệnh, và `+<n>` khi còn request khác đang chờ. **Review** đưa bạn tới thẻ, và × đóng toast. Toast bị ẩn khi panel Approvals đang mở.
 - **Trạng thái agent**: agent có request đang chờ hiển thị **Needs you** trong sidebar và trên header pane của nó. Xem [Agent](/vi/docs/guides/agents/#trạng-thái-agent).
 - **Thanh trạng thái**: `<n> needs you` đếm các agent cần bạn, cộng với các MCP client bên ngoài có request đang chờ. Click vào đó để mở panel Approvals. Nếu không có lệnh ghi nào đang chờ, click sẽ chuyển tới agent đầu tiên cần bạn.
 - **Sidebar**: các connection và database không active hiển thị số request đang chờ của chúng.
@@ -178,11 +179,11 @@ Panel liệt kê các request đang chờ từ mọi database đang mở, databa
 
 ## Duyệt một lệnh ghi
 
-Mỗi request là một thẻ **Write approval**. Thẻ hiển thị:
+Mỗi request là một thẻ duyệt. Thẻ hiển thị:
 
 | Phần | Nội dung |
 |---|---|
-| Header | **Write approval**, loại câu lệnh (`write`, `DDL` hoặc `unrecognized statement`), icon và tên agent, và `connection/database` |
+| Header | Tiêu đề, một pill chứa động từ của câu lệnh (ví dụ `UPDATE` hoặc `DROP`), một pill **PROD** trên connection production, icon và tên agent, và `connection/database` |
 | Thời gian còn lại | Khi đang chờ, số phút và giây trước khi request hết hạn |
 | Lý do | `--reason` của agent |
 | Câu lệnh | Câu lệnh, được tô sáng, có thể chọn và copy. Câu lệnh dài có thanh cuộn. |
@@ -191,12 +192,23 @@ Mỗi request là một thẻ **Write approval**. Thẻ hiển thị:
 
 Request từ một MCP client bên ngoài hiển thị tên client ở vị trí agent.
 
+Tiêu đề cho biết mức rủi ro. Một câu lệnh là phá hủy khi nó là DDL, hoặc động từ của nó là `DELETE`, `DROP` hoặc `TRUNCATE` (trên Redis là `DEL`, `UNLINK`, `FLUSHDB` hoặc `FLUSHALL`). Một connection là production khi tag môi trường của nó là **Production**.
+
+| Tiêu đề | Khi nào |
+|---|---|
+| **Approval required** | Mọi lệnh ghi khác |
+| **Destructive write approval** | Một câu lệnh phá hủy |
+| **Write approval on Production** | Một lệnh ghi trên connection production |
+| **Destructive write on Production** | Một câu lệnh phá hủy trên connection production |
+
+Request phá hủy hoặc production có nút **Approve & Run** màu đỏ. Trên connection production, nút này là **Approve & Run on PROD**.
+
 ### Thao tác
 
 | Nút | Tác dụng |
 |---|---|
 | **Approve & Run** | Chạy câu lệnh đúng như đã gửi. |
-| **Edit & Run** | Cho phép sửa câu lệnh. **Run edited statement** chạy phiên bản của bạn thay thế. **Cancel** khôi phục bản gốc. |
+| **Edit & Run** (**Edit** trên thẻ được gắn) | Cho phép sửa câu lệnh. **Run edited statement** chạy phiên bản của bạn thay thế. **Cancel** khôi phục bản gốc. |
 | **Reject** | Mở ô `Note for the agent (optional)`. **Reject** lần thứ hai xác nhận, và **Cancel** quay lại. |
 
 `Esc` thoát chế độ sửa hoặc từ chối mà không đưa ra quyết định.

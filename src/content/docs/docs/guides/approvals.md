@@ -170,7 +170,8 @@ The panel lists pending requests from every open database, the active database f
 
 ### Other signals
 
-- **Under the agent's pane**: a strip shows the first line of the agent's oldest pending statement, the preview's row count, `+<n> more` if there are others, and a **Review** button. **Review** opens the Approvals panel, scrolls to that card and highlights it. You cannot approve or reject from the strip.
+- **Under the agent's pane**: when the agent that sent the request is on screen, its card is docked across the bottom of the agent's terminal, and you decide it there. With several requests from that agent, `‹ 1 / N ›` steps between them. **Collapse** shrinks the card to a one-line `Approval waiting` bar with `<n> waiting` and **Expand**. After a decision, a one-line bar shows the outcome, such as `✓ Approved & executed · 3 rows affected`. An expired request shows `Approval expired` until you click **Dismiss**. While a card is docked, the Approvals panel shows it as a row reading `Shown below agent chat`; click the row to go to the card.
+- **Toast**: when a request is waiting on a tab you are not looking at, or comes from an external MCP client, a toast appears at the lower right of the workspace. It shows the agent, the statement's verb, a **PROD** pill on a production connection, the first line of the statement, and `+<n>` when more are waiting. **Review** takes you to the card, and × dismisses the toast. The toast is hidden while the Approvals panel is open.
 - **Agent status**: an agent with a pending request shows **Needs you** in the sidebar and in its pane header. See [Agents](/docs/guides/agents/#agent-status).
 - **Status bar**: `<n> needs you` counts agents that need you, plus external MCP clients with a pending request. Click it to open the Approvals panel. If no write is waiting, the click goes to the first agent that needs you instead.
 - **Sidebar**: connections and databases that are not active show a count of their pending requests.
@@ -178,11 +179,11 @@ The panel lists pending requests from every open database, the active database f
 
 ## Reviewing a write
 
-Each request is a **Write approval** card. It shows:
+Each request is an approval card. It shows:
 
 | Part | Content |
 |---|---|
-| Header | **Write approval**, the statement kind (`write`, `DDL` or `unrecognized statement`), the agent's icon and name, and `connection/database` |
+| Header | The title, a pill with the statement's verb (such as `UPDATE` or `DROP`), a **PROD** pill on a production connection, the agent's icon and name, and `connection/database` |
 | Time left | While pending, minutes and seconds until the request expires |
 | Reason | The agent's `--reason` |
 | Statement | The statement, highlighted, selectable and copyable. Long statements scroll. |
@@ -191,12 +192,23 @@ Each request is a **Write approval** card. It shows:
 
 Requests from an external MCP client show the client's name as the agent.
 
+The title shows the risk. A statement is destructive when it is DDL, or its verb is `DELETE`, `DROP` or `TRUNCATE` (on Redis, `DEL`, `UNLINK`, `FLUSHDB` or `FLUSHALL`). A connection is production when its environment tag is **Production**.
+
+| Title | When |
+|---|---|
+| **Approval required** | Any other write |
+| **Destructive write approval** | A destructive statement |
+| **Write approval on Production** | A write on a production connection |
+| **Destructive write on Production** | A destructive statement on a production connection |
+
+A destructive or production request has a red **Approve & Run** button. On a production connection it reads **Approve & Run on PROD**.
+
 ### Actions
 
 | Button | Effect |
 |---|---|
 | **Approve & Run** | Runs the statement as submitted. |
-| **Edit & Run** | Makes the statement editable. **Run edited statement** runs your version instead. **Cancel** restores the original. |
+| **Edit & Run** (**Edit** on a docked card) | Makes the statement editable. **Run edited statement** runs your version instead. **Cancel** restores the original. |
 | **Reject** | Opens the field `Note for the agent (optional)`. The second **Reject** confirms, and **Cancel** goes back. |
 
 `Esc` leaves edit or reject mode without deciding.

@@ -70,6 +70,10 @@ You can run several agents on the same database, of the same or different kinds.
 Agents reach the database through the `manta` binary that sits next to `manta-app`. If it is missing, the agent pane header shows ``manta` CLI not found — build it with `cargo build -p manta-cli` ``, no MCP config is written, and the agent cannot reach the database. See [Install](/docs/start/install/).
 :::
 
+### Copy and paste in the terminal
+
+Selecting text with the mouse copies it when you release the button. Right-click copies the selection and clears it. With nothing selected, right-click pastes the clipboard, as in Windows Terminal.
+
 ### When a launch fails
 
 Manta shows a banner such as `Could not launch <agent>: <reason>` or `Could not start <agent>: <reason>`. If the local bridge did not start, the banner reads `Agent bridge unavailable: <reason>`. A failed launch revokes the token it was given and removes its session folder.
@@ -232,7 +236,32 @@ Open Settings → **Agents**.
 
 ### New agents
 
-**Default Agent** shows which agent opens first from **+** and when launching an agent tab. Without a default it reads **Auto (first installed)**.
+**Default agent** sets which agent opens first from **+** and when launching an agent tab. Without a default it reads **Auto (first installed)**.
+
+**Permissions** sets what every agent may do without asking you. This is the agent's own tool-permission preset. It is separate from the connection's [access policy](/docs/guides/approvals/): database writes still wait for your approval. Each agent can override it in its own settings.
+
+| Preset | Effect |
+|---|---|
+| **Ask for approval** | The agent asks before it runs tools or edits files. |
+| **Approve for me** | The agent approves safe and workspace actions, and asks for risky ones where the CLI supports it. |
+| **Full access** | The agent skips all its permission prompts. |
+| **Each agent's own settings** | Manta passes no permission flag, so the agent uses its own configuration. This is the default. |
+
+Manta turns the preset into each CLI's own flag when the agent starts, and again when a restored session resumes:
+
+| Agent | Ask for approval | Approve for me | Full access |
+|---|---|---|---|
+| Claude Code | `--permission-mode default` | `--permission-mode acceptEdits` | `--dangerously-skip-permissions` |
+| Codex | `--ask-for-approval on-request` | `--sandbox workspace-write --ask-for-approval never` | `--dangerously-bypass-approvals-and-sandbox` |
+| Gemini CLI | `--approval-mode default` | `--approval-mode auto_edit` | `--approval-mode yolo` |
+| OpenCode | permission `ask` | edits allowed, everything else asks | permission `allow` |
+| Antigravity | no flag | `--mode auto` | `--dangerously-skip-permissions` |
+| Cursor Agent | no flag | `--sandbox enabled --force` | `--force` |
+| Aider | `--no-yes-always` | `--yes-always --no-suggest-shell-commands` | `--yes-always` |
+| Goose | `GOOSE_MODE=approve` | `GOOSE_MODE=smart_approve` | `GOOSE_MODE=auto` |
+| Devin | `--permission-mode normal` | `--permission-mode accept-edits` | `--permission-mode dangerous` |
+
+Pi has no permission flag, so the preset is ignored. If an agent's **Extra arguments** already hold one of its permission flags, Manta adds none of its own.
 
 ### Installed and Not installed
 
@@ -245,6 +274,7 @@ Click a row to open its settings:
 | Setting | Description |
 |---|---|
 | **Default agent** | **Set as default** makes this agent open first. Click it again to clear the default. |
+| **Permissions** | This agent's preset, or the one set for every agent. For Pi it reads `This CLI has no permission flag; the preset is ignored.` |
 | **Found at** | The detected path. Shown only when found. |
 | **Program** | An optional path to a different binary. When set, Manta uses only this path. |
 | **Extra arguments** | Appended after Manta's own arguments. Quotes are respected. Supports `{{skill_file}}`, `{{mcp_config}}`, `{{session_dir}}`, `{{database}}` and `{{engine}}`. |
@@ -253,7 +283,7 @@ Click a row to open its settings:
 
 **Program** and **Extra arguments** save when you press Enter or leave the field.
 
-Manta has no model or permission-mode setting of its own. Pass those through **Extra arguments**.
+Manta has no model setting of its own. Pass a model through **Extra arguments**.
 
 ## Custom CLI profiles
 

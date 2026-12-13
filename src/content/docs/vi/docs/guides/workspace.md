@@ -215,6 +215,8 @@ Script trả về dòng từ hai câu lệnh trở lên sẽ hiện một chip c
 
 Kết quả query dùng cùng grid với bảng, nhưng chỉ đọc. Xem [Data grid](#data-grid).
 
+**Grid**, **JSON**, **CSV** và **XML** phía trên kết quả chuyển giữa grid và toàn bộ kết quả dạng văn bản, theo thứ tự cột của grid. JSON là một mảng object, và CSV luôn có dòng tiêu đề. Văn bản chỉ đọc, nhưng bạn có thể chọn, copy và tìm trong đó. Lựa chọn tương tự có trong **View as** ở menu kết quả. Nút chuyển bị ẩn ở **Summary** của script.
+
 ### Lịch sử chạy
 
 Mỗi lần chạy được ghi lại cùng connection, database, SQL, thời điểm, thời lượng và kết quả. Mở lịch sử bằng `Ctrl+Shift+H` (trên macOS là `Cmd+Y`) hoặc tab **History**.
@@ -440,7 +442,9 @@ Nhấn `Space` để bật tắt inspector. Inspector có tab **Cell** và tab *
 
 ### Sao chép
 
-`Ctrl+C` (trên macOS là `Cmd+C`) sao chép ô hiện tại, hoặc các dòng đang chọn dạng TSV. Shift-click chọn một dải dòng, `Ctrl`-click (trên macOS là `Cmd`-click) chọn hoặc bỏ chọn một dòng.
+Kéo qua các ô để chọn một vùng. Kéo vượt quá mép sẽ cuộn grid. `Shift`+phím mũi tên mở rộng vùng từ ô hiện tại, và `Ctrl+A` (trên macOS là `Cmd+A`) chọn mọi ô.
+
+`Ctrl+C` (trên macOS là `Cmd+C`) sao chép ô hiện tại, vùng đang chọn dạng TSV, hoặc các dòng đang chọn dạng TSV. Shift-click chọn một dải dòng, `Ctrl`-click (trên macOS là `Cmd`-click) chọn hoặc bỏ chọn một dòng.
 
 Menu **Copy row** sao chép dòng dạng:
 
@@ -449,10 +453,11 @@ Menu **Copy row** sao chép dòng dạng:
 | TSV, CSV | Có dòng tiêu đề chỉ khi sao chép từ hai dòng trở lên |
 | JSON | |
 | Markdown | Luôn có dòng tiêu đề |
+| XML | `<rows><row>…`, với `nil="true"` cho `NULL` |
 | SQL `INSERT`, SQL `UPDATE` | Trong kết quả query, dùng tên bảng nguồn, hoặc `results` |
 | `IN (...)` | Chỉ với bảng. Kết quả query có **Copy column as IN (…)** thay vào đó. |
 
-Khi chọn từ hai dòng trở lên, một thanh hiện `<n> rows selected` với **Copy Markdown**, **Copy IN(&lt;column&gt;)**, **Copy UPDATE**, **More** (TSV, CSV, JSON, SQL `INSERT`), **Delete** hoặc **Restore**, và **Clear selection**.
+Khi chọn từ hai dòng trở lên, một thanh hiện `<n> rows selected` với **Copy Markdown**, **Copy IN(&lt;column&gt;)**, **Copy UPDATE**, **More** (TSV, CSV, JSON, XML, SQL `INSERT`), **Delete** hoặc **Restore**, và **Clear selection**.
 
 Grid không hỗ trợ dán.
 
