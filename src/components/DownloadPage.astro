@@ -14,7 +14,6 @@ const arrow = '<svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true"><path
 const copyIcon = '<svg viewBox="0 0 16 16" aria-hidden="true"><rect x="5" y="5" width="9" height="9" rx="2"/><path d="M11 5V3.5A1.5 1.5 0 0 0 9.5 2h-6A1.5 1.5 0 0 0 2 3.5v6A1.5 1.5 0 0 0 3.5 11H5"/></svg>';
 const oses: Os[] = ['linux', 'macos', 'windows'];
 const latest = `${RELEASES}/latest`;
-const matches = Object.fromEntries(oses.map((o) => [o, PACKAGES[o].match]));
 ---
 <Shell lang={lang} path="download/" title={d.title} description={d.description}>
 <Fragment slot="head">
@@ -26,10 +25,17 @@ const matches = Object.fromEntries(oses.map((o) => [o, PACKAGES[o].match]));
   .hero--centred h1 { max-width: 22ch; }
   .hero--centred .hero__lead { color: var(--ink); }
   /* the install picker takes the hero's window slot: one screen, the visitor's OS chosen first */
-  .dl-pick { flex: 1 1 0; min-height: 0; margin-top: var(--s-7); display: flex; flex-direction: column; gap: var(--s-4); text-align: left; }
-  .dl-pick .tabs { justify-content: center; }
-  .dl-pick .tab { min-height: 44px; }
+  .dl-pick { flex: 1 1 0; min-height: 0; margin-top: var(--s-6); display: flex; flex-direction: column; gap: var(--s-4); text-align: left; }
+  /* one badge says every system Manta runs on; the visitor's is lit, and a click shows another */
+  .dl-badge { align-self: center; display: inline-flex; flex-wrap: wrap; align-items: center; gap: 2px; padding: 0 4px 0 var(--s-4); border: 1px solid var(--line); border-radius: 999px; font-size: var(--t-small, 14px); }
+  .dl-badge > .muted { margin-right: var(--s-2); }
+  .dl-badge__os { min-height: 44px; padding: 0 var(--s-3); border: 0; border-radius: 999px; background: transparent; color: var(--muted); font: inherit; font-weight: 500; cursor: pointer; transition: color var(--dur) var(--ease), background-color var(--dur) var(--ease); }
+  .dl-badge__os:hover { color: var(--ink); }
+  .dl-badge__os[aria-selected="true"] { color: var(--ink); background: var(--surface); }
   .dl-pane { display: grid; gap: var(--s-3); align-content: start; }
+  /* the install command leads: larger than the package commands under it */
+  .dl-pick .cmd { padding: 8px 8px 8px 18px; font-size: 15px; line-height: 24px; }
+  .dl-pane .dl-pane__alt { justify-content: flex-start; align-items: center; gap: var(--s-3) var(--s-5); margin: 0; }
   .dl-pane .rows { margin: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); column-gap: var(--s-6); }
   .dl-pane .rows > li { grid-template-columns: minmax(0, 1fr); gap: 2px; padding-block: var(--s-2); }
   .dl-pane .rows code { font: 400 12px/18px var(--font-mono); color: var(--muted); overflow-wrap: anywhere; }
@@ -60,7 +66,7 @@ const matches = Object.fromEntries(oses.map((o) => [o, PACKAGES[o].match]));
   /* a short laptop screen keeps the package names on one line and drops their commands */
   @media (max-height: 820px) and (min-width: 640px) { .dl-pane .rows { grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); } .dl-pane .rows code { display: none; } }
   /* a phone installs nothing: it keeps the command to send to a computer, not the package list */
-  @media (max-width: 639px) { .dl-pick { flex: none; } .dl-pane .rows, .dl-pane__foot > span { display: none; } .dl-pick .tabs { justify-content: flex-start; } }
+  @media (max-width: 639px) { .dl-pick { flex: none; } .dl-pane .rows, .dl-pane__foot > span { display: none; } }
 </style>
 </Fragment>
 <main id="top">
@@ -70,17 +76,18 @@ const matches = Object.fromEntries(oses.map((o) => [o, PACKAGES[o].match]));
         <a class="pill" href={`${REPO}/blob/main/LICENSE`}><span>{d.hero.pill}</span><span class="muted">{d.hero.pillLink}</span></a>
         <h1 id="hero-h">{d.hero.h1}</h1>
         <p class="hero__lead">{d.hero.lead}</p>
-        <div class="btn-row"><a class="btn btn--primary" id="dl-main" href={latest} data-matches={JSON.stringify(matches)}>{t.primary}<Fragment set:html={arrow} /></a><a class="btn btn--secondary" href={RELEASES}>{d.packages.releases}</a></div>
       </div>
       <div class="dl-pick" id="packages">
-        <div class="tabs" role="tablist" aria-label={d.packages.pick}>
-          {oses.map((o, i) => <button class="tab" type="button" role="tab" id={`tab-${o}`} aria-controls={`os-${o}`} aria-selected={i === 0 ? 'true' : 'false'} data-os={o}>{d.packages.os[o]}</button>)}
+        <div class="dl-badge" role="tablist" aria-label={d.packages.runsOn}>
+          <span class="muted">{d.packages.runsOn}</span>
+          {oses.map((o, i) => <button class="dl-badge__os" type="button" role="tab" id={`tab-${o}`} aria-controls={`os-${o}`} aria-selected={i === 0 ? 'true' : 'false'} data-os={o}>{d.packages.os[o]}</button>)}
         </div>
         {oses.map((o, i) => (
           <div class="dl-pane" role="tabpanel" id={`os-${o}`} aria-labelledby={`tab-${o}`} hidden={i !== 0}>
             <div class="cmd"><code>{o === 'windows' ? INSTALL.windows : INSTALL.unix}</code><button type="button" data-copy data-copied={d.cmd.copied}><Fragment set:html={copyIcon} /><span>{d.cmd.copy}</span></button></div>
+            <div class="btn-row dl-pane__alt"><a class="btn btn--secondary" href={latest} data-match={PACKAGES[o].match}>{d.packages.file[o]}<Fragment set:html={arrow} /></a><a class="link" href={RELEASES}>{d.packages.releases}</a></div>
             <ul class="rows">
-              {PACKAGES[o].rows.map(([name, how]) => <li><span class="rows__name">{name}</span><code>{how}</code></li>)}
+              {PACKAGES[o].rows.map(([name, how, m]) => <li><a class="rows__name" href={latest} data-match={m}>{name}</a><code>{how}</code></li>)}
             </ul>
             <p class="dl-pane__foot">{o === 'macos' ? <span class="dl-pane__note">{d.packages.gatekeeper}</span> : <span>{d.packages.muted}</span>}<a class="link" href={`${REPO}/blob/main/packaging/${o === 'windows' ? 'install.ps1' : 'install.sh'}`}>{o === 'windows' ? d.packages.readWin : d.packages.read}</a></p>
           </div>
@@ -143,18 +150,20 @@ const matches = Object.fromEntries(oses.map((o) => [o, PACKAGES[o].match]));
       setTimeout(() => (label.textContent = idle), 1600);
     });
   }
-  // The hero follows the visitor's OS: its label, its command and, once GitHub answers, the file itself.
+  // The hero opens on the visitor's OS tab.
   const ua = (navigator.userAgentData && navigator.userAgentData.platform) || navigator.platform || navigator.userAgent;
   const os = /win/i.test(ua) ? 'windows' : /mac|iphone|ipad/i.test(ua) ? 'macos' : 'linux';
-  const main = document.getElementById('dl-main');
   // system.js selects the tab marked aria-selected when it loads, after this script
-  for (const tab of document.querySelectorAll('.dl-pick [role="tab"]')) tab.setAttribute('aria-selected', String(tab.dataset.os === os));
-  const re = new RegExp(JSON.parse(main.dataset.matches)[os]);
+  for (const tab of document.querySelectorAll('.dl-badge [role="tab"]')) tab.setAttribute('aria-selected', String(tab.dataset.os === os));
+  // every package button and row gets its file from the latest release once GitHub answers
   fetch('https://api.github.com/repos/manta-db/manta/releases/latest')
     .then((r) => (r.ok ? r.json() : null))
     .then((rel) => {
-      const asset = rel && rel.assets && rel.assets.find((a) => re.test(a.name));
-      if (asset) main.href = asset.browser_download_url;
+      for (const a of document.querySelectorAll('.dl-pick [data-match]')) {
+        const re = new RegExp(a.dataset.match);
+        const asset = rel && rel.assets && rel.assets.find((x) => re.test(x.name));
+        if (asset) a.href = asset.browser_download_url;
+      }
     })
     .catch(() => {});
 })();
