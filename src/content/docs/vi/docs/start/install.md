@@ -11,10 +11,11 @@ Tải bộ cài và bản portable từ [GitHub Releases](https://github.com/man
 
 | Nền tảng | Gói | Cài đặt |
 |---|---|---|
-| Debian / Ubuntu | `.deb` | `sudo apt install ./manta-*-linux-amd64.deb` |
-| Fedora / RHEL / openSUSE | `.rpm` | `sudo dnf install ./manta-*-linux-x86_64.rpm` |
+| Ubuntu 22.04+, Linux Mint 21+, Debian 12+ | `.deb` | `sudo apt install ./manta-*-linux-amd64.deb` |
+| Fedora 36+, RHEL 10, openSUSE Tumbleweed | `.rpm` | `sudo dnf install ./manta-*-linux-x86_64.rpm` |
 | Arch Linux / Manjaro | `.pkg.tar.zst` | `sudo pacman -U manta-*-linux-x86_64.pkg.tar.zst` |
-| Linux (dùng chung) | `.AppImage`, `.tar.gz` | `chmod +x manta-*-linux-x86_64.AppImage && ./manta-*-linux-x86_64.AppImage` |
+| Linux (dùng chung, glibc 2.35+) | `.AppImage`, `.tar.gz` | `chmod +x manta-*-linux-x86_64.AppImage && ./manta-*-linux-x86_64.AppImage` |
+| Linux trên ARM64 | cùng các gói, tên có `arm64` / `aarch64` | `sudo apt install ./manta-*-linux-arm64.deb`, hoặc `.rpm`, `.pkg.tar.zst`, `.AppImage`, `.tar.gz` bản `aarch64` |
 | macOS (Apple Silicon / Intel) | `.dmg` | Mở `Manta-*-macos-*.dmg` và kéo `Manta.app` vào `Applications` |
 | Windows (x86_64) | `setup.exe`, `portable.zip` | Chạy `manta-*-setup.exe`, hoặc giải nén `manta-*-portable.zip` |
 

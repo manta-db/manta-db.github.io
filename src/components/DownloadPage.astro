@@ -85,7 +85,7 @@ const latest = `${RELEASES}/latest`;
         {oses.map((o, i) => (
           <div class="dl-pane" role="tabpanel" id={`os-${o}`} aria-labelledby={`tab-${o}`} hidden={i !== 0}>
             <div class="cmd"><code>{o === 'windows' ? INSTALL.windows : INSTALL.unix}</code><button type="button" data-copy data-copied={d.cmd.copied}><Fragment set:html={copyIcon} /><span>{d.cmd.copy}</span></button></div>
-            <div class="btn-row dl-pane__alt"><a class="btn btn--secondary" href={latest} data-match={PACKAGES[o].match}>{d.packages.file[o]}<Fragment set:html={arrow} /></a><a class="link" href={RELEASES}>{d.packages.releases}</a></div>
+            <div class="btn-row dl-pane__alt"><a class="btn btn--secondary" href={latest} data-match={PACKAGES[o].match} data-alt-ua={PACKAGES[o].alt?.ua} data-alt-match={PACKAGES[o].alt?.match} data-alt-label={PACKAGES[o].alt && d.packages.fileRpm}><span>{d.packages.file[o]}</span><Fragment set:html={arrow} /></a><a class="link" href={RELEASES}>{d.packages.releases}</a></div>
             <ul class="rows">
               {PACKAGES[o].rows.map(([name, how, m]) => <li><a class="rows__name" href={latest} data-match={m}>{name}</a><code>{how}</code></li>)}
             </ul>
@@ -155,8 +155,23 @@ const latest = `${RELEASES}/latest`;
   const os = /win/i.test(ua) ? 'windows' : /mac|iphone|ipad/i.test(ua) ? 'macos' : 'linux';
   // system.js selects the tab marked aria-selected when it loads, after this script
   for (const tab of document.querySelectorAll('.dl-badge [role="tab"]')) tab.setAttribute('aria-selected', String(tab.dataset.os === os));
+  // an rpm distribution's browser that names itself (Fedora's Firefox does) gets the .rpm instead of the .deb
+  for (const a of document.querySelectorAll('[data-alt-ua]')) {
+    if (!new RegExp(a.dataset.altUa, 'i').test(navigator.userAgent)) continue;
+    a.dataset.match = a.dataset.altMatch;
+    a.querySelector('span').textContent = a.dataset.altLabel;
+  }
+  // an ARM Linux machine gets the arm64 / aarch64 files: Firefox names the CPU in its user agent, Chromium in a client hint
+  const uad = navigator.userAgentData;
+  const cpu = uad && uad.getHighEntropyValues ? uad.getHighEntropyValues(['architecture']).then((v) => v.architecture, () => '') : Promise.resolve('');
+  cpu.then((arch) => {
+    if (os !== 'linux' || !(/arm/i.test(arch) || /aarch64|armv8/i.test(navigator.userAgent))) return;
+    const toArm = (s) => s.replace(/amd64/g, 'arm64').replace(/x86_64/g, 'aarch64');
+    for (const el of document.querySelectorAll('#os-linux [data-match]')) el.dataset.match = toArm(el.dataset.match);
+    for (const el of document.querySelectorAll('#os-linux code')) el.textContent = toArm(el.textContent);
+  })
   // every package button and row gets its file from the latest release once GitHub answers
-  fetch('https://api.github.com/repos/manta-db/manta/releases/latest')
+    .then(() => fetch('https://api.github.com/repos/manta-db/manta/releases/latest'))
     .then((r) => (r.ok ? r.json() : null))
     .then((rel) => {
       for (const a of document.querySelectorAll('.dl-pick [data-match]')) {

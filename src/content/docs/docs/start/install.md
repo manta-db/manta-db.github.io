@@ -11,10 +11,11 @@ Download installers and portable builds from [GitHub Releases](https://github.co
 
 | Platform | Package | Install |
 |---|---|---|
-| Debian / Ubuntu | `.deb` | `sudo apt install ./manta-*-linux-amd64.deb` |
-| Fedora / RHEL / openSUSE | `.rpm` | `sudo dnf install ./manta-*-linux-x86_64.rpm` |
+| Ubuntu 22.04+, Linux Mint 21+, Debian 12+ | `.deb` | `sudo apt install ./manta-*-linux-amd64.deb` |
+| Fedora 36+, RHEL 10, openSUSE Tumbleweed | `.rpm` | `sudo dnf install ./manta-*-linux-x86_64.rpm` |
 | Arch Linux / Manjaro | `.pkg.tar.zst` | `sudo pacman -U manta-*-linux-x86_64.pkg.tar.zst` |
-| Linux (universal) | `.AppImage`, `.tar.gz` | `chmod +x manta-*-linux-x86_64.AppImage && ./manta-*-linux-x86_64.AppImage` |
+| Linux (universal, glibc 2.35+) | `.AppImage`, `.tar.gz` | `chmod +x manta-*-linux-x86_64.AppImage && ./manta-*-linux-x86_64.AppImage` |
+| Linux on ARM64 | same packages with `arm64` / `aarch64` in the name | `sudo apt install ./manta-*-linux-arm64.deb`, or the `aarch64` `.rpm`, `.pkg.tar.zst`, `.AppImage`, `.tar.gz` |
 | macOS (Apple Silicon / Intel) | `.dmg` | Open `Manta-*-macos-*.dmg` and drag `Manta.app` to `Applications` |
 | Windows (x86_64) | `setup.exe`, `portable.zip` | Run `manta-*-setup.exe`, or unzip `manta-*-portable.zip` |
 
