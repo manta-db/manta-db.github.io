@@ -2,7 +2,7 @@
 import Shell from './Shell.astro';
 import Extra from './mock/Extra.astro';
 import { strings, REPO, type Lang } from '../i18n/landing';
-import { databaseStrings, supported, soon } from '../i18n/databases';
+import { databaseStrings, supported, soon, signin } from '../i18n/databases';
 
 interface Props { lang: Lang }
 const { lang } = Astro.props;
@@ -24,7 +24,17 @@ const arrow = '<svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true"><path
   .db-tiles .db-ic { width: 32px; height: 32px; }
   .db-tiles .db-ic img { width: 20px; height: 20px; }
   .db-ic--fb { background: #cc2927; color: #fff; font: 700 12px/1 var(--font-text); border-color: transparent; }
-  .db-groups { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s-6); margin-top: var(--s-7); }
+  /* the 14 analytics engines take the wide side in two columns; the two short groups stack beside them */
+  .db-groups { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: var(--s-6) var(--s-7); margin-top: var(--s-7); }
+  .db-group--analytics { grid-column: 2; grid-row: 1 / span 2; }
+  .db-group--analytics .db-list { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: repeat(7, auto); grid-auto-flow: column; column-gap: var(--s-7); }
+  .db-mongo .db-win { height: 460px; display: grid; }
+  .db-mongo .db-win > .mw { height: auto; }
+  .db .db-points { margin: var(--s-4) 0; padding-left: 1.1em; display: grid; gap: var(--s-2); }
+  .db-sign { list-style: none; margin: var(--s-6) 0 0; padding: 0; }
+  .db-sign > li { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: var(--s-2) var(--s-7); align-items: center; padding: var(--s-4) 0; border-top: 1px solid var(--line); }
+  .db-sign__name { display: flex; align-items: center; gap: var(--s-3); font-weight: 560; }
+  .db-sign__modes { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: var(--s-1) var(--s-6); color: var(--ink); }
   .db-label { margin: 0 0 var(--s-3); font-size: 18px; line-height: 26px; font-weight: 560; color: var(--ink); }
   .db-list { list-style: none; margin: 0; padding: 0; display: grid; }
   .db-list li { display: flex; align-items: center; gap: var(--s-3); padding: var(--s-3) 0; border-top: 1px solid var(--line); }
@@ -37,8 +47,8 @@ const arrow = '<svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true"><path
   .db-soon__badge { display: inline-block; flex: none; white-space: nowrap; font-size: 12px; line-height: 20px; padding: 0 8px; border-radius: 999px; border: 1px solid #f2a33c; color: #f2a33c; font-weight: 500; }
   .db-tiles { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s-2) var(--s-3); }
   .db-tiles li { display: flex; align-items: center; gap: var(--s-2); font-size: var(--t-small, 14px); color: var(--ink); min-width: 0; }
-  @media (max-width: 1023px) { .db-groups, .db-soon { grid-template-columns: minmax(0, 1fr); } }
-  @media (max-width: 639px) { .db-hero .db-win { height: 420px; } .db-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 1023px) { .db-groups, .db-soon { grid-template-columns: minmax(0, 1fr); } .db-group--analytics { grid-column: auto; grid-row: auto; } }
+  @media (max-width: 639px) { .db-hero .db-win { height: 420px; } .db-group--analytics .db-list { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; grid-auto-flow: row; } .db-sign > li { grid-template-columns: minmax(0, 1fr); } .db-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 </style>
 <main id="top">
   <section class="hero db-hero" data-enter aria-labelledby="hero-h">
@@ -63,20 +73,52 @@ const arrow = '<svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true"><path
       </div>
       <div class="db-groups">
         {supported.map((g) => (
-          <div>
+          <div class={g.group === 'Analytics' ? 'db-group--analytics' : undefined}>
             <p class="db-label">{d.supported.groups[g.group]}</p>
             <ul class="db-list">
               {g.engines.map((e) => (
                 <li>
-                  {e.icon ? <span class="db-ic"><img src={`${b}${e.icon}.svg`} alt="" width="24" height="24" loading="lazy" /></span> : <span class="db-ic db-ic--fb">{e.badge}</span>}
+                  {e.icon ? <span class="db-ic"><img src={`${b}${e.icon}.svg`} alt="" width="24" height="24" loading="lazy" /></span> : <span class="db-ic db-ic--fb" style={`background:${e.color}`}>{e.badge}</span>}
                   <b>{e.name}</b>
-                  <span class="db-meta">{e.lang} · {e.port === 'file' ? d.supported.file : `${d.supported.port} ${e.port}`}</span>
+                  <span class="db-meta">{e.lang} · {e.port === 'file' ? d.supported.file : e.port === 'cloud' ? d.supported.cloud : `${d.supported.port} ${e.port}`}</span>
                 </li>
               ))}
             </ul>
           </div>
         ))}
       </div>
+    </div>
+  </section>
+
+  <section class="section db db-mongo" id="mongodb" aria-labelledby="mongodb-h">
+    <div class="wrap"><div class="grid">
+      <div class="span-4 stack-4">
+        <h2 id="mongodb-h">{d.mongo.h2}</h2>
+        <p class="t-lead">{d.mongo.p}</p>
+        <ul class="db-points">{d.mongo.points.map((p) => <li>{p}</li>)}</ul>
+        <a class="link" href={`${L}docs/guides/workspace/#${lang === 'vi' ? 'collection-mongodb' : 'mongodb-collections'}`}>{d.mongo.link}</a>
+      </div>
+      <div class="span-7 start-6 db-win ui" role="img" aria-label={d.mongo.label}><Extra t={t} b={b} which="document" /></div>
+    </div></div>
+  </section>
+
+  <section class="section db" id="sign-in" aria-labelledby="sign-in-h">
+    <div class="wrap">
+      <div class="grid">
+        <h2 id="sign-in-h" class="span-5">{d.signin.h2}</h2>
+        <div class="span-6 start-7 stack-4">
+          <p class="t-lead">{d.signin.p}</p>
+          <a class="link" href={`${L}docs/guides/connections/#${lang === 'vi' ? 'engine-cloud' : 'cloud-engines'}`}>{d.signin.link}</a>
+        </div>
+      </div>
+      <ul class="db-sign" role="list">
+        {signin.map((e) => (
+          <li>
+            <span class="db-sign__name">{e.icon ? <span class="db-ic"><img src={`${b}${e.icon}.svg`} alt="" width="24" height="24" loading="lazy" /></span> : <span class="db-ic db-ic--fb" style={`background:${e.color}`}>{e.badge}</span>}{e.name}</span>
+            <ul class="db-sign__modes" role="list">{e.modes.map((m) => <li>{d.signin.modes[m]}</li>)}</ul>
+          </li>
+        ))}
+      </ul>
     </div>
   </section>
 

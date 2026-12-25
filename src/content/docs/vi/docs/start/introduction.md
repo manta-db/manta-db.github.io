@@ -34,7 +34,7 @@ Mỗi database có một workspace gồm schema explorer, SQL editor, data grid 
 
 ## Engine
 
-PostgreSQL, MySQL, MariaDB, SQL Server, ClickHouse, SQLite, DuckDB, MongoDB và Redis. Connection hỗ trợ SSH tunnel, TLS, và lưu secret trong keyring của hệ thống. Xem [Connection](../../guides/connections/).
+21 engine. Quan hệ: PostgreSQL, MySQL, MariaDB, SQL Server và SQLite. Phân tích: DuckDB, ClickHouse, Amazon Redshift, Apache Doris, StarRocks, QuestDB, Trino, Presto, Apache Druid, Apache Pinot, Snowflake, Google BigQuery, Databricks SQL và Amazon Athena. Document và key-value: MongoDB và Redis. Connection hỗ trợ SSH tunnel, TLS, và lưu secret trong keyring của hệ thống. Xem [Connection](../../guides/connections/).
 
 ## Giấy phép
 

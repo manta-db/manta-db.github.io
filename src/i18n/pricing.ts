@@ -16,7 +16,7 @@ const en = {
 	},
 	plans: {
 		h2: 'Two plans: Free and Manta Pro',
-		lead: 'Start free with all 9 database engines and coding agents. Upgrade once when you need sync, recovery or encrypted sharing.',
+		lead: 'Start free with all 21 database engines and coding agents. Upgrade once when you need sync, recovery or encrypted sharing.',
 		free: {
 			name: 'Free',
 			badge: '',
@@ -25,7 +25,7 @@ const en = {
 			summary: 'Full database workspace and agent bridge, open source.',
 			cta: 'Get Manta Free',
 			checks: [
-				'All 9 database engines, 10 agent CLIs and local MCP',
+				'All 21 database engines, 10 agent CLIs and local MCP',
 				'Statement classifier, write approvals and read-only mode',
 				'SQL editor, data grid, EXPLAIN tree and ER diagrams',
 				'Unlimited machines, no account and no telemetry',
@@ -100,7 +100,7 @@ const en = {
 			],
 			[
 				'What stays open source in Manta Free?',
-				'All 9 engines, 10 agent CLIs, approvals, SQL editor, grid, EXPLAIN and ER diagrams stay under AGPL-3.0-or-later.',
+				'All 21 engines, 10 agent CLIs, approvals, SQL editor, grid, EXPLAIN and ER diagrams stay under AGPL-3.0-or-later.',
 			],
 		] as [string, string][],
 	},
@@ -121,7 +121,7 @@ const vi: PricingStrings = {
 	},
 	plans: {
 		h2: 'Hai gói: Miễn phí và Manta Pro',
-		lead: 'Dùng miễn phí đủ 9 engine cơ sở dữ liệu và các coding agent. Nâng cấp một lần khi bạn cần đồng bộ, khôi phục hoặc chia sẻ mã hóa.',
+		lead: 'Dùng miễn phí đủ 21 engine cơ sở dữ liệu và các coding agent. Nâng cấp một lần khi bạn cần đồng bộ, khôi phục hoặc chia sẻ mã hóa.',
 		free: {
 			name: 'Miễn phí',
 			badge: '',
@@ -130,7 +130,7 @@ const vi: PricingStrings = {
 			summary: 'Đầy đủ workspace cơ sở dữ liệu và cầu nối agent, mã nguồn mở.',
 			cta: 'Tải bản Miễn phí',
 			checks: [
-				'Đủ 9 engine cơ sở dữ liệu, 10 agent CLI và MCP cục bộ',
+				'Đủ 21 engine cơ sở dữ liệu, 10 agent CLI và MCP cục bộ',
 				'Phân loại câu lệnh, duyệt lệnh ghi và chế độ chỉ đọc',
 				'SQL editor, lưới dữ liệu, cây EXPLAIN và sơ đồ ER',
 				'Không giới hạn máy, không tài khoản, không telemetry',
@@ -205,7 +205,7 @@ const vi: PricingStrings = {
 			],
 			[
 				'Những gì vẫn là mã nguồn mở trong Manta Miễn phí?',
-				'Đủ 9 engine, 10 agent CLI, cơ chế duyệt lệnh, SQL editor, lưới dữ liệu, EXPLAIN và sơ đồ ER theo AGPL-3.0-or-later.',
+				'Đủ 21 engine, 10 agent CLI, cơ chế duyệt lệnh, SQL editor, lưới dữ liệu, EXPLAIN và sơ đồ ER theo AGPL-3.0-or-later.',
 			],
 		],
 	},

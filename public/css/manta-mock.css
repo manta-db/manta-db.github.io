@@ -391,4 +391,16 @@
 .mw-tile.is-on { border-color: var(--m-accent); background: rgb(88 166 255 / .12); }
 .mw-fb { display: grid; place-items: center; width: 24px; height: 24px; border-radius: 5px; background: #cc2927; color: #fff; font: 700 10px "Geist", sans-serif; }
 .mw--picker .mw-foot { justify-content: flex-end; gap: 8px; }
+/* 21 engines: the list runs on under the footer, as it scrolls in the app */
+.mw--picker .mw-pick__group { flex: none; }
+.mw--picker .mw-pick { -webkit-mask-image: linear-gradient(#000 calc(100% - 40px), transparent); mask-image: linear-gradient(#000 calc(100% - 40px), transparent); }
+/* a MongoDB collection tab */
+.mw--doc .mw-main { grid-template-rows: 32px auto minmax(0, 1fr) 44px; margin: 0; }
+.mw--doc .mw-subtabs { border-top: 0; }
+.mw-find { gap: 10px; height: 44px; }
+.mw-find .mw-field { flex: 1; min-width: 0; overflow: hidden; }
+.mw-json { margin: 0; padding: 12px 16px; line-height: 1.75; }
+.mw-changed { display: block; margin: 0 -16px; padding: 0 16px; background: rgb(210 153 34 / .18); box-shadow: inset 2px 0 #d29922; }
+.mw--doc .mw-foot { height: 44px; gap: 8px; }
+@media (max-width: 639px) { .mw--doc .mw-find .mw-segbtn { display: none; } }
 @media (max-width: 639px) { .mw-pick__grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }

@@ -18,6 +18,18 @@ A connection is a saved database endpoint plus the policy agents work under. You
 | SQL Server | Relational | 1433 | `master` | none |
 | DuckDB | Analytics | file | `main` | n/a |
 | ClickHouse | Analytics | 8123 | `default` | none |
+| Amazon Redshift | Analytics | 5439 | `dev` | `postgres` |
+| Apache Doris | Analytics | 9030 | none | `root` |
+| StarRocks | Analytics | 9030 | none | `root` |
+| QuestDB | Analytics | 8812 | `qdb` | `admin` |
+| Trino | Analytics | 8080 | none | `manta` |
+| Presto | Analytics | 8080 | none | `manta` |
+| Apache Druid | Analytics | 8888 | `druid` | none |
+| Apache Pinot | Analytics | 8099 | `default` | none |
+| Snowflake | Analytics | cloud | none | n/a |
+| Google BigQuery | Analytics | cloud | none | n/a |
+| Databricks SQL | Analytics | cloud | none | n/a |
+| Amazon Athena | Analytics | cloud | none | n/a |
 | MongoDB | Document & key-value | 27017 | `admin` | none |
 | Redis | Document & key-value | 6379 | `db0` | none |
 
@@ -41,7 +53,8 @@ The form has up to four tabs: **General**, **Tunnel**, **TLS** and **Safety**.
 
 | Engine | Tabs |
 |---|---|
-| PostgreSQL, MySQL, MariaDB, SQL Server, ClickHouse, MongoDB, Redis | General, Tunnel, TLS, Safety |
+| Server engines, such as PostgreSQL, ClickHouse, Trino or MongoDB | General, Tunnel, TLS, Safety |
+| Snowflake, BigQuery, Databricks SQL, Athena | General, TLS, Safety |
 | SQLite | General, Tunnel, Safety |
 | DuckDB | General, Safety |
 
@@ -84,6 +97,38 @@ Below the fields, a read-only **URL** line shows the address as a URL, without t
 
 **URL** takes one connection URL and fills the fields from it. Switching from Host to URL pre-fills the URL from the current fields. See [Connection URLs](#connection-urls).
 
+### Engine settings
+
+Some server engines have extra fields on the General tab. All are optional.
+
+| Engine | Fields |
+|---|---|
+| ClickHouse | **Native TCP port**, used only to open `clickhouse-client` |
+| Amazon Redshift | **AWS Region**, **AWS Profile**, **Cluster identifier**, **Serverless workgroup**. Fill in a region and a cluster or workgroup to sign in with IAM. |
+| Trino, Presto | **Catalog**, **Schema**, **Bearer Token** |
+| Apache Druid | **Bearer Token** |
+| Apache Pinot | **Controller URL**, which lets Manta list tables, and **Bearer Token** |
+| MongoDB | **SRV DNS discovery (mongodb+srv)**, **Additional hosts**, **Auth source**, **Replica set**, **Read preference** |
+
+Trino, Presto, Druid and Pinot use the bearer token when it is set, then the username and password, then no sign-in.
+
+### Cloud engines
+
+Snowflake, BigQuery, Databricks SQL and Athena have no host and port to fill in. Pick how to sign in, then fill in the fields that mode shows.
+
+| Engine | Always needed | Sign-in modes |
+|---|---|---|
+| Snowflake | **Account** | **Key-Pair (RSA JWT)**, **Programmatic Access Token (PAT)**, **Browser SSO (ExternalBrowser)**, **OAuth 2.0 (PKCE)**, **Password (Legacy)** |
+| Google BigQuery | **Project ID** | **Service Account JSON**, **Google Application Default Credentials (ADC)**, **Google OAuth 2.0 (Browser PKCE)** |
+| Databricks SQL | **Workspace Host**, **HTTP Path** | **Personal Access Token (PAT)**, **OAuth 2.0 Service Principal (M2M)**, **OAuth 2.0 User-to-Machine (Browser PKCE)** |
+| Amazon Athena | **AWS Region**, **Workgroup** | **AWS Profile**, **Environment Variables**, **Static Access Keys**, **AWS CLI SSO / Credential Process** |
+
+The browser modes open your default browser and return to Manta when you finish. Tokens, private keys and service account JSON are stored in the keyring.
+
+- On BigQuery, **Max Bytes Billed (optional)** caps what one query may scan. Browsing a table reads its rows without running a query.
+- On Athena, set **S3 Output Location** if the workgroup has none.
+- These engines have no Tunnel tab.
+
 ### File engines: SQLite and DuckDB
 
 - **Database file**: the path to the file, with **Browse…** to pick it. Required.
@@ -114,6 +159,14 @@ The URL field accepts these schemes. The scheme must match the engine you picked
 | MySQL, MariaDB | `mysql://`, `mariadb://` |
 | SQL Server | `mssql://`, `sqlserver://` |
 | ClickHouse | `clickhouse://`, `clickhouses://` |
+| Amazon Redshift | `redshift://`, `redshifts://` |
+| Apache Doris, StarRocks | `doris://`, `starrocks://` |
+| QuestDB | `questdb://` |
+| Trino, Presto | `trino://`, `trinos://`, `presto://`, `prestos://` |
+| Apache Druid, Apache Pinot | `druid://`, `druids://`, `pinot://`, `pinots://` |
+| Snowflake | `snowflake://` |
+| Google BigQuery | `bigquery://`, `bq://` |
+| Databricks SQL, Amazon Athena | `databricks://`, `athena://` |
 | MongoDB | `mongodb://`, `mongodb+srv://` |
 | Redis | `redis://`, `rediss://` |
 
@@ -123,7 +176,7 @@ What Manta reads from the URL:
 
 - **Host**, **Port**, **Database**, **Username** and **Password**, percent-decoded. A part the URL leaves out is reset: the port goes back to the engine default and the database becomes empty.
 - `user` or `username`, and `password`, in the query string, when the URL has no credentials before the `@`.
-- **TLS** is turned on by `sslmode=require`, `sslmode=verify-ca` or `sslmode=verify-full`, by `ssl`, `usessl` or `tls` set to `true` or `1`, and by the schemes `clickhouses`, `rediss` and `mongodb+srv`. A URL never turns TLS off.
+- **TLS** is turned on by `sslmode=require`, `sslmode=verify-ca` or `sslmode=verify-full`, by `ssl`, `usessl` or `tls` set to `true` or `1`, and by the schemes that end in `s`, such as `clickhouses`, `rediss` and `trinos`, and `mongodb+srv`. A URL never turns TLS off.
 - **SSH tunnel** settings, which also switch the Tunnel tab to **SSH**:
 
 | Parameter | Sets |
@@ -261,7 +314,8 @@ Support differs per engine:
 | MySQL, MariaDB | Yes | Yes | Yes |
 | ClickHouse | Yes | Yes | Yes |
 | Redis | Yes | Yes | Yes |
-| MongoDB | Yes | No | Yes |
+| Trino, Presto, Druid, Pinot and the cloud engines | Yes | Yes | Yes |
+| MongoDB | Yes | Yes, with the certificate and key in one PEM file | Yes |
 | SQL Server | No | No | Yes, as "trust the server certificate" |
 
 On SQL Server, TLS on means encryption is required. TLS off means encryption is not used.

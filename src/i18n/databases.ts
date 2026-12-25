@@ -1,9 +1,10 @@
 import type { Lang } from './landing';
 
-// The databases page: the 9 engines Manta ships (docs/guides/connections.md; the app's engine picker groups and order),
+// The databases page: the 21 engines Manta ships (docs/guides/connections.md; the app's engine picker groups and order),
 // then the families on the roadmap. `icon` is a file in public/brand (the app's own) or public/db (CC0 logo sets);
-// no icon draws the app's fallback badge, `badge` its letters.
-type Engine = { name: string; icon?: string; badge?: string; lang: string; port: string };
+// no icon draws the app's fallback badge: `badge` its letters, `color` its background (ui/brand.rs). The picker mock
+// always draws the badge for a `db/` icon, as the app does; `short` is the app's tile label where it differs.
+type Engine = { name: string; short?: string; icon?: string; badge?: string; color?: string; lang: string; port: string };
 type Soon = { name: string; icon?: string; badge?: string };
 
 const supported: { group: string; engines: Engine[] }[] = [
@@ -12,11 +13,23 @@ const supported: { group: string; engines: Engine[] }[] = [
 		{ name: 'PostgreSQL', icon: 'brand/postgresql', lang: 'SQL', port: '5432' },
 		{ name: 'MySQL', icon: 'brand/mysql', lang: 'SQL', port: '3306' },
 		{ name: 'MariaDB', icon: 'brand/mariadb', lang: 'SQL', port: '3306' },
-		{ name: 'SQL Server', badge: 'MS', lang: 'SQL', port: '1433' },
+		{ name: 'SQL Server', badge: 'MS', color: '#cc2927', lang: 'SQL', port: '1433' },
 	] },
 	{ group: 'Analytics', engines: [
 		{ name: 'DuckDB', icon: 'brand/duckdb', lang: 'SQL', port: 'file' },
 		{ name: 'ClickHouse', icon: 'brand/clickhouse', lang: 'SQL', port: '8123' },
+		{ name: 'Amazon Redshift', short: 'Redshift', icon: 'db/aws-redshift', badge: 'RS', color: '#6d28d9', lang: 'SQL', port: '5439' },
+		{ name: 'Apache Doris', short: 'Doris', badge: 'DR', color: '#0f766e', lang: 'SQL', port: '9030' },
+		{ name: 'StarRocks', badge: 'SR', color: '#1d4ed8', lang: 'SQL', port: '9030' },
+		{ name: 'QuestDB', badge: 'QD', color: '#be185d', lang: 'SQL', port: '8812' },
+		{ name: 'Trino', icon: 'db/trino', badge: 'TR', color: '#9d174d', lang: 'SQL', port: '8080' },
+		{ name: 'Presto', badge: 'PR', color: '#1e40af', lang: 'SQL', port: '8080' },
+		{ name: 'Apache Druid', short: 'Druid', icon: 'db/apachedruid', badge: 'DU', color: '#0e7490', lang: 'SQL', port: '8888' },
+		{ name: 'Apache Pinot', short: 'Pinot', badge: 'PN', color: '#9a3412', lang: 'SQL', port: '8099' },
+		{ name: 'Snowflake', icon: 'db/snowflake-icon', badge: 'SF', color: '#0369a1', lang: 'SQL', port: 'cloud' },
+		{ name: 'Google BigQuery', short: 'BigQuery', icon: 'db/googlebigquery', badge: 'BQ', color: '#1967d2', lang: 'SQL', port: 'cloud' },
+		{ name: 'Databricks SQL', short: 'Databricks', icon: 'db/databricks-icon', badge: 'DB', color: '#b91c1c', lang: 'SQL', port: 'cloud' },
+		{ name: 'Amazon Athena', short: 'Athena', badge: 'AT', color: '#5b21b6', lang: 'SQL', port: 'cloud' },
 	] },
 	{ group: 'Document & key-value', engines: [
 		{ name: 'MongoDB', icon: 'brand/mongodb', lang: 'MQL', port: '27017' },
@@ -28,10 +41,6 @@ const soon: { id: string; engines: Soon[] }[] = [
 	{ id: 'relational', engines: [
 		{ name: 'Oracle', icon: 'db/oracle' }, { name: 'IBM Db2', badge: 'Db2' }, { name: 'CockroachDB', icon: 'db/cockroachlabs' },
 		{ name: 'TiDB', icon: 'db/tidb' }, { name: 'YugabyteDB', icon: 'db/yugabyte-icon' }, { name: 'Cloud Spanner', icon: 'db/googlecloudspanner' },
-	] },
-	{ id: 'warehouse', engines: [
-		{ name: 'Snowflake', icon: 'db/snowflake-icon' }, { name: 'BigQuery', icon: 'db/googlebigquery' }, { name: 'Amazon Redshift', icon: 'db/aws-redshift' },
-		{ name: 'Databricks SQL', icon: 'db/databricks-icon' }, { name: 'Apache Druid', icon: 'db/apachedruid' }, { name: 'Trino', icon: 'db/trino' },
 	] },
 	{ id: 'document', engines: [
 		{ name: 'Couchbase', icon: 'db/couchbase' }, { name: 'CouchDB', icon: 'db/couchdb-icon' }, { name: 'DynamoDB', icon: 'db/aws-dynamodb' },
@@ -55,20 +64,46 @@ const soon: { id: string; engines: Soon[] }[] = [
 	] },
 ];
 
+// How each cloud engine signs in: the auth modes of its connection form (engine_spec.rs).
+const signin: { name: string; icon?: string; badge?: string; color?: string; modes: string[] }[] = [
+	{ name: 'Snowflake', icon: 'db/snowflake-icon', modes: ['browser', 'keypair', 'token', 'password'] },
+	{ name: 'Google BigQuery', icon: 'db/googlebigquery', modes: ['browser', 'service', 'adc'] },
+	{ name: 'Databricks SQL', icon: 'db/databricks-icon', modes: ['browser', 'token', 'principal'] },
+	{ name: 'Amazon Athena', badge: 'AT', color: '#5b21b6', modes: ['profile', 'sso', 'env', 'keys'] },
+	{ name: 'Amazon Redshift', icon: 'db/aws-redshift', modes: ['password', 'iam'] },
+];
+
 const en = {
 	title: 'Databases: the engines Manta connects to',
-	description: 'Manta connects to 9 database engines today: PostgreSQL, MySQL, MariaDB, SQL Server, SQLite, DuckDB, ClickHouse, MongoDB and Redis. More database families are coming.',
+	description: 'Manta connects to 21 database engines, from PostgreSQL, MySQL and MongoDB to Snowflake, BigQuery, Databricks and Redshift. See each one and how it signs in.',
 	hero: {
 		h1: 'The database engines Manta connects to',
-		lead: '9 engines today across relational, analytics, document and key-value databases, with more families on the way.',
+		lead: 'Relational, analytics, document and key-value: 21 engines in one app. Agents read them all, and every write still waits for you.',
 		label: 'The New connection dialog with its engine tiles',
 	},
 	supported: {
-		h2: '9 database engines, supported today',
-		p: 'Each engine gets the whole workspace, and agents query it in its own language: SQL, MongoDB MQL or Redis commands.',
+		h2: '21 database engines, ready to connect',
+		p: 'Browse, query and hand work to an agent on any of them, in the engine’s own language: SQL, MongoDB MQL or Redis commands.',
 		groups: { 'Relational': 'Relational', 'Analytics': 'Analytics', 'Document & key-value': 'Document & key-value' } as Record<string, string>,
-		port: 'Default port', file: 'Local file',
+		port: 'Port', file: 'Local file', cloud: 'Cloud account',
 		link: 'Read the connection guide',
+	},
+	mongo: {
+		h2: 'MongoDB collections open in their own tab',
+		p: 'Read documents as a table, a tree or JSON. Edit a field and Manta stages the change; committing updates only the fields you touched.',
+		points: ['Create and drop indexes.', 'Sample a collection to see its fields and types.', 'Build an aggregation stage by stage.'],
+		link: 'Read about collections',
+		label: 'A MongoDB collection in Manta with one staged edit',
+	},
+	signin: {
+		h2: 'Sign in the way your cloud team already does',
+		p: 'Tokens and keys are stored in your system keyring.',
+		link: 'Read about cloud sign-in',
+		modes: {
+			browser: 'Browser', keypair: 'Key pair', token: 'Access token', password: 'Password', service: 'Service account',
+			adc: 'Google default credentials', principal: 'Service principal', profile: 'AWS profile', sso: 'AWS CLI SSO',
+			env: 'Environment variables', keys: 'Access keys', iam: 'AWS IAM',
+		} as Record<string, string>,
 	},
 	soon: {
 		h2: 'Coming soon: more database families',
@@ -77,7 +112,6 @@ const en = {
 		ask: 'Ask for an engine',
 		groups: {
 			relational: 'Relational and distributed SQL',
-			warehouse: 'Cloud warehouses and query engines',
 			document: 'Document, key-value and cache',
 			search: 'Wide-column and search',
 			timegraph: 'Time-series, graph and full text',
@@ -91,18 +125,35 @@ export type DatabaseStrings = typeof en;
 
 const vi: DatabaseStrings = {
 	title: 'Cơ sở dữ liệu: các engine Manta kết nối được',
-	description: 'Manta kết nối 9 engine cơ sở dữ liệu: PostgreSQL, MySQL, MariaDB, SQL Server, SQLite, DuckDB, ClickHouse, MongoDB và Redis. Nhiều nhóm cơ sở dữ liệu khác sắp có.',
+	description: 'Manta kết nối 21 engine cơ sở dữ liệu, từ PostgreSQL, MySQL và MongoDB tới Snowflake, BigQuery, Databricks và Redshift. Xem từng engine và cách đăng nhập.',
 	hero: {
 		h1: 'Các engine cơ sở dữ liệu Manta kết nối được',
-		lead: 'Hiện có 9 engine thuộc nhóm quan hệ, phân tích, document và key-value, và nhiều nhóm khác đang được làm.',
+		lead: 'Quan hệ, phân tích, document và key-value: 21 engine trong một ứng dụng. Agent đọc được tất cả, còn mọi lệnh ghi vẫn chờ bạn.',
 		label: 'Hộp thoại New connection với các ô engine',
 	},
 	supported: {
-		h2: '9 engine cơ sở dữ liệu đã hỗ trợ',
-		p: 'Mỗi engine có đủ cả workspace, và agent truy vấn bằng đúng ngôn ngữ của nó: SQL, MongoDB MQL hoặc lệnh Redis.',
+		h2: '21 engine cơ sở dữ liệu, kết nối được ngay',
+		p: 'Duyệt dữ liệu, truy vấn và giao việc cho agent trên engine bất kỳ, bằng đúng ngôn ngữ của nó: SQL, MongoDB MQL hoặc lệnh Redis.',
 		groups: { 'Relational': 'Quan hệ', 'Analytics': 'Phân tích', 'Document & key-value': 'Document và key-value' },
-		port: 'Cổng mặc định', file: 'File cục bộ',
+		port: 'Cổng', file: 'File cục bộ', cloud: 'Tài khoản cloud',
 		link: 'Đọc hướng dẫn kết nối',
+	},
+	mongo: {
+		h2: 'Collection MongoDB mở trong tab riêng',
+		p: 'Xem document dạng bảng, cây hoặc JSON. Sửa một trường thì Manta giữ thay đổi chờ commit; khi commit, chỉ những trường bạn đã sửa được cập nhật.',
+		points: ['Tạo và xóa index.', 'Lấy mẫu collection để xem các trường và kiểu dữ liệu.', 'Dựng aggregation theo từng stage.'],
+		link: 'Đọc về collection',
+		label: 'Một collection MongoDB trong Manta với một chỉnh sửa đang chờ commit',
+	},
+	signin: {
+		h2: 'Đăng nhập theo cách đội cloud của bạn đang dùng',
+		p: 'Token và khóa được lưu trong keyring của hệ điều hành.',
+		link: 'Đọc về đăng nhập cloud',
+		modes: {
+			browser: 'Trình duyệt', keypair: 'Cặp khóa', token: 'Access token', password: 'Mật khẩu', service: 'Service account',
+			adc: 'Google default credentials', principal: 'Service principal', profile: 'AWS profile', sso: 'AWS CLI SSO',
+			env: 'Biến môi trường', keys: 'Access key', iam: 'AWS IAM',
+		},
 	},
 	soon: {
 		h2: 'Sắp có: thêm nhiều nhóm cơ sở dữ liệu',
@@ -111,7 +162,6 @@ const vi: DatabaseStrings = {
 		ask: 'Đề xuất một engine',
 		groups: {
 			relational: 'Quan hệ và SQL phân tán',
-			warehouse: 'Kho dữ liệu đám mây và query engine',
 			document: 'Document, key-value và cache',
 			search: 'Wide-column và tìm kiếm',
 			timegraph: 'Time-series, đồ thị và full text',
@@ -122,4 +172,4 @@ const vi: DatabaseStrings = {
 };
 
 export const databaseStrings: Record<Lang, DatabaseStrings> = { en, vi };
-export { supported, soon };
+export { supported, soon, signin };

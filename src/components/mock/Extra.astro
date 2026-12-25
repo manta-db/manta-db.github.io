@@ -78,6 +78,19 @@ const themes = [
 		</div>
 	</div>
 )}
+{which === 'document' && (
+	<div class="mw mw--screen mw--doc" data-ui="">
+		<Bar t={t} b={b} panel="none" badge={false} tabs={[{ label: 'customers', on: true }]} />
+		<div class="mw-body">
+			<div class="mw-main">
+				<div class="mw-subtabs"><span class="is-on">Documents</span><span>Indexes</span><span>Schema</span><span>Aggregations</span></div>
+				<div class="mw-tool mw-find"><span class="mut">Filter</span><span class="mw-field mono">{'{ "tier": "pro" }'}</span><span class="mw-btn mw-btn--blue">Find</span><span class="mw-segbtn"><span>Table</span><span>Tree</span><span class="is-on">JSON</span></span></div>
+				<pre class="mw-sql mw-json">{'{'}<br />  <span class="ty">"_id"</span>: {'{'} <span class="ty">"$oid"</span>: <span class="s">"665f1c2ab7e4d90012a4c3f1"</span> {'}'},<br />  <span class="ty">"name"</span>: <span class="s">"Nguyen Van An"</span>,<br /><span class="mw-changed">  <span class="ty">"tier"</span>: <span class="s">"enterprise"</span>,</span>  <span class="ty">"address"</span>: {'{'}<br />    <span class="ty">"city"</span>: <span class="s">"Hue"</span>,<br />    <span class="ty">"country"</span>: <span class="s">"VN"</span><br />  {'}'},<br />  <span class="ty">"tags"</span>: [<span class="s">"newsletter"</span>, <span class="s">"beta"</span>]<br />{'}'}</pre>
+				<div class="mw-foot"><span class="mw-sp"></span><span class="mw-btn">Discard</span><span class="mw-btn mw-btn--blue">Commit 1 change</span></div>
+			</div>
+		</div>
+	</div>
+)}
 {which === 'compare' && (
 	<div class="mw mw--screen mw--compare" data-ui="" data-live="compare">
 		<Bar t={t} b={b} panel="none" badge={false} tabs={[{ label: 'Compare & Sync', on: true }]} />
@@ -203,8 +216,8 @@ const themes = [
 							<div class="mw-pick__grid">
 								{g.engines.map((e) => (
 									<div class={e.name === 'PostgreSQL' ? 'mw-tile is-on' : 'mw-tile'} data-k={e.name === 'PostgreSQL' ? 'pg' : 'tile'}>
-										{e.icon ? <img src={`${b}${e.icon}.svg`} alt="" width="24" height="24" /> : <span class="mw-fb">{e.badge}</span>}
-										<span>{e.name}</span>
+										{e.icon?.startsWith('brand/') ? <img src={`${b}${e.icon}.svg`} alt="" width="24" height="24" /> : <span class="mw-fb" style={`background:${e.color}`}>{e.badge}</span>}
+										<span>{e.short ?? e.name}</span>
 									</div>
 								))}
 							</div>

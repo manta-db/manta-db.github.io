@@ -18,7 +18,7 @@ sidebar:
 | Nhóm | Engine |
 |---|---|
 | Relational | SQLite, PostgreSQL, MySQL, MariaDB, SQL Server |
-| Analytics | DuckDB, ClickHouse |
+| Analytics | DuckDB, ClickHouse, Amazon Redshift, Apache Doris, StarRocks, QuestDB, Trino, Presto, Apache Druid, Apache Pinot, Snowflake, Google BigQuery, Databricks SQL, Amazon Athena |
 | Document và key-value | MongoDB, Redis |
 
 ### Engine dạng server
@@ -37,8 +37,18 @@ Port mặc định:
 | MySQL, MariaDB | 3306 |
 | SQL Server | 1433 |
 | ClickHouse | 8123 |
+| Amazon Redshift | 5439 |
+| Apache Doris, StarRocks | 9030 |
+| QuestDB | 8812 |
+| Trino, Presto | 8080 |
+| Apache Druid | 8888 |
+| Apache Pinot | 8099 |
 | MongoDB | 27017 |
 | Redis | 6379 |
+
+### Engine cloud
+
+Snowflake, BigQuery, Databricks SQL và Athena hỏi account hoặc project thay cho host. Chọn cách đăng nhập, ví dụ qua trình duyệt hoặc bằng access token. Xem [Engine cloud](/vi/docs/guides/connections/#engine-cloud).
 
 ### Engine dạng file
 

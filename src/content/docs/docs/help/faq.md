@@ -75,7 +75,7 @@ Not from the approval card. Use `--preview` to see the affected rows before you 
 
 ### Which databases are supported?
 
-PostgreSQL, MySQL, MariaDB, SQL Server, ClickHouse, SQLite, DuckDB, MongoDB and Redis. Encrypted SQLite (SQLCipher) needs a build with the `sqlcipher` feature. See [Connections](/docs/guides/connections/#engines).
+21 engines. Relational: PostgreSQL, MySQL, MariaDB, SQL Server and SQLite. Analytics: DuckDB, ClickHouse, Amazon Redshift, Apache Doris, StarRocks, QuestDB, Trino, Presto, Apache Druid, Apache Pinot, Snowflake, Google BigQuery, Databricks SQL and Amazon Athena. Document and key-value: MongoDB and Redis. Encrypted SQLite (SQLCipher) needs a build with the `sqlcipher` feature. See [Connections](/docs/guides/connections/#engines).
 
 ### What differs between Windows, macOS and Linux?
 

@@ -5,10 +5,10 @@ import type { Lang } from './landing';
 const en = {
 	title: 'Features: Manta, the database workspace for coding agents',
 	description:
-		'Approvals, agent panes, the SQL editor, data grid, EXPLAIN viewer, ER diagram, compare and sync, nine engines and fourteen themes in Manta.',
+		'Approvals, agent panes, the SQL editor, data grid, EXPLAIN viewer, ER diagram, compare and sync, 21 engines and fourteen themes in Manta.',
 	hero: {
 		h1: 'Every feature of the database workspace for coding agents',
-		lead: '9 engines, 10 agent CLIs and one rule: reads run, writes wait for you. Here is what each part of Manta does.',
+		lead: '21 engines, 10 agent CLIs and one rule: reads run, writes wait for you. Here is what each part of Manta does.',
 	},
 	pairs: { views: 'Explain plans and ER diagrams of your database', setup: 'Database connections and 14 themes' },
 	sections: [
@@ -59,7 +59,7 @@ const en = {
 		{
 			id: 'explain', mock: 'plan', name: 'EXPLAIN viewer',
 			h2: 'EXPLAIN plans drawn as a tree',
-			p: 'Explain draws the plan of a read as a tree, with each node’s share of the cost. Explain Analyze runs it on PostgreSQL and MySQL.',
+			p: 'Explain draws the plan of a read as a tree, with each node’s share of the cost. Explain Analyze runs it and measures each step on engines that support it, such as PostgreSQL, MySQL and MongoDB.',
 			points: [
 				'Diagram, Tree, Raw and Compare views.',
 				'Pin a baseline in Compare to see what an index changed.',
@@ -73,7 +73,7 @@ const en = {
 			p: 'Change columns, indexes and foreign keys as staged edits, read the DDL, then commit. The ER diagram draws tables and keys from the live schema.',
 			points: [
 				'Commit turns red when something will be dropped.',
-				'Structure editing on PostgreSQL, MySQL, MariaDB and SQLite.',
+				'Structure editing on 15 SQL engines, within what each one allows.',
 				'Auto layout and export for the diagram.',
 			],
 			link: 'Read about the structure editor', href: 'docs/guides/workspace/#structure-editor',
@@ -91,8 +91,8 @@ const en = {
 		},
 		{
 			id: 'connections', mock: 'conn', name: 'Connections',
-			h2: '9 database engines behind SSH and TLS',
-			p: 'PostgreSQL, MySQL, MariaDB, SQL Server, ClickHouse, MongoDB, Redis, SQLite and DuckDB. Secrets are kept in the system keyring.',
+			h2: '21 database engines behind SSH and TLS',
+			p: 'PostgreSQL, MySQL, SQL Server, MongoDB and Redis, plus 14 analytics engines such as ClickHouse, Snowflake and BigQuery. Secrets are kept in the system keyring.',
 			points: [
 				'SSH tunnels through a jump host, or your own command such as kubectl port-forward.',
 				'TLS with a CA certificate and a client certificate.',
@@ -119,10 +119,10 @@ export type FeatureStrings = typeof en;
 const vi: FeatureStrings = {
 	title: 'Tính năng: Manta, workspace cơ sở dữ liệu cho coding agent',
 	description:
-		'Duyệt lệnh ghi, pane agent, SQL editor, lưới dữ liệu, EXPLAIN, sơ đồ ER, so sánh và đồng bộ, chín engine và mười bốn theme trong Manta.',
+		'Duyệt lệnh ghi, pane agent, SQL editor, lưới dữ liệu, EXPLAIN, sơ đồ ER, so sánh và đồng bộ, 21 engine và mười bốn theme trong Manta.',
 	hero: {
 		h1: 'Mọi tính năng của workspace cơ sở dữ liệu cho coding agent',
-		lead: '9 engine, 10 agent CLI và một luật: lệnh đọc chạy ngay, lệnh ghi chờ bạn. Đây là việc từng phần của Manta làm.',
+		lead: '21 engine, 10 agent CLI và một luật: lệnh đọc chạy ngay, lệnh ghi chờ bạn. Đây là việc từng phần của Manta làm.',
 	},
 	pairs: { views: 'Plan EXPLAIN và sơ đồ ER của database', setup: 'Kết nối cơ sở dữ liệu và 14 theme' },
 	sections: [
@@ -173,7 +173,7 @@ const vi: FeatureStrings = {
 		{
 			...en.sections[4], name: 'EXPLAIN',
 			h2: 'EXPLAIN vẽ thành cây',
-			p: 'Explain vẽ plan của một lệnh đọc thành cây, kèm tỷ lệ chi phí của từng node. Explain Analyze chạy thật trên PostgreSQL và MySQL.',
+			p: 'Explain vẽ plan của một lệnh đọc thành cây, kèm tỷ lệ chi phí của từng node. Explain Analyze chạy thật và đo từng bước trên các engine có hỗ trợ, như PostgreSQL, MySQL và MongoDB.',
 			points: [
 				'Bốn chế độ xem: Diagram, Tree, Raw và Compare.',
 				'Ghim một baseline trong Compare để thấy index đã đổi gì.',
@@ -187,7 +187,7 @@ const vi: FeatureStrings = {
 			p: 'Đổi cột, index và khóa ngoại dưới dạng thay đổi chờ commit, đọc DDL rồi mới commit. Sơ đồ ER vẽ bảng và khóa từ schema đang chạy.',
 			points: [
 				'Nút Commit chuyển đỏ khi có thứ sắp bị xóa.',
-				'Sửa cấu trúc trên PostgreSQL, MySQL, MariaDB và SQLite.',
+				'Sửa cấu trúc trên 15 engine SQL, trong phạm vi từng engine cho phép.',
 				'Sơ đồ có tự sắp xếp và xuất file.',
 			],
 			link: 'Đọc về sửa cấu trúc',
@@ -205,8 +205,8 @@ const vi: FeatureStrings = {
 		},
 		{
 			...en.sections[7], name: 'Kết nối',
-			h2: '9 engine cơ sở dữ liệu sau SSH và TLS',
-			p: 'PostgreSQL, MySQL, MariaDB, SQL Server, ClickHouse, MongoDB, Redis, SQLite và DuckDB. Mật khẩu và khóa nằm trong keyring của hệ điều hành.',
+			h2: '21 engine cơ sở dữ liệu sau SSH và TLS',
+			p: 'PostgreSQL, MySQL, SQL Server, MongoDB và Redis, cùng 14 engine phân tích như ClickHouse, Snowflake và BigQuery. Mật khẩu và khóa nằm trong keyring của hệ điều hành.',
 			points: [
 				'Tunnel SSH qua jump host, hoặc lệnh của riêng bạn như kubectl port-forward.',
 				'TLS với chứng chỉ CA và chứng chỉ client.',

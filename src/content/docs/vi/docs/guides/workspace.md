@@ -19,7 +19,7 @@ Nút **+** ở cuối hàng tab (tooltip **New tab…**) mở một menu có ô 
 | **Open Table…** | `Ctrl+O` | Command palette, chỉ lọc bảng |
 | **New Table** | không có | Structure editor cho bảng mới. Bị tắt trên connection read-only. |
 | **Approvals** | `Ctrl+Shift+A` | Panel Approvals. Xem [Approval](/vi/docs/guides/approvals/). |
-| **DB CLI Terminal** | không có | CLI riêng của engine, như `psql`, `mysql`, `sqlite3` hoặc `duckdb` |
+| **DB CLI Terminal** | không có | CLI riêng của engine, như `psql`, `mysql`, `sqlite3`, `duckdb`, `mongosh` hoặc `snow` |
 | **ER Diagram** | `Ctrl+Shift+D` | ER diagram của database |
 | **Compare & Sync** | `Ctrl+Shift+Y` | Xem [So sánh và đồng bộ](/vi/docs/guides/compare-sync/) |
 | **Server Dashboard** | không có | Session, bảo trì, user và role |
@@ -281,14 +281,19 @@ Khi editor trống, nó báo `Write or select SQL first to send to AI Agent`. Xe
 
 ## EXPLAIN viewer
 
-**Explain** (`Ctrl+E`, trên macOS là `Cmd+E`) hiện plan của một câu lệnh đọc. **Explain Analyze** (`Ctrl+Shift+E`, trên macOS là `Cmd+Shift+E`) chạy thật câu lệnh để đo, và có trên PostgreSQL và MySQL. Cả hai nằm trong nút **Explain** ▾. Plan mở trong tab **Explain** của panel kết quả.
+**Explain** (`Ctrl+E`, trên macOS là `Cmd+E`) hiện plan của một câu lệnh đọc. **Explain Analyze** (`Ctrl+Shift+E`, trên macOS là `Cmd+Shift+E`) chạy thật câu lệnh để đo, và có trên PostgreSQL, MySQL, Trino, Presto, BigQuery và MongoDB. Cả hai nằm trong nút **Explain** ▾. Plan mở trong tab **Explain** của panel kết quả.
 
 | Engine | Câu lệnh Manta chạy |
 |---|---|
 | PostgreSQL | `EXPLAIN (FORMAT JSON)`, hoặc `EXPLAIN (ANALYZE, BUFFERS, FORMAT JSON)` |
 | MySQL | `EXPLAIN FORMAT=TREE`, hoặc `EXPLAIN ANALYZE` |
 | SQLite | `EXPLAIN QUERY PLAN` |
-| MariaDB và engine khác | `EXPLAIN` |
+| Trino, Presto | `EXPLAIN`, hoặc `EXPLAIN ANALYZE` |
+| Druid, Pinot | `EXPLAIN PLAN FOR` |
+| Snowflake | `EXPLAIN USING TABULAR` |
+| BigQuery | Chạy thử (dry run), miễn phí và cho biết query sẽ quét bao nhiêu byte. **Explain Analyze** chạy thật query và hiện các stage. |
+| MongoDB | `.explain("queryPlanner")`, hoặc `.explain("executionStats")` |
+| MariaDB và các engine SQL khác | `EXPLAIN` |
 
 Nếu câu lệnh của bạn đã bắt đầu bằng `EXPLAIN`, Manta bỏ tiền tố đó và giữ `ANALYZE` nếu bạn có viết. Explain báo lỗi `Explain needs exactly one statement (select it first)` khi chọn nhiều câu lệnh, và `Explain works on read queries only` với lệnh ghi.
 
@@ -483,8 +488,10 @@ Mở cấu trúc của một bảng bằng **Open Structure**, hoặc tạo bả
 | PostgreSQL, MySQL, MariaDB | Có | Cột, index và khóa ngoại. Không đổi được khóa chính hay auto-increment. |
 | SQLite | Có | Thêm, đổi tên và xóa cột, và index. Không đổi được kiểu cột, tính nullable, giá trị mặc định, khóa chính, auto-increment hay khóa ngoại. |
 | DuckDB | Có, không có auto-increment | Không |
+| ClickHouse, Redshift, Doris, StarRocks, Snowflake, BigQuery | Có | Chỉ cột. |
+| QuestDB, Trino, Presto, Databricks SQL, Athena | Có | Thêm, đổi tên và xóa cột. Không đổi được kiểu cột. |
 
-Các engine khác không có structure editor. Điều khiển bị khóa sẽ giải thích lý do khi rê chuột, ví dụ `SQLite cannot alter existing column types natively`. Trên SQLite, **Open Query** mở một tab query cho những thay đổi editor không làm được. View chỉ đọc.
+SQL Server, Druid, Pinot, MongoDB và Redis không có structure editor. Index của MongoDB nằm trong [tab collection](#collection-mongodb). Điều khiển bị khóa sẽ giải thích lý do khi rê chuột, ví dụ `SQLite cannot alter existing column types natively`. Trên SQLite, **Open Query** mở một tab query cho những thay đổi editor không làm được. View chỉ đọc.
 
 ### Xem trước và commit
 
@@ -667,13 +674,26 @@ Trên connection `prod`, bạn gõ tên database để xác nhận. Khi xong, th
 
 File XLSX mở ở chế độ chỉ đọc. Dùng **Save As…** để ghi ra CSV hoặc JSON.
 
+## Collection MongoDB
+
+Mở một collection MongoDB sẽ mở một tab có bốn phần:
+
+- **Documents** hiện document dạng **Table**, **Tree** hoặc **JSON**. **Filter**, **Project** và **Sort** nhận JSON, và bạn lưu được filter cho từng collection.
+- **Indexes** liệt kê index, và tạo hoặc xóa index.
+- **Schema** lấy mẫu document và hiện các trường cùng kiểu tìm thấy.
+- **Aggregations** dựng pipeline theo từng stage. Bạn tắt được một stage, đổi chỗ stage, và mở pipeline trong tab query.
+
+Mọi chỉnh sửa đều chờ commit. **Commit** chỉ gửi cập nhật cho những trường bạn đã đổi, **Discard** bỏ các thay đổi. Hãy commit hoặc discard trước khi đổi filter, sort hay trang. Trên connection `prod`, lệnh xóa và pipeline có ghi sẽ hỏi xác nhận.
+
+Import nhận file JSON, NDJSON, CSV và XLSX. Export ghi document ra JSON, NDJSON hoặc CSV.
+
 ## Các công cụ database khác
 
 Từ menu **⋯** của database:
 
-- **Duplicate / Transfer Tables…** sao chép bảng giữa PostgreSQL, MySQL, MariaDB, SQLite và DuckDB, có chuyển đổi kiểu dữ liệu.
-- **Backup database…** và **Restore database…** cho PostgreSQL, MySQL, MariaDB và SQLite. PostgreSQL và MySQL dùng `pg_dump`, `mysqldump` và các công cụ liên quan; SQLite không cần công cụ ngoài. Khi restore vào connection `prod`, bạn phải gõ tên database để xác nhận.
-- **Server Dashboard**: **Sessions** với thao tác cancel và kill, lệnh bảo trì trong **Maintenance** như `VACUUM` và `ANALYZE`, và **Users & Roles** cùng quyền của họ, mỗi thao tác có preview SQL trước khi chạy.
+- **Duplicate / Transfer Tables…** sao chép bảng giữa các engine SQL, có chuyển đổi kiểu dữ liệu và cảnh báo khi một kiểu bị mất chi tiết.
+- **Backup database…** và **Restore database…** cho PostgreSQL, MySQL, MariaDB, SQLite, DuckDB và MongoDB. PostgreSQL, MySQL và MongoDB dùng `pg_dump`, `mysqldump`, `mongodump` và các công cụ liên quan; SQLite và DuckDB không cần công cụ ngoài. Khi restore vào connection `prod`, bạn phải gõ tên database để xác nhận.
+- **Server Dashboard**: **Sessions** với thao tác cancel và kill, lệnh bảo trì trong **Maintenance** như `VACUUM` và `ANALYZE`, và **Users & Roles** cùng quyền của họ, mỗi thao tác có preview SQL trước khi chạy. Nội dung tùy theo engine; SQL Server, QuestDB, Pinot, Athena và Redis không có dashboard.
 - **Compare & Sync…**: xem [So sánh và đồng bộ](/vi/docs/guides/compare-sync/).
 
 ## Command palette

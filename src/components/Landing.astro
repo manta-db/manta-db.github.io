@@ -20,8 +20,10 @@ const agents = [
 	['antigravity', 'Antigravity'], ['cursor', 'Cursor Agent'], ['goose', 'Goose'], ['pi', 'Pi'],
 ];
 const engines = [
-	['postgresql', 'PostgreSQL'], ['mysql', 'MySQL'], ['mariadb', 'MariaDB'], ['sqlite', 'SQLite'],
-	['clickhouse', 'ClickHouse'], ['duckdb', 'DuckDB'], ['mongodb', 'MongoDB'], ['redis', 'Redis'],
+	['brand/postgresql', 'PostgreSQL'], ['brand/mysql', 'MySQL'], ['brand/mariadb', 'MariaDB'], ['brand/sqlite', 'SQLite'],
+	['brand/mongodb', 'MongoDB'], ['brand/redis', 'Redis'], ['brand/clickhouse', 'ClickHouse'], ['brand/duckdb', 'DuckDB'],
+	['db/snowflake-icon', 'Snowflake'], ['db/googlebigquery', 'BigQuery'], ['db/databricks-icon', 'Databricks'], ['db/aws-redshift', 'Redshift'],
+	['db/trino', 'Trino'], ['db/apachedruid', 'Druid'], ['', 'SQL Server', 'MS', '#cc2927'], ['', 'Athena', 'AT', '#5b21b6'],
 ];
 ---
 <Shell lang={lang} title={t.title} description={t.description}>
@@ -44,6 +46,8 @@ const engines = [
   #agents .tools { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 0; padding: 0; }
   #agents .tools li { display: grid; justify-items: center; align-content: start; gap: var(--s-3); padding: var(--s-6) var(--s-2); text-align: center; font-size: var(--t-small, 14px); color: var(--ink-2, var(--ink)); }
   #agents .tools img { width: 40px; height: 40px; padding: 16px; box-sizing: content-box; border-radius: var(--r-md); background: var(--g-main, #fff); border: 1px solid var(--line); }
+  /* no freely licensed logo: the app's letter badge, at the size of a logo tile */
+  #agents .tools-fb { display: grid; place-items: center; width: 74px; height: 74px; border-radius: var(--r-md); color: #fff; font-weight: 700; font-size: 22px; }
   #agents .tools-frame { display: block; aspect-ratio: auto; height: auto; padding: 0; }
   #agents .tools { list-style: none; margin: 0; width: 100%; }
   #agents .tools img.on-dark { background: #111; }
@@ -51,7 +55,7 @@ const engines = [
   @media (min-width: 1024px) { #cli .term-slot { min-height: min(640px, calc(100svh - 240px)); } }
   @media (max-width: 639px) { #cli .term-slot { height: 390px; min-height: 0; overflow: hidden; } #cli .rows { display: none; } }
   @media (max-width: 1023px) { #agents .tools { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
-  @media (max-width: 639px) { #agents .tools li { padding: var(--s-4) var(--s-1); } #agents .tools img { width: 32px; height: 32px; padding: 12px; } }
+  @media (max-width: 639px) { #agents .tools li { padding: var(--s-4) var(--s-1); } #agents .tools img { width: 32px; height: 32px; padding: 12px; } #agents .tools-fb { width: 58px; height: 58px; font-size: 18px; } }
 </style>
 </Fragment>
 <main id="top">
@@ -165,7 +169,7 @@ const engines = [
       <div class="frame frame--lit tools-frame" role="img" aria-label={`${agents.map((a) => a[1]).join(", ")}; ${engines.map((e) => e[1]).join(", ")}`}>
         <ul class="tools" role="list">
           {agents.map(([id, name]) => <li><img src={`${b}brand/${id}.svg`} alt="" width="40" height="40" loading="lazy" class={id === 'pi' ? 'on-dark' : undefined}>{name}</li>)}
-          {engines.map(([id, name]) => <li><img src={`${b}brand/${id}.svg`} alt="" width="40" height="40" loading="lazy">{name}</li>)}
+          {engines.map(([icon, name, badge, color]) => <li>{icon ? <img src={`${b}${icon}.svg`} alt="" width="40" height="40" loading="lazy"> : <span class="tools-fb" style={`background:${color}`}>{badge}</span>}{name}</li>)}
         </ul>
       </div>
       <p class="t-lead" style="margin-top:var(--s-6)">{t.agents.p}</p>

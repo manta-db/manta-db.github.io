@@ -19,7 +19,7 @@ The **+** button at the end of the tab row (tooltip **New tab…**) opens a menu
 | **Open Table…** | `Ctrl+O` | The command palette, filtered to tables |
 | **New Table** | none | The structure editor for a new table. Disabled on read-only connections. |
 | **Approvals** | `Ctrl+Shift+A` | The Approvals panel. See [Approvals](/docs/guides/approvals/). |
-| **DB CLI Terminal** | none | The engine's own CLI, such as `psql`, `mysql`, `sqlite3` or `duckdb` |
+| **DB CLI Terminal** | none | The engine's own CLI, such as `psql`, `mysql`, `sqlite3`, `duckdb`, `mongosh` or `snow` |
 | **ER Diagram** | `Ctrl+Shift+D` | The ER diagram of the database |
 | **Compare & Sync** | `Ctrl+Shift+Y` | See [Compare and sync](/docs/guides/compare-sync/) |
 | **Server Dashboard** | none | Sessions, maintenance, users and roles |
@@ -281,14 +281,19 @@ With an empty editor it says `Write or select SQL first to send to AI Agent`. Se
 
 ## EXPLAIN viewer
 
-**Explain** (`Ctrl+E`, `Cmd+E` on macOS) shows the plan of one read statement. **Explain Analyze** (`Ctrl+Shift+E`, `Cmd+Shift+E` on macOS) runs the statement to measure it, and is available on PostgreSQL and MySQL. Both are in the **Explain** ▾ button. The plan opens in the **Explain** tab of the results panel.
+**Explain** (`Ctrl+E`, `Cmd+E` on macOS) shows the plan of one read statement. **Explain Analyze** (`Ctrl+Shift+E`, `Cmd+Shift+E` on macOS) runs the statement to measure it, and is available on PostgreSQL, MySQL, Trino, Presto, BigQuery and MongoDB. Both are in the **Explain** ▾ button. The plan opens in the **Explain** tab of the results panel.
 
 | Engine | Statement Manta runs |
 |---|---|
 | PostgreSQL | `EXPLAIN (FORMAT JSON)`, or `EXPLAIN (ANALYZE, BUFFERS, FORMAT JSON)` |
 | MySQL | `EXPLAIN FORMAT=TREE`, or `EXPLAIN ANALYZE` |
 | SQLite | `EXPLAIN QUERY PLAN` |
-| MariaDB and other engines | `EXPLAIN` |
+| Trino, Presto | `EXPLAIN`, or `EXPLAIN ANALYZE` |
+| Druid, Pinot | `EXPLAIN PLAN FOR` |
+| Snowflake | `EXPLAIN USING TABULAR` |
+| BigQuery | A dry run, which is free and shows the bytes a query would scan. **Explain Analyze** runs the query and shows its stages. |
+| MongoDB | `.explain("queryPlanner")`, or `.explain("executionStats")` |
+| MariaDB and other SQL engines | `EXPLAIN` |
 
 If your statement already starts with `EXPLAIN`, Manta removes that prefix and keeps `ANALYZE` if you wrote it. Explain fails with `Explain needs exactly one statement (select it first)` when several statements are selected, and with `Explain works on read queries only` for a write.
 
@@ -483,8 +488,10 @@ Open a table's structure with **Open Structure**, or create a table with **New T
 | PostgreSQL, MySQL, MariaDB | Yes | Columns, indexes and foreign keys. Not the primary key or auto-increment. |
 | SQLite | Yes | Add, rename and drop columns, and indexes. Not column types, nullability, defaults, the primary key, auto-increment or foreign keys. |
 | DuckDB | Yes, without auto-increment | No |
+| ClickHouse, Redshift, Doris, StarRocks, Snowflake, BigQuery | Yes | Columns only. |
+| QuestDB, Trino, Presto, Databricks SQL, Athena | Yes | Add, rename and drop columns. Not column types. |
 
-Other engines have no structure editor. A locked control explains why on hover, for example `SQLite cannot alter existing column types natively`. On SQLite, **Open Query** opens a query tab for changes the editor cannot make. Views are read-only.
+SQL Server, Druid, Pinot, MongoDB and Redis have no structure editor. MongoDB indexes are in the [collection tab](#mongodb-collections). A locked control explains why on hover, for example `SQLite cannot alter existing column types natively`. On SQLite, **Open Query** opens a query tab for changes the editor cannot make. Views are read-only.
 
 ### Preview and commit
 
@@ -667,13 +674,26 @@ On a `prod` connection, you type the database name to confirm. When it finishes,
 
 XLSX files open read-only. Use **Save As…** to write CSV or JSON.
 
+## MongoDB collections
+
+Opening a MongoDB collection opens a tab with four parts:
+
+- **Documents** shows documents as a **Table**, a **Tree** or **JSON**. **Filter**, **Project** and **Sort** take JSON, and you can save filters per collection.
+- **Indexes** lists the indexes, and creates or drops them.
+- **Schema** samples documents and shows the fields and types it found.
+- **Aggregations** builds a pipeline stage by stage. You can turn a stage off, move it, and open the pipeline in a query tab.
+
+Edits are staged. **Commit** sends an update for only the fields you changed, and **Discard** drops them. Commit or discard before you change the filter, sort or page. On a `prod` connection, deletes and pipelines that write ask for confirmation.
+
+Import takes JSON, NDJSON, CSV and XLSX files. Export writes documents as JSON, NDJSON or CSV.
+
 ## More database tools
 
 From a database's **⋯** menu:
 
-- **Duplicate / Transfer Tables…** copies tables between PostgreSQL, MySQL, MariaDB, SQLite and DuckDB, mapping types.
-- **Backup database…** and **Restore database…** for PostgreSQL, MySQL, MariaDB and SQLite. PostgreSQL and MySQL use `pg_dump`, `mysqldump` and related tools; SQLite needs none. Restoring to a `prod` connection asks you to type the database name.
-- **Server Dashboard**: **Sessions** with cancel and kill, **Maintenance** commands such as `VACUUM` and `ANALYZE`, and **Users & Roles** with their grants, each with an SQL preview before it runs.
+- **Duplicate / Transfer Tables…** copies tables between SQL engines, mapping types and warning when a type loses detail.
+- **Backup database…** and **Restore database…** for PostgreSQL, MySQL, MariaDB, SQLite, DuckDB and MongoDB. PostgreSQL, MySQL and MongoDB use `pg_dump`, `mysqldump`, `mongodump` and related tools; SQLite and DuckDB need none. Restoring to a `prod` connection asks you to type the database name.
+- **Server Dashboard**: **Sessions** with cancel and kill, **Maintenance** commands such as `VACUUM` and `ANALYZE`, and **Users & Roles** with their grants, each with an SQL preview before it runs. What it shows depends on the engine; SQL Server, QuestDB, Pinot, Athena and Redis have no dashboard.
 - **Compare & Sync…**: see [Compare and sync](/docs/guides/compare-sync/).
 
 ## Command palette

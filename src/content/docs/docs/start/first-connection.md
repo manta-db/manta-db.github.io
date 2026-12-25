@@ -18,7 +18,7 @@ sidebar:
 | Group | Engines |
 |---|---|
 | Relational | SQLite, PostgreSQL, MySQL, MariaDB, SQL Server |
-| Analytics | DuckDB, ClickHouse |
+| Analytics | DuckDB, ClickHouse, Amazon Redshift, Apache Doris, StarRocks, QuestDB, Trino, Presto, Apache Druid, Apache Pinot, Snowflake, Google BigQuery, Databricks SQL, Amazon Athena |
 | Document and key-value | MongoDB, Redis |
 
 ### Server engines
@@ -37,8 +37,18 @@ Default ports:
 | MySQL, MariaDB | 3306 |
 | SQL Server | 1433 |
 | ClickHouse | 8123 |
+| Amazon Redshift | 5439 |
+| Apache Doris, StarRocks | 9030 |
+| QuestDB | 8812 |
+| Trino, Presto | 8080 |
+| Apache Druid | 8888 |
+| Apache Pinot | 8099 |
 | MongoDB | 27017 |
 | Redis | 6379 |
+
+### Cloud engines
+
+Snowflake, BigQuery, Databricks SQL and Athena ask for your account or project instead of a host. Pick a sign-in mode, such as a browser sign-in or an access token. See [Cloud engines](/docs/guides/connections/#cloud-engines).
 
 ### File engines
 

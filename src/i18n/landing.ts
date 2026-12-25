@@ -40,22 +40,22 @@ const en = {
 		links: {
 			workspace: ['Agent beside the data', 'Terminal next to the grid'],
 			tools: ['SQL, plans and schema', 'Editor, EXPLAIN, ER diagram'],
-			agents: ['Agents and engines', 'Ten agent CLIs, nine engines'],
+			agents: ['Agents and engines', 'Ten agent CLIs, 21 engines'],
 			statement: ['Reads run, writes wait', 'Every statement classified'],
 			cli: ['The manta CLI', 'Scoped to one connection'],
 			faq: ['Questions', 'Licence, platforms, safety'],
 		},
-		cardTitle: 'What changed this week',
+		cardTitle: 'What’s new in 0.2',
 		cardLine: 'Read the changelog',
 	},
 	primary: 'Download Manta',
 	secondary: 'Read the docs',
 	hero: {
-		pill: 'Version 0.1 in development',
+		pill: 'Version 0.2 is out',
 		pillLink: 'Read the changelog',
 		h1: 'Database workspace for coding agents',
 		lead:
-			'Run Claude Code, Codex or Gemini CLI beside your tables on nine database engines. Reads run at once; every write waits in an approval sheet below the agent.',
+			'Run Claude Code, Codex or Gemini CLI beside your tables on 21 database engines. Reads run at once; every write waits in an approval sheet below the agent.',
 		windowLabel:
 			'Manta showing an agent asking to add a column, with the approval sheet docked below its chat',
 	},
@@ -111,7 +111,7 @@ const en = {
 	agents: {
 		h2: 'Works with the agent you already run.',
 		muted: 'And the database you already have.',
-		p: 'Aider, Devin and Microsoft SQL Server work too; any other agent runs as a saved custom command.',
+		p: 'Aider and Devin work too, and any other agent runs as a saved custom command. Manta connects to 21 engines in all.',
 	},
 	cli: {
 		h2: 'A manta CLI scoped to one connection',
@@ -270,22 +270,22 @@ const vi: Strings = {
 		links: {
 			workspace: ['Agent cạnh dữ liệu', 'Terminal ngay cạnh lưới dữ liệu'],
 			tools: ['SQL, plan và schema', 'Editor, EXPLAIN, sơ đồ ER'],
-			agents: ['Agent và engine', 'Mười agent CLI, chín engine'],
+			agents: ['Agent và engine', 'Mười agent CLI, 21 engine'],
 			statement: ['Đọc chạy ngay, ghi phải chờ', 'Mọi câu lệnh đều được phân loại'],
 			cli: ['CLI manta', 'Gắn với một kết nối'],
 			faq: ['Câu hỏi', 'Giấy phép, nền tảng, an toàn'],
 		},
-		cardTitle: 'Tuần này có gì mới',
+		cardTitle: 'Có gì mới trong 0.2',
 		cardLine: 'Đọc nhật ký thay đổi',
 	},
 	primary: 'Tải Manta',
 	secondary: 'Đọc tài liệu',
 	hero: {
-		pill: 'Phiên bản 0.1 đang phát triển',
+		pill: 'Đã có phiên bản 0.2',
 		pillLink: 'Đọc nhật ký thay đổi',
 		h1: 'Workspace cơ sở dữ liệu cho coding agent',
 		lead:
-			'Chạy Claude Code, Codex hay Gemini CLI ngay cạnh bảng dữ liệu, trên chín engine cơ sở dữ liệu. Lệnh đọc chạy ngay; mọi lệnh ghi chờ bạn duyệt ngay bên dưới agent.',
+			'Chạy Claude Code, Codex hay Gemini CLI ngay cạnh bảng dữ liệu, trên 21 engine cơ sở dữ liệu. Lệnh đọc chạy ngay; mọi lệnh ghi chờ bạn duyệt ngay bên dưới agent.',
 		windowLabel: 'Manta: một agent xin thêm cột, bảng duyệt nằm ngay bên dưới khung chat',
 	},
 	workspace: {
@@ -316,7 +316,7 @@ const vi: Strings = {
 	agents: {
 		h2: 'Chạy với agent bạn đang dùng.',
 		muted: 'Và cơ sở dữ liệu bạn đang có.',
-		p: 'Aider, Devin và Microsoft SQL Server cũng chạy được; agent khác thì lưu thành lệnh tùy chỉnh.',
+		p: 'Aider và Devin cũng chạy được, agent khác thì lưu thành lệnh tùy chỉnh. Manta kết nối tổng cộng 21 engine.',
 	},
 	cli: {
 		h2: 'CLI manta gắn với một kết nối',

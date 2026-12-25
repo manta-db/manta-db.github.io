@@ -25,7 +25,7 @@ const en = {
 		h2: 'Agents inside Manta know your database.',
 		muted: 'No setup in your repository.',
 		steps: [
-			['Open a database', 'Connect to one of 9 engines; the agent works on the database you have open.'],
+			['Open a database', 'Connect to one of 21 engines; the agent works on the database you have open.'],
 			['Start your agent', 'Pick it from the + menu in the tab row. Manta gives it the manta CLI and instructions for that engine.'],
 			['Ask in plain words', 'Reads run at once. Every write waits for you in the approval drawer, with its reason.'],
 		] as [string, string][],
@@ -85,7 +85,7 @@ const vi: typeof en = {
 		h2: 'Agent trong Manta hiểu cơ sở dữ liệu của bạn.',
 		muted: 'Không cần cấu hình trong repository.',
 		steps: [
-			['Mở một cơ sở dữ liệu', 'Kết nối tới một trong 9 engine; agent làm việc trên cơ sở dữ liệu bạn đang mở.'],
+			['Mở một cơ sở dữ liệu', 'Kết nối tới một trong 21 engine; agent làm việc trên cơ sở dữ liệu bạn đang mở.'],
 			['Mở agent của bạn', 'Chọn nó từ menu + trên hàng tab. Manta cấp cho nó CLI manta và hướng dẫn cho engine đó.'],
 			['Hỏi bằng lời thường', 'Lệnh đọc chạy ngay. Mọi lệnh ghi chờ bạn trong ngăn duyệt, kèm lý do.'],
 		],

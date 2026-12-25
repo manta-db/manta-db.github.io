@@ -78,6 +78,14 @@ Một số lời gọi hàm thay đổi loại của một query vốn chỉ đ�
 | SQLite | `load_extension`, `writefile` | không có |
 | DuckDB | `copy*`, `write_*`, `postgres_execute`, `sqlite_execute`, `mysql_execute`, `http_*` | không có |
 | ClickHouse | table function `url`, `remote`, `remoteSecure`, `jdbc`, `odbc`, `s3`, `s3Cluster`, `hdfs`, `file`, `mysql`, `postgresql`, `mongodb`, `redis`, `executable`, `executablePool` | không có |
+| Amazon Redshift | danh sách của PostgreSQL, `unload`, `copy` | danh sách của PostgreSQL |
+| Doris, StarRocks | `load_file`, `export`, `outfile`, `s3`, `hdfs`, `broker_load`, `local`, `files`, `file` | `get_lock`, `release_lock`, `release_all_locks` |
+| QuestDB | danh sách của PostgreSQL, `backup`, `copy` | `set_config`, `pg_advisory_*`, `pg_try_advisory_*` |
+| Trino, Presto, Athena | `kill_query`, `flush_metadata_cache`, `register_table`, `unregister_table`, `drop_extended_stats`, `unload` | không có |
+| Snowflake | `system$*`, `call`, `copy`, `put`, `get`, `remove`, `create_task`, `execute` | không có |
+| BigQuery | `external_query`, `export`, `load`, `execute`, `call`, `assert` | không có |
+| Databricks SQL | `copy`, `optimize`, `vacuum`, `restore`, `fsck`, `call`, `execute` | không có |
+| Druid | `extern` | không có |
 | SQL Server | `openrowset`, `opendatasource`, `openquery`, `xp_*`, `sp_oacreate`, `sp_oamethod` | không có |
 
 ### Quy tắc riêng theo engine
@@ -89,18 +97,18 @@ Một số lời gọi hàm thay đổi loại của một query vốn chỉ đ�
 
 ### MongoDB
 
-Đầu vào MongoDB là một lời gọi MQL: `db.<collection>.<op>(...)`, `db.getCollection("name").<op>(...)` hoặc `db.runCommand({...})`. Tham số là JSON. Mọi dạng khác, kể cả nhiều lời gọi trong một đầu vào, là unrecognized.
+Đầu vào MongoDB là một lời gọi MQL: `db.<collection>.<op>(...)`, `db.getCollection("name").<op>(...)` `db.runCommand({...})`, `db.adminCommand({...})` hoặc `db.createCollection(...)`. Tham số là JSON, hoặc dạng shell nới lỏng với key không có nháy và nháy đơn. Lệnh đọc có thể kết thúc bằng `.sort()`, `.skip()`, `.limit()`, `.projection()`, `.maxTimeMS()` hoặc `.explain()`. Mọi dạng khác, kể cả nhiều lời gọi trong một đầu vào, là unrecognized.
 
 | Loại | Thao tác |
 |---|---|
-| read | `find`, `findOne`, `count`, `countDocuments`, `estimatedDocumentCount`, `distinct`, `aggregate` không có `$out` hoặc `$merge` |
+| read | `find`, `findOne`, `count`, `countDocuments`, `estimatedDocumentCount`, `distinct`, `aggregate` không có `$out` hoặc `$merge`, `getIndexes`, `listIndexes`, `stats`, `validate` không có `repair` |
 | write | `insertOne`, `insertMany`, `insert`, `updateOne`, `updateMany`, `update`, `replaceOne`, `deleteOne`, `deleteMany`, `remove`, `findOneAndUpdate`, `findOneAndReplace`, `findOneAndDelete`, `bulkWrite`, `aggregate` có `$out` hoặc `$merge` |
 | DDL | `createIndex`, `createIndexes`, `dropIndex`, `dropIndexes`, `drop`, `renameCollection`, `createCollection` |
 | session switch | `use <db>` |
 
 Filter và projection phải là object JSON hợp lệ, và pipeline của `aggregate` phải là mảng JSON. Nếu không, lời gọi là unrecognized.
 
-`db.runCommand` là đọc với `ping`, `hello`, `isMaster`, `serverStatus`, `dbStats`, `collStats`, `listCollections`, `listDatabases`, `buildInfo`, `explain` và `connectionStatus`. Mọi command khác được tính là ghi.
+`db.runCommand` là đọc với `ping`, `hello`, `isMaster`, `serverStatus`, `dbStats`, `collStats`, `listCollections`, `listDatabases`, `buildInfo`, `explain`, `connectionStatus`, `usersInfo`, `rolesInfo`, `listIndexes` và `validate` không có `repair`. `db.adminCommand` là đọc với `ping`, `hello`, `isMaster`, `serverStatus`, `buildInfo`, `hostInfo`, `listDatabases`, `currentOp`, `connectionStatus`, `usersInfo` và `rolesInfo`. Mọi command khác được tính là ghi.
 
 ### Redis
 

@@ -88,7 +88,7 @@ Manta shows a banner such as `Could not launch <agent>: <reason>` or `Could not 
 | `MANTA_TOKEN` | A random 256-bit token for this session only |
 | `MANTA_CONNECTION` | Connection id |
 | `MANTA_DATABASE` | Database name |
-| `MANTA_ENGINE` | Engine, for example `Postgres`, `MySql`, `MariaDb`, `Sqlite`, `MsSql`, `ClickHouse`, `DuckDb`, `MongoDb` or `Redis` |
+| `MANTA_ENGINE` | Engine, for example `Postgres`, `MySql`, `MariaDb`, `Sqlite`, `MsSql`, `ClickHouse`, `DuckDb`, `Snowflake`, `BigQuery`, `MongoDb` or `Redis` |
 | `MANTA_MODE` | Access mode at launch: `ReadOnly`, `ApprovalRequired` or `AutoApprove` |
 | `MANTA_SKILL_FILE` | Path of the instructions file |
 | `MANTA_MCP_CONFIG` | Path of the session's `mcp.json` (only when the `manta` binary is present) |

@@ -18,6 +18,18 @@ Một connection là một endpoint database đã lưu, cùng policy mà agent p
 | SQL Server | Relational | 1433 | `master` | không có |
 | DuckDB | Analytics | file | `main` | không áp dụng |
 | ClickHouse | Analytics | 8123 | `default` | không có |
+| Amazon Redshift | Analytics | 5439 | `dev` | `postgres` |
+| Apache Doris | Analytics | 9030 | không có | `root` |
+| StarRocks | Analytics | 9030 | không có | `root` |
+| QuestDB | Analytics | 8812 | `qdb` | `admin` |
+| Trino | Analytics | 8080 | không có | `manta` |
+| Presto | Analytics | 8080 | không có | `manta` |
+| Apache Druid | Analytics | 8888 | `druid` | không có |
+| Apache Pinot | Analytics | 8099 | `default` | không có |
+| Snowflake | Analytics | cloud | không có | không áp dụng |
+| Google BigQuery | Analytics | cloud | không có | không áp dụng |
+| Databricks SQL | Analytics | cloud | không có | không áp dụng |
+| Amazon Athena | Analytics | cloud | không có | không áp dụng |
 | MongoDB | Document & key-value | 27017 | `admin` | không có |
 | Redis | Document & key-value | 6379 | `db0` | không có |
 
@@ -41,7 +53,8 @@ Form có tối đa bốn tab: **General**, **Tunnel**, **TLS** và **Safety**.
 
 | Engine | Tab |
 |---|---|
-| PostgreSQL, MySQL, MariaDB, SQL Server, ClickHouse, MongoDB, Redis | General, Tunnel, TLS, Safety |
+| Engine dạng server, như PostgreSQL, ClickHouse, Trino hoặc MongoDB | General, Tunnel, TLS, Safety |
+| Snowflake, BigQuery, Databricks SQL, Athena | General, TLS, Safety |
 | SQLite | General, Tunnel, Safety |
 | DuckDB | General, Safety |
 
@@ -84,6 +97,38 @@ Bên dưới các trường, một dòng **URL** chỉ đọc hiển thị đị
 
 **URL** nhận một URL connection và điền các trường từ đó. Khi chuyển từ Host sang URL, ô URL được điền sẵn từ các trường hiện tại. Xem [URL connection](#url-connection).
 
+### Thiết lập riêng của engine
+
+Một số engine dạng server có thêm ô trong tab General. Tất cả đều tùy chọn.
+
+| Engine | Các ô |
+|---|---|
+| ClickHouse | **Native TCP port**, chỉ dùng để mở `clickhouse-client` |
+| Amazon Redshift | **AWS Region**, **AWS Profile**, **Cluster identifier**, **Serverless workgroup**. Điền region cùng cluster hoặc workgroup để đăng nhập bằng IAM. |
+| Trino, Presto | **Catalog**, **Schema**, **Bearer Token** |
+| Apache Druid | **Bearer Token** |
+| Apache Pinot | **Controller URL**, giúp Manta liệt kê bảng, và **Bearer Token** |
+| MongoDB | **SRV DNS discovery (mongodb+srv)**, **Additional hosts**, **Auth source**, **Replica set**, **Read preference** |
+
+Trino, Presto, Druid và Pinot dùng bearer token nếu có, rồi tới username và password, cuối cùng là không đăng nhập.
+
+### Engine cloud
+
+Snowflake, BigQuery, Databricks SQL và Athena không có host và port để điền. Chọn cách đăng nhập, rồi điền các ô mà cách đó hiện ra.
+
+| Engine | Luôn cần | Cách đăng nhập |
+|---|---|---|
+| Snowflake | **Account** | **Key-Pair (RSA JWT)**, **Programmatic Access Token (PAT)**, **Browser SSO (ExternalBrowser)**, **OAuth 2.0 (PKCE)**, **Password (Legacy)** |
+| Google BigQuery | **Project ID** | **Service Account JSON**, **Google Application Default Credentials (ADC)**, **Google OAuth 2.0 (Browser PKCE)** |
+| Databricks SQL | **Workspace Host**, **HTTP Path** | **Personal Access Token (PAT)**, **OAuth 2.0 Service Principal (M2M)**, **OAuth 2.0 User-to-Machine (Browser PKCE)** |
+| Amazon Athena | **AWS Region**, **Workgroup** | **AWS Profile**, **Environment Variables**, **Static Access Keys**, **AWS CLI SSO / Credential Process** |
+
+Các cách dùng trình duyệt sẽ mở trình duyệt mặc định và quay lại Manta khi bạn đăng nhập xong. Token, private key và service account JSON được lưu trong keyring.
+
+- Trên BigQuery, **Max Bytes Billed (optional)** giới hạn lượng dữ liệu một query được quét. Duyệt bảng chỉ đọc các dòng, không chạy query.
+- Trên Athena, đặt **S3 Output Location** nếu workgroup chưa có.
+- Các engine này không có tab Tunnel.
+
 ### Engine dạng file: SQLite và DuckDB
 
 - **Database file**: đường dẫn tới file, kèm **Browse…** để chọn. Bắt buộc.
@@ -114,6 +159,14 @@ Với engine dạng server, tab General còn có:
 | MySQL, MariaDB | `mysql://`, `mariadb://` |
 | SQL Server | `mssql://`, `sqlserver://` |
 | ClickHouse | `clickhouse://`, `clickhouses://` |
+| Amazon Redshift | `redshift://`, `redshifts://` |
+| Apache Doris, StarRocks | `doris://`, `starrocks://` |
+| QuestDB | `questdb://` |
+| Trino, Presto | `trino://`, `trinos://`, `presto://`, `prestos://` |
+| Apache Druid, Apache Pinot | `druid://`, `druids://`, `pinot://`, `pinots://` |
+| Snowflake | `snowflake://` |
+| Google BigQuery | `bigquery://`, `bq://` |
+| Databricks SQL, Amazon Athena | `databricks://`, `athena://` |
 | MongoDB | `mongodb://`, `mongodb+srv://` |
 | Redis | `redis://`, `rediss://` |
 
@@ -123,7 +176,7 @@ Những gì Manta đọc từ URL:
 
 - **Host**, **Port**, **Database**, **Username** và **Password**, đã giải mã percent-encoding. Phần nào URL không có sẽ được đặt lại: port về mặc định của engine và database thành trống.
 - `user` hoặc `username`, và `password` trong query string, khi URL không có credential trước dấu `@`.
-- **TLS** được bật bởi `sslmode=require`, `sslmode=verify-ca` hoặc `sslmode=verify-full`, bởi `ssl`, `usessl` hoặc `tls` bằng `true` hoặc `1`, và bởi các scheme `clickhouses`, `rediss` và `mongodb+srv`. URL không bao giờ tắt TLS.
+- **TLS** được bật bởi `sslmode=require`, `sslmode=verify-ca` hoặc `sslmode=verify-full`, bởi `ssl`, `usessl` hoặc `tls` bằng `true` hoặc `1`, và bởi các scheme kết thúc bằng `s` như `clickhouses`, `rediss` và `trinos`, cùng `mongodb+srv`. URL không bao giờ tắt TLS.
 - Thiết lập **SSH tunnel**, đồng thời chuyển tab Tunnel sang **SSH**:
 
 | Tham số | Đặt giá trị cho |
@@ -261,7 +314,8 @@ Mức hỗ trợ khác nhau theo engine:
 | MySQL, MariaDB | Có | Có | Có |
 | ClickHouse | Có | Có | Có |
 | Redis | Có | Có | Có |
-| MongoDB | Có | Không | Có |
+| Trino, Presto, Druid, Pinot và các engine cloud | Có | Có | Có |
+| MongoDB | Có | Có, certificate và khóa nằm chung một file PEM | Có |
 | SQL Server | Không | Không | Có, dưới dạng "tin tưởng certificate của server" |
 
 Trên SQL Server, bật TLS nghĩa là bắt buộc mã hóa. Tắt TLS nghĩa là không dùng mã hóa.

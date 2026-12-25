@@ -78,6 +78,14 @@ Some function calls change the kind of an otherwise read-only query:
 | SQLite | `load_extension`, `writefile` | none |
 | DuckDB | `copy*`, `write_*`, `postgres_execute`, `sqlite_execute`, `mysql_execute`, `http_*` | none |
 | ClickHouse | table functions `url`, `remote`, `remoteSecure`, `jdbc`, `odbc`, `s3`, `s3Cluster`, `hdfs`, `file`, `mysql`, `postgresql`, `mongodb`, `redis`, `executable`, `executablePool` | none |
+| Amazon Redshift | the PostgreSQL list, `unload`, `copy` | the PostgreSQL list |
+| Doris, StarRocks | `load_file`, `export`, `outfile`, `s3`, `hdfs`, `broker_load`, `local`, `files`, `file` | `get_lock`, `release_lock`, `release_all_locks` |
+| QuestDB | the PostgreSQL list, `backup`, `copy` | `set_config`, `pg_advisory_*`, `pg_try_advisory_*` |
+| Trino, Presto, Athena | `kill_query`, `flush_metadata_cache`, `register_table`, `unregister_table`, `drop_extended_stats`, `unload` | none |
+| Snowflake | `system$*`, `call`, `copy`, `put`, `get`, `remove`, `create_task`, `execute` | none |
+| BigQuery | `external_query`, `export`, `load`, `execute`, `call`, `assert` | none |
+| Databricks SQL | `copy`, `optimize`, `vacuum`, `restore`, `fsck`, `call`, `execute` | none |
+| Druid | `extern` | none |
 | SQL Server | `openrowset`, `opendatasource`, `openquery`, `xp_*`, `sp_oacreate`, `sp_oamethod` | none |
 
 ### Engine-specific rules
@@ -89,18 +97,18 @@ Some function calls change the kind of an otherwise read-only query:
 
 ### MongoDB
 
-MongoDB input is one MQL call: `db.<collection>.<op>(...)`, `db.getCollection("name").<op>(...)` or `db.runCommand({...})`. Arguments are JSON. Anything else, including several calls in one input, is unrecognized.
+MongoDB input is one MQL call: `db.<collection>.<op>(...)`, `db.getCollection("name").<op>(...)` `db.runCommand({...})`, `db.adminCommand({...})` or `db.createCollection(...)`. Arguments are JSON, or the relaxed shell form with unquoted keys and single quotes. A read can end in `.sort()`, `.skip()`, `.limit()`, `.projection()`, `.maxTimeMS()` or `.explain()`. Anything else, including several calls in one input, is unrecognized.
 
 | Kind | Operations |
 |---|---|
-| read | `find`, `findOne`, `count`, `countDocuments`, `estimatedDocumentCount`, `distinct`, `aggregate` without `$out` or `$merge` |
+| read | `find`, `findOne`, `count`, `countDocuments`, `estimatedDocumentCount`, `distinct`, `aggregate` without `$out` or `$merge`, `getIndexes`, `listIndexes`, `stats`, `validate` without `repair` |
 | write | `insertOne`, `insertMany`, `insert`, `updateOne`, `updateMany`, `update`, `replaceOne`, `deleteOne`, `deleteMany`, `remove`, `findOneAndUpdate`, `findOneAndReplace`, `findOneAndDelete`, `bulkWrite`, `aggregate` with `$out` or `$merge` |
 | DDL | `createIndex`, `createIndexes`, `dropIndex`, `dropIndexes`, `drop`, `renameCollection`, `createCollection` |
 | session switch | `use <db>` |
 
 Filters and projections must be valid JSON objects, and an `aggregate` pipeline must be a JSON array. Otherwise the call is unrecognized.
 
-`db.runCommand` is a read for `ping`, `hello`, `isMaster`, `serverStatus`, `dbStats`, `collStats`, `listCollections`, `listDatabases`, `buildInfo`, `explain` and `connectionStatus`. Every other command counts as a write.
+`db.runCommand` is a read for `ping`, `hello`, `isMaster`, `serverStatus`, `dbStats`, `collStats`, `listCollections`, `listDatabases`, `buildInfo`, `explain`, `connectionStatus`, `usersInfo`, `rolesInfo`, `listIndexes` and `validate` without `repair`. `db.adminCommand` is a read for `ping`, `hello`, `isMaster`, `serverStatus`, `buildInfo`, `hostInfo`, `listDatabases`, `currentOp`, `connectionStatus`, `usersInfo` and `rolesInfo`. Every other command counts as a write.
 
 ### Redis
 
