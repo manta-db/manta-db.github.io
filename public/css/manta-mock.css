@@ -391,7 +391,7 @@
 .mw-tile.is-on { border-color: var(--m-accent); background: rgb(88 166 255 / .12); }
 .mw-fb { display: grid; place-items: center; width: 24px; height: 24px; border-radius: 5px; background: #cc2927; color: #fff; font: 700 10px "Geist", sans-serif; }
 .mw--picker .mw-foot { justify-content: flex-end; gap: 8px; }
-/* 21 engines: the list runs on under the footer, as it scrolls in the app */
+/* 24 engines: the list runs on under the footer, as it scrolls in the app */
 .mw--picker .mw-pick__group { flex: none; }
 .mw--picker .mw-pick { -webkit-mask-image: linear-gradient(#000 calc(100% - 40px), transparent); mask-image: linear-gradient(#000 calc(100% - 40px), transparent); }
 /* a MongoDB collection tab */
@@ -404,3 +404,36 @@
 .mw--doc .mw-foot { height: 44px; gap: 8px; }
 @media (max-width: 639px) { .mw--doc .mw-find .mw-segbtn { display: none; } }
 @media (max-width: 639px) { .mw-pick__grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+/* the Redis key tab: the key tree, and a hash with staged edits */
+.mw--screen.mw--keys { height: 560px; }
+.mw--keys .mw-main { grid-template-rows: auto minmax(0, 1fr); }
+.mw-kv { display: grid; grid-template-columns: 236px minmax(0, 1fr); min-height: 0; }
+.mw-kv__tree { position: relative; border-right: 1px solid var(--m-line); padding: 6px; font-family: var(--m-mono); font-size: 12.5px; overflow: hidden; }
+.mw-key { display: flex; align-items: center; gap: 7px; height: 32px; padding: 0 8px; border-radius: 6px; }
+.mw-key.is-in, .mw-key.is-sel { padding-left: 27px; }
+.mw-key.is-sel { background: var(--m-sel); }
+.mw-key .ic { width: 12px; height: 12px; color: var(--m-muted); }
+.mw-key .nm { flex: 1; min-width: 0; }
+.mw-key .ttl { width: 28px; text-align: right; color: var(--m-muted); font-size: 12px; }
+.mw-type { padding: 0 6px; border-radius: 4px; font: 500 11px/18px var(--m-mono); background: var(--m-line); color: var(--m-text); }
+.mw-type--string { background: rgb(63 185 80 / .14); color: var(--m-ok); }
+.mw-kv__count { position: absolute; left: 14px; bottom: 13px; color: var(--m-muted); font: 400 12px/18px "Geist", system-ui, sans-serif; }
+.mw-kv__edit { display: grid; grid-template-rows: auto minmax(0, 1fr) auto 44px; min-width: 0; min-height: 0; }
+.mw-kv__head { display: grid; gap: 4px; padding: 9px 12px; border-bottom: 1px solid var(--m-line); }
+.mw-kv__head > span { display: flex; align-items: center; gap: 8px; color: var(--m-muted); font-size: 12px; }
+.mw--keys .mono { font-family: var(--m-mono); font-weight: 500; }
+.mw--keys .mw-grid table { width: 100%; }
+.mw--keys .mw-grid :is(th, td) { padding-block: 7px; }
+.mw--keys .mw-grid :is(td, th):first-child { color: var(--m-text); text-align: left; width: 36%; }
+.mw--keys .mw-grid :is(td, th):last-child { width: 56px; border-right: 0; color: var(--m-muted); text-align: right; }
+.mw--keys .mw-grid tr.is-del td { color: var(--m-danger); }
+.mw-kv__cmds { display: grid; gap: 5px; padding: 11px 12px; border-top: 1px solid var(--m-line); background: var(--m-bg); }
+.mw-kv__cmds code { font-family: var(--m-mono); font-size: 12.5px; color: var(--m-text); }
+.mw-kv__cmds span { color: var(--m-muted); font-size: 12px; text-wrap: pretty; }
+.mw--keys .mw-foot { height: 44px; gap: 8px; }
+.mw--keys .mw-foot .warn { color: #e3b341; }
+@media (max-width: 639px) {
+  .mw--screen.mw--keys { height: 480px; }
+  .mw-kv { grid-template-columns: minmax(0, 1fr); }
+  .mw-kv__tree { display: none; }
+}

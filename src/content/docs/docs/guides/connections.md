@@ -32,10 +32,13 @@ A connection is a saved database endpoint plus the policy agents work under. You
 | Amazon Athena | Analytics | cloud | none | n/a |
 | MongoDB | Document & key-value | 27017 | `admin` | none |
 | Redis | Document & key-value | 6379 | `db0` | none |
+| Valkey | Document & key-value | 6379 | `db0` | none |
+| KeyDB | Document & key-value | 6379 | `db0` | none |
+| Dragonfly | Document & key-value | 6379 | `db0` | none |
 
-The default database is the one Manta opens when **Database** is left empty. For Redis, **Database** takes a database number, written `db3` or `3`.
+The default database is the one Manta opens when **Database** is left empty. For Redis, Valkey, KeyDB and Dragonfly, **Database** takes a database number, written `db3` or `3`.
 
-SQL engines are queried with SQL, MongoDB with MQL (`db.<collection>.<op>(...)`), and Redis with Redis CLI commands. Agent statements in all three languages are classified. See [Approvals and access policy](/docs/guides/approvals/).
+SQL engines are queried with SQL, MongoDB with MQL (`db.<collection>.<op>(...)`), and Redis, Valkey, KeyDB and Dragonfly with Redis CLI commands. Agent statements in all three languages are classified. See [Approvals and access policy](/docs/guides/approvals/).
 
 ## Creating a connection
 
@@ -109,8 +112,23 @@ Some server engines have extra fields on the General tab. All are optional.
 | Apache Druid | **Bearer Token** |
 | Apache Pinot | **Controller URL**, which lets Manta list tables, and **Bearer Token** |
 | MongoDB | **SRV DNS discovery (mongodb+srv)**, **Additional hosts**, **Auth source**, **Replica set**, **Read preference** |
+| Redis, Valkey, KeyDB | **Topology**. See [Redis Sentinel and Cluster](#redis-sentinel-and-cluster). |
+| Redis, Valkey, KeyDB, Dragonfly | **Key separator (optional)**, which splits key names into folders. The default is `:`. |
 
 Trino, Presto, Druid and Pinot use the bearer token when it is set, then the username and password, then no sign-in.
+
+### Redis Sentinel and Cluster
+
+**Topology** says how the servers behind the connection work together. The default is **Standalone**.
+
+| Topology | Engines | Fill in |
+|---|---|---|
+| **Sentinel** | Redis, Valkey, KeyDB | **First Sentinel host**, **Sentinel port**, **Master name**, and your other Sentinels in **Other nodes (optional)** |
+| **Cluster** | Redis, Valkey | **Host** and **Port** of one node, and more in **Other nodes (optional)**. Manta finds the rest. |
+
+- With Sentinel, Manta finds the primary, and finds the new one after a failover without a reconnect. It asks Sentinel for the primary before each change. If another server took over, Manta does not send the change and asks you to refresh and try again.
+- A cluster has only database 0, and does not work with SSH tunnels or proxies. Rows whose keys are in different slots cannot be saved together.
+- Around a failover, the servers themselves can lose changes that they had confirmed.
 
 ### Cloud engines
 
@@ -151,7 +169,7 @@ On server engines the General tab also has:
 
 ## Connection URLs
 
-The URL field accepts these schemes. The scheme must match the engine you picked. MySQL and MariaDB accept each other's scheme.
+The URL field accepts these schemes. The scheme must match the engine you picked. MySQL and MariaDB accept each other's scheme, and so do Redis, Valkey, KeyDB and Dragonfly.
 
 | Engine | Schemes |
 |---|---|
@@ -169,6 +187,7 @@ The URL field accepts these schemes. The scheme must match the engine you picked
 | Databricks SQL, Amazon Athena | `databricks://`, `athena://` |
 | MongoDB | `mongodb://`, `mongodb+srv://` |
 | Redis | `redis://`, `rediss://` |
+| Valkey, KeyDB, Dragonfly | `valkey://`, `valkeys://`, `keydb://`, `keydbs://`, `dragonfly://`, `dragonflys://` |
 
 A `jdbc:` prefix is ignored. A scheme can end in `+ssh`, for example `postgres+ssh://`, to turn on the SSH tunnel.
 
@@ -313,7 +332,7 @@ Support differs per engine:
 | PostgreSQL | Yes | Yes | Yes |
 | MySQL, MariaDB | Yes | Yes | Yes |
 | ClickHouse | Yes | Yes | Yes |
-| Redis | Yes | Yes | Yes |
+| Redis, Valkey, KeyDB, Dragonfly | Yes | Yes | Yes |
 | Trino, Presto, Druid, Pinot and the cloud engines | Yes | Yes | Yes |
 | MongoDB | Yes | Yes, with the certificate and key in one PEM file | Yes |
 | SQL Server | No | No | Yes, as "trust the server certificate" |

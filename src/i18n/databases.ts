@@ -1,6 +1,6 @@
 import type { Lang } from './landing';
 
-// The databases page: the 21 engines Manta ships (docs/guides/connections.md; the app's engine picker groups and order),
+// The databases page: the 24 engines Manta ships (docs/guides/connections.md; the app's engine picker groups and order),
 // then the families on the roadmap. `icon` is a file in public/brand (the app's own) or public/db (CC0 logo sets);
 // no icon draws the app's fallback badge: `badge` its letters, `color` its background (ui/brand.rs). The picker mock
 // always draws the badge for a `db/` icon, as the app does; `short` is the app's tile label where it differs.
@@ -34,6 +34,9 @@ const supported: { group: string; engines: Engine[] }[] = [
 	{ group: 'Document & key-value', engines: [
 		{ name: 'MongoDB', icon: 'brand/mongodb', lang: 'MQL', port: '27017' },
 		{ name: 'Redis', icon: 'brand/redis', lang: 'Redis CLI', port: '6379' },
+		{ name: 'Valkey', icon: 'db/valkey-icon', badge: 'VK', color: '#4338ca', lang: 'Redis CLI', port: '6379' },
+		{ name: 'KeyDB', badge: 'KD', color: '#374151', lang: 'Redis CLI', port: '6379' },
+		{ name: 'Dragonfly', badge: 'DF', color: '#7e22ce', lang: 'Redis CLI', port: '6379' },
 	] },
 ];
 
@@ -44,7 +47,7 @@ const soon: { id: string; engines: Soon[] }[] = [
 	] },
 	{ id: 'document', engines: [
 		{ name: 'Couchbase', icon: 'db/couchbase' }, { name: 'CouchDB', icon: 'db/couchdb-icon' }, { name: 'DynamoDB', icon: 'db/aws-dynamodb' },
-		{ name: 'Firestore', icon: 'db/firebase-icon' }, { name: 'Valkey', icon: 'db/valkey-icon' }, { name: 'Memcached', icon: 'db/memcached' },
+		{ name: 'Firestore', icon: 'db/firebase-icon' }, { name: 'Memcached', icon: 'db/memcached' },
 	] },
 	{ id: 'search', engines: [
 		{ name: 'Cassandra', icon: 'db/cassandra' }, { name: 'ScyllaDB', icon: 'db/scylladb' }, { name: 'HBase', icon: 'db/hbase' },
@@ -75,14 +78,14 @@ const signin: { name: string; icon?: string; badge?: string; color?: string; mod
 
 const en = {
 	title: 'Databases: the engines Manta connects to',
-	description: 'Manta connects to 21 database engines, from PostgreSQL, MySQL and MongoDB to Snowflake, BigQuery, Databricks and Redshift. See each one and how it signs in.',
+	description: 'Manta connects to 24 database engines, from PostgreSQL, MySQL and MongoDB to Snowflake, BigQuery, Databricks and Redshift. See each one and how it signs in.',
 	hero: {
 		h1: 'The database engines Manta connects to',
-		lead: 'Relational, analytics, document and key-value: 21 engines in one app. Agents read them all, and every write still waits for you.',
+		lead: 'Relational, analytics, document and key-value: 24 engines in one app. Agents read them all, and every write still waits for you.',
 		label: 'The New connection dialog with its engine tiles',
 	},
 	supported: {
-		h2: '21 database engines, ready to connect',
+		h2: '24 database engines, ready to connect',
 		p: 'Browse, query and hand work to an agent on any of them, in the engine’s own language: SQL, MongoDB MQL or Redis commands.',
 		groups: { 'Relational': 'Relational', 'Analytics': 'Analytics', 'Document & key-value': 'Document & key-value' } as Record<string, string>,
 		port: 'Port', file: 'Local file', cloud: 'Cloud account',
@@ -125,14 +128,14 @@ export type DatabaseStrings = typeof en;
 
 const vi: DatabaseStrings = {
 	title: 'Cơ sở dữ liệu: các engine Manta kết nối được',
-	description: 'Manta kết nối 21 engine cơ sở dữ liệu, từ PostgreSQL, MySQL và MongoDB tới Snowflake, BigQuery, Databricks và Redshift. Xem từng engine và cách đăng nhập.',
+	description: 'Manta kết nối 24 engine cơ sở dữ liệu, từ PostgreSQL, MySQL và MongoDB tới Snowflake, BigQuery, Databricks và Redshift. Xem từng engine và cách đăng nhập.',
 	hero: {
 		h1: 'Các engine cơ sở dữ liệu Manta kết nối được',
-		lead: 'Quan hệ, phân tích, document và key-value: 21 engine trong một ứng dụng. Agent đọc được tất cả, còn mọi lệnh ghi vẫn chờ bạn.',
+		lead: 'Quan hệ, phân tích, document và key-value: 24 engine trong một ứng dụng. Agent đọc được tất cả, còn mọi lệnh ghi vẫn chờ bạn.',
 		label: 'Hộp thoại New connection với các ô engine',
 	},
 	supported: {
-		h2: '21 engine cơ sở dữ liệu, kết nối được ngay',
+		h2: '24 engine cơ sở dữ liệu, kết nối được ngay',
 		p: 'Duyệt dữ liệu, truy vấn và giao việc cho agent trên engine bất kỳ, bằng đúng ngôn ngữ của nó: SQL, MongoDB MQL hoặc lệnh Redis.',
 		groups: { 'Relational': 'Quan hệ', 'Analytics': 'Phân tích', 'Document & key-value': 'Document và key-value' },
 		port: 'Cổng', file: 'File cục bộ', cloud: 'Tài khoản cloud',

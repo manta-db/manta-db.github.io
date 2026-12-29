@@ -75,7 +75,7 @@ Không, từ thẻ approval thì không. Hãy dùng `--preview` để xem các h
 
 ### Những database nào được hỗ trợ?
 
-21 engine. Quan hệ: PostgreSQL, MySQL, MariaDB, SQL Server và SQLite. Phân tích: DuckDB, ClickHouse, Amazon Redshift, Apache Doris, StarRocks, QuestDB, Trino, Presto, Apache Druid, Apache Pinot, Snowflake, Google BigQuery, Databricks SQL và Amazon Athena. Document và key-value: MongoDB và Redis. SQLite được mã hóa (SQLCipher) cần bản build có feature `sqlcipher`. Xem [Connection](/vi/docs/guides/connections/#engine).
+24 engine. Quan hệ: PostgreSQL, MySQL, MariaDB, SQL Server và SQLite. Phân tích: DuckDB, ClickHouse, Amazon Redshift, Apache Doris, StarRocks, QuestDB, Trino, Presto, Apache Druid, Apache Pinot, Snowflake, Google BigQuery, Databricks SQL và Amazon Athena. Document và key-value: MongoDB, Redis, Valkey, KeyDB và Dragonfly. SQLite được mã hóa (SQLCipher) cần bản build có feature `sqlcipher`. Xem [Connection](/vi/docs/guides/connections/#engine).
 
 ### Windows, macOS và Linux khác nhau ở đâu?
 

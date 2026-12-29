@@ -117,7 +117,7 @@ Under protocol `2025-03-26`, tools carry `readOnlyHint` and `destructiveHint` an
 
 - SQL engines: SQL. Reads are `SELECT`, `WITH`, `EXPLAIN`, `SHOW`, and `SUMMARIZE` on DuckDB.
 - MongoDB: MQL in the form `db.<collection>.<op>(...)`. Reads include `find`, `aggregate`, `countDocuments` and `distinct`; writes include `insertOne`, `updateOne` and `deleteOne`.
-- Redis: Redis CLI commands. Reads include `GET`, `SCAN` and `HGETALL`; writes include `SET`, `HSET` and `DEL`.
+- Redis, Valkey, KeyDB, Dragonfly: Redis CLI commands. Reads include `GET`, `SCAN` and `HGETALL`; writes include `SET`, `HSET` and `DEL`.
 
 ## Mutate results
 

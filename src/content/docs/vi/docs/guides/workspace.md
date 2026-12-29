@@ -19,7 +19,7 @@ Nút **+** ở cuối hàng tab (tooltip **New tab…**) mở một menu có ô 
 | **Open Table…** | `Ctrl+O` | Command palette, chỉ lọc bảng |
 | **New Table** | không có | Structure editor cho bảng mới. Bị tắt trên connection read-only. |
 | **Approvals** | `Ctrl+Shift+A` | Panel Approvals. Xem [Approval](/vi/docs/guides/approvals/). |
-| **DB CLI Terminal** | không có | CLI riêng của engine, như `psql`, `mysql`, `sqlite3`, `duckdb`, `mongosh` hoặc `snow` |
+| **DB CLI Terminal** | không có | CLI riêng của engine, như `psql`, `mysql`, `sqlite3`, `duckdb`, `mongosh`, `redis-cli` hoặc `snow` |
 | **ER Diagram** | `Ctrl+Shift+D` | ER diagram của database |
 | **Compare & Sync** | `Ctrl+Shift+Y` | Xem [So sánh và đồng bộ](/vi/docs/guides/compare-sync/) |
 | **Server Dashboard** | không có | Session, bảo trì, user và role |
@@ -96,7 +96,7 @@ Popover **Display** nhóm và sắp xếp connection, và có thể chỉ hiện
 | File | **Link SQL folder…**, **Refresh** |
 | Connection | **Reconnect**, **Edit Connection…**, **Connection Hub** |
 
-**Schema** (không có trên MongoDB và Redis): **View ER Diagram**, **Compare & Sync…** và **Duplicate / Transfer Tables…**, giới hạn trong schema đó.
+**Schema** (không có trên MongoDB, Redis, Valkey, KeyDB và Dragonfly): **View ER Diagram**, **Compare & Sync…** và **Duplicate / Transfer Tables…**, giới hạn trong schema đó.
 
 **Bảng hoặc view**:
 
@@ -164,7 +164,7 @@ Mọi câu lệnh trong script được kiểm tra theo policy của connection 
 
 - Script chỉ có lệnh đọc chạy từng câu như một lệnh đọc riêng.
 - Script có lệnh ghi chạy trên một connection, trong một transaction. Manta không thêm transaction khi script tự điều khiển transaction (`BEGIN`, `START TRANSACTION`, `COMMIT`, `ROLLBACK`, `END`, `SAVEPOINT`, `RELEASE`), hoặc có câu lệnh không chạy được trong transaction, như `VACUUM`, `CREATE DATABASE`, `ALTER SYSTEM` hoặc mọi thứ có `CONCURRENTLY`.
-- Trên SQL Server, ClickHouse, MongoDB và Redis, script có lệnh ghi chạy từng câu một, không có transaction.
+- Trên SQL Server, ClickHouse, MongoDB, Redis, Valkey, KeyDB và Dragonfly, script có lệnh ghi chạy từng câu một, không có transaction.
 
 Câu lệnh lỗi được báo là `Statement #<n> failed: <error>`.
 
@@ -491,7 +491,7 @@ Mở cấu trúc của một bảng bằng **Open Structure**, hoặc tạo bả
 | ClickHouse, Redshift, Doris, StarRocks, Snowflake, BigQuery | Có | Chỉ cột. |
 | QuestDB, Trino, Presto, Databricks SQL, Athena | Có | Thêm, đổi tên và xóa cột. Không đổi được kiểu cột. |
 
-SQL Server, Druid, Pinot, MongoDB và Redis không có structure editor. Index của MongoDB nằm trong [tab collection](#collection-mongodb). Điều khiển bị khóa sẽ giải thích lý do khi rê chuột, ví dụ `SQLite cannot alter existing column types natively`. Trên SQLite, **Open Query** mở một tab query cho những thay đổi editor không làm được. View chỉ đọc.
+SQL Server, Druid, Pinot, MongoDB, Redis, Valkey, KeyDB và Dragonfly không có structure editor. Index của MongoDB nằm trong [tab collection](#collection-mongodb). Điều khiển bị khóa sẽ giải thích lý do khi rê chuột, ví dụ `SQLite cannot alter existing column types natively`. Trên SQLite, **Open Query** mở một tab query cho những thay đổi editor không làm được. View chỉ đọc.
 
 ### Xem trước và commit
 
@@ -687,13 +687,29 @@ Mọi chỉnh sửa đều chờ commit. **Commit** chỉ gửi cập nhật cho
 
 Import nhận file JSON, NDJSON, CSV và XLSX. Export ghi document ra JSON, NDJSON hoặc CSV.
 
+## Key Redis
+
+Trên Redis, Valkey, KeyDB và Dragonfly, key mở trong tab riêng.
+
+- **Duyệt** key dạng cây hoặc danh sách. Tìm theo chữ hoặc theo pattern như `user:*`, và lọc theo kiểu. Key được nạp theo từng trang, thời gian hết hạn đếm ngược ngay trên màn hình.
+- **Xem và sửa** string (dạng text, JSON hoặc hex), hash, list, set, sorted set và document RedisJSON. Với stream, bạn thêm và xóa được entry.
+- **Tạo, đổi tên và xóa** key, đặt hoặc bỏ thời gian hết hạn bằng **Edit TTL…**, và copy một key thành câu lệnh.
+- **Delete matching keys…** xóa mọi key khớp pattern, có tiến độ và nút **Stop**. **Flush Database…** ở sidebar xóa sạch cả database. Trên connection `prod`, bạn phải gõ pattern hoặc tên database trước.
+- **Export…** ghi các key khớp pattern ra mọi định dạng export trừ SQL.
+
+Mọi chỉnh sửa đều chờ lưu. **Preview** hiện các câu lệnh, **Save** chỉ ghi những gì bạn đã đổi. Nếu trong lúc đó có người khác sửa cùng dữ liệu, Manta báo xung đột và không lưu gì.
+
+Trong query editor, tên lệnh, option và key được gợi ý khi bạn gõ. Các lệnh chặn hoặc đổi session như `BLPOP`, `MULTI` và `SELECT` bị từ chối ở đây. Hãy chạy chúng trong **DB CLI Terminal**, vốn không có trên connection read-only.
+
+Dragonfly không có memory doctor, ghi lại AOF, thời điểm lưu gần nhất và encoding của key, nên Manta không hiện các mục đó.
+
 ## Các công cụ database khác
 
 Từ menu **⋯** của database:
 
 - **Duplicate / Transfer Tables…** sao chép bảng giữa các engine SQL, có chuyển đổi kiểu dữ liệu và cảnh báo khi một kiểu bị mất chi tiết.
-- **Backup database…** và **Restore database…** cho PostgreSQL, MySQL, MariaDB, SQLite, DuckDB và MongoDB. PostgreSQL, MySQL và MongoDB dùng `pg_dump`, `mysqldump`, `mongodump` và các công cụ liên quan; SQLite và DuckDB không cần công cụ ngoài. Khi restore vào connection `prod`, bạn phải gõ tên database để xác nhận.
-- **Server Dashboard**: **Sessions** với thao tác cancel và kill, lệnh bảo trì trong **Maintenance** như `VACUUM` và `ANALYZE`, và **Users & Roles** cùng quyền của họ, mỗi thao tác có preview SQL trước khi chạy. Nội dung tùy theo engine; SQL Server, QuestDB, Pinot, Athena và Redis không có dashboard.
+- **Backup database…** và **Restore database…** cho PostgreSQL, MySQL, MariaDB, SQLite, DuckDB, MongoDB, Redis, Valkey, KeyDB và Dragonfly. PostgreSQL, MySQL và MongoDB dùng `pg_dump`, `mysqldump`, `mongodump` và các công cụ liên quan; các engine còn lại không cần công cụ ngoài. Khi restore vào connection `prod`, bạn phải gõ tên database để xác nhận.
+- **Server Dashboard**: **Sessions** với thao tác cancel và kill, lệnh bảo trì trong **Maintenance** như `VACUUM` và `ANALYZE`, và **Users & Roles** cùng quyền của họ, mỗi thao tác có preview câu lệnh trước khi chạy. Trên Redis, Valkey, KeyDB và Dragonfly, **Maintenance** có slow log, memory doctor và lưu nền. Nội dung tùy theo engine; SQL Server, QuestDB, Pinot và Athena không có dashboard.
 - **Compare & Sync…**: xem [So sánh và đồng bộ](/vi/docs/guides/compare-sync/).
 
 ## Command palette

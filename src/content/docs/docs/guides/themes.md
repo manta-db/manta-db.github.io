@@ -5,7 +5,13 @@ sidebar:
   order: 6
 ---
 
-Appearance settings are in Settings → **Appearance**. The page has two groups: **Theme** and **Text and density**.
+Appearance settings are in Settings → **Appearance**. The page has three groups: **Language**, **Theme** and **Text and density**.
+
+## Language
+
+Manta speaks 14 languages: English, Vietnamese, Chinese (Simplified and Traditional), Japanese, Korean, Spanish, Portuguese (Brazil), French, German, Russian, Ukrainian, Turkish and Arabic. It starts in the language of your system. Pick another under **Language**.
+
+SQL, errors from your databases and the `manta` CLI stay in English. Arabic text is translated, but the layout still runs left to right. These docs use the English names of buttons and menus.
 
 ## Mode
 

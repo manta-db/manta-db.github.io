@@ -112,15 +112,17 @@ Filters and projections must be valid JSON objects, and an `aggregate` pipeline 
 
 ### Redis
 
-Redis input is one command line. Single quotes, double quotes and backslash escapes work as in `redis-cli`. An unquoted line break or an unclosed quote makes the input unrecognized, so one input cannot carry several commands.
+These rules also apply to Valkey, KeyDB and Dragonfly. Redis input is one command line. Single quotes, double quotes and backslash escapes work as in `redis-cli`. An unquoted line break or an unclosed quote makes the input unrecognized, so one input cannot carry several commands.
 
 | Kind | Examples |
 |---|---|
-| read | `GET`, `MGET`, `EXISTS`, `TYPE`, `TTL`, `KEYS`, `SCAN`, `HGETALL`, `LRANGE`, `SMEMBERS`, `ZRANGE`, `XRANGE`, `INFO`, `DBSIZE`, `CONFIG GET`, `SLOWLOG GET`, `CLIENT LIST`, `ACL WHOAMI`, `MEMORY USAGE` |
+| read | `GET`, `MGET`, `EXISTS`, `TYPE`, `TTL`, `KEYS`, `SCAN`, `HGETALL`, `LRANGE`, `SMEMBERS`, `ZRANGE`, `XRANGE`, `XREAD`, `GEOSEARCH`, `JSON.GET`, `INFO`, `DBSIZE`, `CONFIG GET`, `SLOWLOG GET`, `CLIENT LIST`, `ACL WHOAMI`, `MEMORY USAGE` |
 | write | `SET`, `DEL`, `UNLINK`, `EXPIRE`, `INCR`, `HSET`, `LPUSH`, `SADD`, `ZADD`, `XADD`, `RENAME`, `COPY`, `RESTORE`, `PUBLISH`, `EVAL`, `EVALSHA`, `FCALL` |
 | DDL | `FLUSHDB`, `FLUSHALL`, `SWAPDB`, `SAVE`, `BGSAVE`, `SHUTDOWN`, `REPLICAOF`, `CLUSTER`, `MODULE`, `CONFIG SET`, `ACL SETUSER`, `FUNCTION LOAD`, `SCRIPT FLUSH`, `SLOWLOG RESET` |
 | session switch | `SELECT`, `AUTH`, `HELLO`, `READONLY`, `READWRITE`, `SUBSCRIBE`, `PSUBSCRIBE`, `SSUBSCRIBE`, `MONITOR`, `QUIT`, `RESET`, `CLIENT SETNAME` and other `CLIENT` subcommands that change the connection |
 | unrecognized | Any command or subcommand not in Manta's lists |
+
+Passwords and password hashes in the replies to `CONFIG GET` and `ACL` commands are hidden, for agents and in query results.
 
 ## What the agent does
 

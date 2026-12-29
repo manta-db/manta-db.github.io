@@ -112,15 +112,17 @@ Filter và projection phải là object JSON hợp lệ, và pipeline của `agg
 
 ### Redis
 
-Đầu vào Redis là một dòng lệnh. Dấu nháy đơn, nháy kép và escape bằng backslash hoạt động như trong `redis-cli`. Một dấu xuống dòng nằm ngoài dấu nháy, hoặc một dấu nháy chưa đóng, khiến đầu vào thành unrecognized, nên một đầu vào không thể chứa nhiều lệnh.
+Các quy tắc này cũng áp dụng cho Valkey, KeyDB và Dragonfly. Đầu vào Redis là một dòng lệnh. Dấu nháy đơn, nháy kép và escape bằng backslash hoạt động như trong `redis-cli`. Một dấu xuống dòng nằm ngoài dấu nháy, hoặc một dấu nháy chưa đóng, khiến đầu vào thành unrecognized, nên một đầu vào không thể chứa nhiều lệnh.
 
 | Loại | Ví dụ |
 |---|---|
-| read | `GET`, `MGET`, `EXISTS`, `TYPE`, `TTL`, `KEYS`, `SCAN`, `HGETALL`, `LRANGE`, `SMEMBERS`, `ZRANGE`, `XRANGE`, `INFO`, `DBSIZE`, `CONFIG GET`, `SLOWLOG GET`, `CLIENT LIST`, `ACL WHOAMI`, `MEMORY USAGE` |
+| read | `GET`, `MGET`, `EXISTS`, `TYPE`, `TTL`, `KEYS`, `SCAN`, `HGETALL`, `LRANGE`, `SMEMBERS`, `ZRANGE`, `XRANGE`, `XREAD`, `GEOSEARCH`, `JSON.GET`, `INFO`, `DBSIZE`, `CONFIG GET`, `SLOWLOG GET`, `CLIENT LIST`, `ACL WHOAMI`, `MEMORY USAGE` |
 | write | `SET`, `DEL`, `UNLINK`, `EXPIRE`, `INCR`, `HSET`, `LPUSH`, `SADD`, `ZADD`, `XADD`, `RENAME`, `COPY`, `RESTORE`, `PUBLISH`, `EVAL`, `EVALSHA`, `FCALL` |
 | DDL | `FLUSHDB`, `FLUSHALL`, `SWAPDB`, `SAVE`, `BGSAVE`, `SHUTDOWN`, `REPLICAOF`, `CLUSTER`, `MODULE`, `CONFIG SET`, `ACL SETUSER`, `FUNCTION LOAD`, `SCRIPT FLUSH`, `SLOWLOG RESET` |
 | session switch | `SELECT`, `AUTH`, `HELLO`, `READONLY`, `READWRITE`, `SUBSCRIBE`, `PSUBSCRIBE`, `SSUBSCRIBE`, `MONITOR`, `QUIT`, `RESET`, `CLIENT SETNAME` và các subcommand `CLIENT` khác làm thay đổi connection |
 | unrecognized | Mọi command hoặc subcommand không có trong danh sách của Manta |
+
+Mật khẩu và hash mật khẩu trong kết quả của `CONFIG GET` và các lệnh `ACL` được ẩn, với cả agent lẫn kết quả query.
 
 ## Agent làm gì
 

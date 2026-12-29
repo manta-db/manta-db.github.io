@@ -34,7 +34,7 @@ Each database gets a workspace with a schema explorer, a SQL editor, an editable
 
 ## Engines
 
-21 engines. Relational: PostgreSQL, MySQL, MariaDB, SQL Server and SQLite. Analytics: DuckDB, ClickHouse, Amazon Redshift, Apache Doris, StarRocks, QuestDB, Trino, Presto, Apache Druid, Apache Pinot, Snowflake, Google BigQuery, Databricks SQL and Amazon Athena. Document and key-value: MongoDB and Redis. Connections support SSH tunnels, TLS, and secrets stored in the system keyring. See [Connections](../../guides/connections/).
+24 engines. Relational: PostgreSQL, MySQL, MariaDB, SQL Server and SQLite. Analytics: DuckDB, ClickHouse, Amazon Redshift, Apache Doris, StarRocks, QuestDB, Trino, Presto, Apache Druid, Apache Pinot, Snowflake, Google BigQuery, Databricks SQL and Amazon Athena. Document and key-value: MongoDB, Redis, Valkey, KeyDB and Dragonfly. Connections support SSH tunnels, TLS, and secrets stored in the system keyring. See [Connections](../../guides/connections/).
 
 ## License
 

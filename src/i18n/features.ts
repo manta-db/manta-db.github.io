@@ -5,10 +5,10 @@ import type { Lang } from './landing';
 const en = {
 	title: 'Features: Manta, the database workspace for coding agents',
 	description:
-		'Approvals, agent panes, the SQL editor, data grid, EXPLAIN viewer, ER diagram, compare and sync, 21 engines and fourteen themes in Manta.',
+		'Approvals, agent panes, the SQL editor, data grid, EXPLAIN viewer, ER diagram, compare and sync, 24 engines and fourteen themes in Manta.',
 	hero: {
 		h1: 'Every feature of the database workspace for coding agents',
-		lead: '21 engines, 10 agent CLIs and one rule: reads run, writes wait for you. Here is what each part of Manta does.',
+		lead: '24 engines, 10 agent CLIs and one rule: reads run, writes wait for you. Here is what each part of Manta does.',
 	},
 	pairs: { views: 'Explain plans and ER diagrams of your database', setup: 'Database connections and 14 themes' },
 	sections: [
@@ -91,7 +91,7 @@ const en = {
 		},
 		{
 			id: 'connections', mock: 'conn', name: 'Connections',
-			h2: '21 database engines behind SSH and TLS',
+			h2: '24 database engines behind SSH and TLS',
 			p: 'PostgreSQL, MySQL, SQL Server, MongoDB and Redis, plus 14 analytics engines such as ClickHouse, Snowflake and BigQuery. Secrets are kept in the system keyring.',
 			points: [
 				'SSH tunnels through a jump host, or your own command such as kubectl port-forward.',
@@ -119,10 +119,10 @@ export type FeatureStrings = typeof en;
 const vi: FeatureStrings = {
 	title: 'Tính năng: Manta, workspace cơ sở dữ liệu cho coding agent',
 	description:
-		'Duyệt lệnh ghi, pane agent, SQL editor, lưới dữ liệu, EXPLAIN, sơ đồ ER, so sánh và đồng bộ, 21 engine và mười bốn theme trong Manta.',
+		'Duyệt lệnh ghi, pane agent, SQL editor, lưới dữ liệu, EXPLAIN, sơ đồ ER, so sánh và đồng bộ, 24 engine và mười bốn theme trong Manta.',
 	hero: {
 		h1: 'Mọi tính năng của workspace cơ sở dữ liệu cho coding agent',
-		lead: '21 engine, 10 agent CLI và một luật: lệnh đọc chạy ngay, lệnh ghi chờ bạn. Đây là việc từng phần của Manta làm.',
+		lead: '24 engine, 10 agent CLI và một luật: lệnh đọc chạy ngay, lệnh ghi chờ bạn. Đây là việc từng phần của Manta làm.',
 	},
 	pairs: { views: 'Plan EXPLAIN và sơ đồ ER của database', setup: 'Kết nối cơ sở dữ liệu và 14 theme' },
 	sections: [
@@ -205,7 +205,7 @@ const vi: FeatureStrings = {
 		},
 		{
 			...en.sections[7], name: 'Kết nối',
-			h2: '21 engine cơ sở dữ liệu sau SSH và TLS',
+			h2: '24 engine cơ sở dữ liệu sau SSH và TLS',
 			p: 'PostgreSQL, MySQL, SQL Server, MongoDB và Redis, cùng 14 engine phân tích như ClickHouse, Snowflake và BigQuery. Mật khẩu và khóa nằm trong keyring của hệ điều hành.',
 			points: [
 				'Tunnel SSH qua jump host, hoặc lệnh của riêng bạn như kubectl port-forward.',

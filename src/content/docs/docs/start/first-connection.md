@@ -19,7 +19,7 @@ sidebar:
 |---|---|
 | Relational | SQLite, PostgreSQL, MySQL, MariaDB, SQL Server |
 | Analytics | DuckDB, ClickHouse, Amazon Redshift, Apache Doris, StarRocks, QuestDB, Trino, Presto, Apache Druid, Apache Pinot, Snowflake, Google BigQuery, Databricks SQL, Amazon Athena |
-| Document and key-value | MongoDB, Redis |
+| Document and key-value | MongoDB, Redis, Valkey, KeyDB, Dragonfly |
 
 ### Server engines
 
@@ -44,7 +44,7 @@ Default ports:
 | Apache Druid | 8888 |
 | Apache Pinot | 8099 |
 | MongoDB | 27017 |
-| Redis | 6379 |
+| Redis, Valkey, KeyDB, Dragonfly | 6379 |
 
 ### Cloud engines
 

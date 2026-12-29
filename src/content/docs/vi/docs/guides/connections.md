@@ -32,10 +32,13 @@ Một connection là một endpoint database đã lưu, cùng policy mà agent p
 | Amazon Athena | Analytics | cloud | không có | không áp dụng |
 | MongoDB | Document & key-value | 27017 | `admin` | không có |
 | Redis | Document & key-value | 6379 | `db0` | không có |
+| Valkey | Document & key-value | 6379 | `db0` | không có |
+| KeyDB | Document & key-value | 6379 | `db0` | không có |
+| Dragonfly | Document & key-value | 6379 | `db0` | không có |
 
-Database mặc định là database Manta mở khi để trống **Database**. Với Redis, **Database** nhận số thứ tự database, viết dạng `db3` hoặc `3`.
+Database mặc định là database Manta mở khi để trống **Database**. Với Redis, Valkey, KeyDB và Dragonfly, **Database** nhận số thứ tự database, viết dạng `db3` hoặc `3`.
 
-SQL engine được query bằng SQL, MongoDB bằng MQL (`db.<collection>.<op>(...)`), và Redis bằng lệnh Redis CLI. Câu lệnh của agent ở cả ba ngôn ngữ đều được phân loại. Xem [Approval và chính sách truy cập](/vi/docs/guides/approvals/).
+SQL engine được query bằng SQL, MongoDB bằng MQL (`db.<collection>.<op>(...)`), và Redis, Valkey, KeyDB, Dragonfly bằng lệnh Redis CLI. Câu lệnh của agent ở cả ba ngôn ngữ đều được phân loại. Xem [Approval và chính sách truy cập](/vi/docs/guides/approvals/).
 
 ## Tạo connection
 
@@ -109,8 +112,23 @@ Một số engine dạng server có thêm ô trong tab General. Tất cả đề
 | Apache Druid | **Bearer Token** |
 | Apache Pinot | **Controller URL**, giúp Manta liệt kê bảng, và **Bearer Token** |
 | MongoDB | **SRV DNS discovery (mongodb+srv)**, **Additional hosts**, **Auth source**, **Replica set**, **Read preference** |
+| Redis, Valkey, KeyDB | **Topology**. Xem [Redis Sentinel, Cluster](#redis-sentinel-cluster). |
+| Redis, Valkey, KeyDB, Dragonfly | **Key separator (optional)**, ký tự tách tên key thành thư mục. Mặc định là `:`. |
 
 Trino, Presto, Druid và Pinot dùng bearer token nếu có, rồi tới username và password, cuối cùng là không đăng nhập.
+
+### Redis Sentinel, Cluster
+
+**Topology** cho biết các server phía sau connection phối hợp với nhau thế nào. Mặc định là **Standalone**.
+
+| Topology | Engine | Cần điền |
+|---|---|---|
+| **Sentinel** | Redis, Valkey, KeyDB | **First Sentinel host**, **Sentinel port**, **Master name**, và các Sentinel còn lại trong **Other nodes (optional)** |
+| **Cluster** | Redis, Valkey | **Host** và **Port** của một node, thêm node khác trong **Other nodes (optional)**. Manta tự tìm các node còn lại. |
+
+- Với Sentinel, Manta tự tìm primary, và tìm primary mới sau failover mà không cần kết nối lại. Trước mỗi thay đổi, Manta hỏi Sentinel đâu là primary. Nếu server khác đã lên thay, Manta không gửi thay đổi đó và nhắc bạn refresh rồi thử lại.
+- Cluster chỉ có database 0, và không dùng được với SSH tunnel hay proxy. Các dòng có key nằm ở slot khác nhau không lưu chung một lần được.
+- Quanh lúc failover, chính các server có thể làm mất những thay đổi đã xác nhận.
 
 ### Engine cloud
 
@@ -151,7 +169,7 @@ Với engine dạng server, tab General còn có:
 
 ## URL connection
 
-Ô URL nhận các scheme sau. Scheme phải khớp với engine bạn đã chọn. MySQL và MariaDB chấp nhận scheme của nhau.
+Ô URL nhận các scheme sau. Scheme phải khớp với engine bạn đã chọn. MySQL và MariaDB chấp nhận scheme của nhau; Redis, Valkey, KeyDB và Dragonfly cũng vậy.
 
 | Engine | Scheme |
 |---|---|
@@ -169,6 +187,7 @@ Với engine dạng server, tab General còn có:
 | Databricks SQL, Amazon Athena | `databricks://`, `athena://` |
 | MongoDB | `mongodb://`, `mongodb+srv://` |
 | Redis | `redis://`, `rediss://` |
+| Valkey, KeyDB, Dragonfly | `valkey://`, `valkeys://`, `keydb://`, `keydbs://`, `dragonfly://`, `dragonflys://` |
 
 Tiền tố `jdbc:` được bỏ qua. Scheme có thể kết thúc bằng `+ssh`, ví dụ `postgres+ssh://`, để bật SSH tunnel.
 
@@ -313,7 +332,7 @@ Mức hỗ trợ khác nhau theo engine:
 | PostgreSQL | Có | Có | Có |
 | MySQL, MariaDB | Có | Có | Có |
 | ClickHouse | Có | Có | Có |
-| Redis | Có | Có | Có |
+| Redis, Valkey, KeyDB, Dragonfly | Có | Có | Có |
 | Trino, Presto, Druid, Pinot và các engine cloud | Có | Có | Có |
 | MongoDB | Có | Có, certificate và khóa nằm chung một file PEM | Có |
 | SQL Server | Không | Không | Có, dưới dạng "tin tưởng certificate của server" |

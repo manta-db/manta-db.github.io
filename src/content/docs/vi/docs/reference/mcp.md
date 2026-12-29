@@ -117,7 +117,7 @@ Với protocol `2025-03-26`, tool mang annotation `readOnlyHint` và `destructiv
 
 - SQL engine: SQL. Câu lệnh đọc gồm `SELECT`, `WITH`, `EXPLAIN`, `SHOW`, và `SUMMARIZE` trên DuckDB.
 - MongoDB: MQL dạng `db.<collection>.<op>(...)`. Câu lệnh đọc gồm `find`, `aggregate`, `countDocuments` và `distinct`; câu lệnh ghi gồm `insertOne`, `updateOne` và `deleteOne`.
-- Redis: lệnh Redis CLI. Lệnh đọc gồm `GET`, `SCAN` và `HGETALL`; lệnh ghi gồm `SET`, `HSET` và `DEL`.
+- Redis, Valkey, KeyDB, Dragonfly: lệnh Redis CLI. Lệnh đọc gồm `GET`, `SCAN` và `HGETALL`; lệnh ghi gồm `SET`, `HSET` và `DEL`.
 
 ## Kết quả của mutate
 

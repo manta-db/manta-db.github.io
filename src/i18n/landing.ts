@@ -40,22 +40,22 @@ const en = {
 		links: {
 			workspace: ['Agent beside the data', 'Terminal next to the grid'],
 			tools: ['SQL, plans and schema', 'Editor, EXPLAIN, ER diagram'],
-			agents: ['Agents and engines', 'Ten agent CLIs, 21 engines'],
+			agents: ['Agents and engines', 'Ten agent CLIs, 24 engines'],
 			statement: ['Reads run, writes wait', 'Every statement classified'],
 			cli: ['The manta CLI', 'Scoped to one connection'],
 			faq: ['Questions', 'Licence, platforms, safety'],
 		},
-		cardTitle: 'What’s new in 0.2',
+		cardTitle: 'What’s new in 0.3',
 		cardLine: 'Read the changelog',
 	},
 	primary: 'Download Manta',
 	secondary: 'Read the docs',
 	hero: {
-		pill: 'Version 0.2 is out',
+		pill: 'Version 0.3 is out',
 		pillLink: 'Read the changelog',
 		h1: 'Database workspace for coding agents',
 		lead:
-			'Run Claude Code, Codex or Gemini CLI beside your tables on 21 database engines. Reads run at once; every write waits in an approval sheet below the agent.',
+			'Run Claude Code, Codex or Gemini CLI beside your tables on 24 database engines. Reads run at once; every write waits in an approval sheet below the agent.',
 		windowLabel:
 			'Manta showing an agent asking to add a column, with the approval sheet docked below its chat',
 	},
@@ -111,7 +111,14 @@ const en = {
 	agents: {
 		h2: 'Works with the agent you already run.',
 		muted: 'And the database you already have.',
-		p: 'Aider and Devin work too, and any other agent runs as a saved custom command. Manta connects to 21 engines in all.',
+		p: 'Aider and Devin work too, and any other agent runs as a saved custom command. Manta connects to 24 engines in all.',
+	},
+	redis: {
+		h2: 'See the commands before you save a Redis key',
+		p: 'Edits to a key are staged. If someone else changed the same data in the meantime, Manta saves nothing. Valkey, KeyDB and Dragonfly work the same way.',
+		points: ['Search keys by text or pattern, and filter by type.', 'Set expiry times and watch them count down.', 'Connect through Sentinel or to a Cluster.'],
+		link: 'Read about Redis keys',
+		label: 'A Redis hash in Manta with one field edited, one deleted, and the two commands that a save would send',
 	},
 	cli: {
 		h2: 'A manta CLI scoped to one connection',
@@ -133,6 +140,7 @@ const en = {
 			['Can an agent change data without me?', 'Only on a connection you set to auto-approve. Approval required is the default, and read-only blocks every write.'],
 			['How does the agent reach my database?', 'Through the manta CLI or manta mcp over local IPC, with a session token. Secrets stay in the system keyring.'],
 			['Which platforms are supported?', 'Linux, macOS and Windows, as .deb, .rpm, .pkg.tar.zst, AppImage, .dmg, setup.exe and a portable zip.'],
+			['Which languages does the app speak?', 'Fourteen, from English and Vietnamese to Japanese, German and Arabic. Manta starts in the language of your system.'],
 			['Are the macOS and Windows builds signed?', 'Not yet. macOS builds are not notarized and Windows builds are unsigned, so the first launch shows a warning.'],
 		],
 	},
@@ -270,22 +278,22 @@ const vi: Strings = {
 		links: {
 			workspace: ['Agent cạnh dữ liệu', 'Terminal ngay cạnh lưới dữ liệu'],
 			tools: ['SQL, plan và schema', 'Editor, EXPLAIN, sơ đồ ER'],
-			agents: ['Agent và engine', 'Mười agent CLI, 21 engine'],
+			agents: ['Agent và engine', 'Mười agent CLI, 24 engine'],
 			statement: ['Đọc chạy ngay, ghi phải chờ', 'Mọi câu lệnh đều được phân loại'],
 			cli: ['CLI manta', 'Gắn với một kết nối'],
 			faq: ['Câu hỏi', 'Giấy phép, nền tảng, an toàn'],
 		},
-		cardTitle: 'Có gì mới trong 0.2',
+		cardTitle: 'Có gì mới trong 0.3',
 		cardLine: 'Đọc nhật ký thay đổi',
 	},
 	primary: 'Tải Manta',
 	secondary: 'Đọc tài liệu',
 	hero: {
-		pill: 'Đã có phiên bản 0.2',
+		pill: 'Đã có phiên bản 0.3',
 		pillLink: 'Đọc nhật ký thay đổi',
 		h1: 'Workspace cơ sở dữ liệu cho coding agent',
 		lead:
-			'Chạy Claude Code, Codex hay Gemini CLI ngay cạnh bảng dữ liệu, trên 21 engine cơ sở dữ liệu. Lệnh đọc chạy ngay; mọi lệnh ghi chờ bạn duyệt ngay bên dưới agent.',
+			'Chạy Claude Code, Codex hay Gemini CLI ngay cạnh bảng dữ liệu, trên 24 engine cơ sở dữ liệu. Lệnh đọc chạy ngay; mọi lệnh ghi chờ bạn duyệt ngay bên dưới agent.',
 		windowLabel: 'Manta: một agent xin thêm cột, bảng duyệt nằm ngay bên dưới khung chat',
 	},
 	workspace: {
@@ -316,7 +324,14 @@ const vi: Strings = {
 	agents: {
 		h2: 'Chạy với agent bạn đang dùng.',
 		muted: 'Và cơ sở dữ liệu bạn đang có.',
-		p: 'Aider và Devin cũng chạy được, agent khác thì lưu thành lệnh tùy chỉnh. Manta kết nối tổng cộng 21 engine.',
+		p: 'Aider và Devin cũng chạy được, agent khác thì lưu thành lệnh tùy chỉnh. Manta kết nối tổng cộng 24 engine.',
+	},
+	redis: {
+		h2: 'Xem câu lệnh trước khi lưu một key Redis',
+		p: 'Chỉnh sửa trên key đều chờ lưu. Nếu trong lúc đó người khác đã sửa cùng dữ liệu, Manta không lưu gì. Valkey, KeyDB và Dragonfly cũng hoạt động như vậy.',
+		points: ['Tìm key theo chữ hoặc pattern, và lọc theo kiểu.', 'Đặt thời gian hết hạn và xem nó đếm ngược.', 'Kết nối qua Sentinel hoặc tới một Cluster.'],
+		link: 'Đọc về key Redis',
+		label: 'Một hash Redis trong Manta với một field đã sửa, một field bị xóa, và hai câu lệnh sẽ được gửi khi lưu',
 	},
 	cli: {
 		h2: 'CLI manta gắn với một kết nối',
@@ -338,6 +353,7 @@ const vi: Strings = {
 			['Agent có sửa dữ liệu mà không cần tôi không?', 'Chỉ khi bạn đặt kết nối ở chế độ tự duyệt. Mặc định là cần duyệt, còn chế độ chỉ đọc chặn mọi lệnh ghi.'],
 			['Agent kết nối tới cơ sở dữ liệu bằng cách nào?', 'Qua CLI manta hoặc manta mcp, bằng IPC cục bộ và một session token. Mật khẩu nằm trong keyring của hệ điều hành.'],
 			['Manta chạy trên nền tảng nào?', 'Linux, macOS và Windows, dạng .deb, .rpm, .pkg.tar.zst, AppImage, .dmg, setup.exe và zip portable.'],
+			['Ứng dụng có những ngôn ngữ nào?', 'Mười bốn ngôn ngữ, từ tiếng Việt, tiếng Anh tới tiếng Nhật, Đức và Ả Rập. Manta khởi động bằng ngôn ngữ của hệ thống.'],
 			['Bản macOS và Windows đã được ký chưa?', 'Chưa. Bản macOS chưa notarize và bản Windows chưa ký, nên lần mở đầu tiên sẽ có cảnh báo.'],
 		],
 	},

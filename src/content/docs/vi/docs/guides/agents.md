@@ -88,7 +88,7 @@ Manta hiển thị một banner như `Could not launch <agent>: <reason>` hoặc
 | `MANTA_TOKEN` | Token ngẫu nhiên 256-bit chỉ dành cho session này |
 | `MANTA_CONNECTION` | Id của connection |
 | `MANTA_DATABASE` | Tên database |
-| `MANTA_ENGINE` | Engine, ví dụ `Postgres`, `MySql`, `MariaDb`, `Sqlite`, `MsSql`, `ClickHouse`, `DuckDb`, `Snowflake`, `BigQuery`, `MongoDb` hoặc `Redis` |
+| `MANTA_ENGINE` | Engine, ví dụ `Postgres`, `MySql`, `MariaDb`, `Sqlite`, `MsSql`, `ClickHouse`, `DuckDb`, `Snowflake`, `BigQuery`, `MongoDb`, `Redis`, `Valkey`, `KeyDb` hoặc `Dragonfly` |
 | `MANTA_MODE` | Chế độ truy cập lúc khởi chạy: `ReadOnly`, `ApprovalRequired` hoặc `AutoApprove` |
 | `MANTA_SKILL_FILE` | Đường dẫn của file hướng dẫn |
 | `MANTA_MCP_CONFIG` | Đường dẫn của `mcp.json` cho session (chỉ khi có binary `manta`) |

@@ -18,6 +18,14 @@ const rows = [
 	[4, 'Pham Hoang Dung', 'pro', 'del'],
 	[2, 'Tran Thi Binh', 'enterprise', ''],
 ];
+// a hash with one field edited and one deleted, as the app's key tab draws it (keyvalue_view.rs, keyvalue_editor.rs)
+const keys = [
+	['cart', 3, '', 'open'], ['1', '', 'string', '2d'], ['2', '', 'string', '6h'], ['3', '', 'string', '6d'],
+	['queue', 2, '', ''],
+	['session', 3, '', 'open'], ['41ab', '', 'hash', '12m'], ['8f2c', '', 'hash', '58m'], ['c07e', '', 'hash', '1h'],
+	['leaderboard', '', 'zset', '∞'],
+];
+const fields = [['customer_id', '3', ''], ['tier', 'pro', 'ed'], ['cart', 'cart:3', ''], ['coupon', 'WELCOME10', 'del']];
 const objects = [
 	['table', 'customers', 'Different', 'warn', true],
 	['table', 'loyalty_rewards', 'Only Source', 'src', true],
@@ -87,6 +95,35 @@ const themes = [
 				<div class="mw-tool mw-find"><span class="mut">Filter</span><span class="mw-field mono">{'{ "tier": "pro" }'}</span><span class="mw-btn mw-btn--blue">Find</span><span class="mw-segbtn"><span>Table</span><span>Tree</span><span class="is-on">JSON</span></span></div>
 				<pre class="mw-sql mw-json">{'{'}<br />  <span class="ty">"_id"</span>: {'{'} <span class="ty">"$oid"</span>: <span class="s">"665f1c2ab7e4d90012a4c3f1"</span> {'}'},<br />  <span class="ty">"name"</span>: <span class="s">"Nguyen Van An"</span>,<br /><span class="mw-changed">  <span class="ty">"tier"</span>: <span class="s">"enterprise"</span>,</span>  <span class="ty">"address"</span>: {'{'}<br />    <span class="ty">"city"</span>: <span class="s">"Hue"</span>,<br />    <span class="ty">"country"</span>: <span class="s">"VN"</span><br />  {'}'},<br />  <span class="ty">"tags"</span>: [<span class="s">"newsletter"</span>, <span class="s">"beta"</span>]<br />{'}'}</pre>
 				<div class="mw-foot"><span class="mw-sp"></span><span class="mw-btn">Discard</span><span class="mw-btn mw-btn--blue">Commit 1 change</span></div>
+			</div>
+		</div>
+	</div>
+)}
+{which === 'keys' && (
+	<div class="mw mw--screen mw--keys" data-ui="">
+		<Bar t={t} b={b} panel="none" badge={false} tabs={[{ label: '*', on: true }]} />
+		<div class="mw-body">
+			<div class="mw-main">
+				<div class="mw-tool mw-find"><span class="mw-field mono">*</span><span class="mw-btn mw-btn--line">All types<Icon name="down" /></span><span class="mw-btn mw-btn--blue"><Icon name="play" />Scan</span><span class="mw-segbtn"><span class="is-on">Tree</span><span>List</span></span></div>
+				<div class="mw-kv">
+					<div class="mw-kv__tree">
+						{keys.map(([name, n, type, ttl]) => (
+							<div class={name === '8f2c' ? 'mw-key is-sel' : type && name !== 'leaderboard' ? 'mw-key is-in' : 'mw-key'}>{!type && <Icon name={ttl ? 'down' : 'chev'} />}<span class="nm">{name}</span>{type && <span class={`mw-type mw-type--${type}`}>{type}</span>}<span class="ttl">{type ? ttl : n}</span></div>
+						))}
+						<div class="mw-kv__count">9 keys · 9 scanned</div>
+					</div>
+					<div class="mw-kv__edit">
+						<div class="mw-kv__head"><b class="mono">session:8f2c</b><span><span class="mw-type mw-type--hash">hash</span>4 fields · TTL 58m</span></div>
+						<div class="mw-grid">
+							<table>
+								<thead><tr><th>Field</th><th>Value</th><th>TTL</th></tr></thead>
+								<tbody>{fields.map(([k, v, s]) => <tr class={s === 'del' ? 'is-del' : undefined}><td>{k}</td><td class={s === 'ed' ? 'is-ed' : undefined}>{v}</td><td class="r">∞</td></tr>)}</tbody>
+							</table>
+						</div>
+						<div class="mw-kv__cmds"><code>HSET session:8f2c tier pro</code><code>HDEL session:8f2c coupon</code><span>Before it saves, Manta checks that the key and every edited or deleted item are still as loaded. If not, it saves nothing.</span></div>
+						<div class="mw-foot"><span class="warn">2 changes</span><span class="mw-sp"></span><span class="mw-btn is-on">Preview</span><span class="mw-btn">Discard</span><span class="mw-btn mw-btn--blue">Save</span></div>
+					</div>
+				</div>
 			</div>
 		</div>
 	</div>

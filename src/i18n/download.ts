@@ -1,7 +1,7 @@
 import type { Lang } from './landing';
 
 // The download page. Commands, package names and the signing policy follow packaging/ and
-// .github/workflows/release.yml in the app repository; file names carry the version (manta-0.2.0-…).
+// .github/workflows/release.yml in the app repository; file names carry the version (manta-0.3.0-…).
 export const INSTALL = {
 	unix: 'curl -fsSL https://github.com/manta-db/manta/releases/latest/download/install.sh | sh',
 	windows: 'irm https://github.com/manta-db/manta/releases/latest/download/install.ps1 | iex',
@@ -71,7 +71,7 @@ const en = {
 		windowLabel: 'The approval drawer in Manta holding a write from Claude Code',
 		muted: 'About five minutes to a first answer.',
 		steps: [
-			['Connect a database', 'Pick one of 21 engines, or import saved connections from DBeaver, DataGrip or TablePlus.', 'docs/start/first-connection/', 'Read the connection guide'],
+			['Connect a database', 'Pick one of 24 engines, or import saved connections from DBeaver, DataGrip or TablePlus.', 'docs/start/first-connection/', 'Read the connection guide'],
 			['Start your agent', 'Open the + menu in the tab row and pick Claude Code, Codex or another agent you have installed.', 'guide/', 'Open the agent guide'],
 			['Approve the agent\'s writes', 'Reads run at once. A write waits in the approval drawer with its reason until you accept it.', 'docs/guides/approvals/', 'Read about approvals'],
 		] as [string, string, string, string][],
@@ -121,7 +121,7 @@ const vi: typeof en = {
 		windowLabel: 'Ngăn duyệt trong Manta giữ một lệnh ghi từ Claude Code',
 		muted: 'Khoảng năm phút tới câu trả lời đầu tiên.',
 		steps: [
-			['Kết nối cơ sở dữ liệu', 'Chọn một trong 21 engine, hoặc nhập các kết nối đã lưu từ DBeaver, DataGrip hay TablePlus.', 'docs/start/first-connection/', 'Đọc hướng dẫn kết nối'],
+			['Kết nối cơ sở dữ liệu', 'Chọn một trong 24 engine, hoặc nhập các kết nối đã lưu từ DBeaver, DataGrip hay TablePlus.', 'docs/start/first-connection/', 'Đọc hướng dẫn kết nối'],
 			['Mở agent của bạn', 'Mở menu + trên hàng tab và chọn Claude Code, Codex hay agent khác bạn đã cài.', 'guide/', 'Mở hướng dẫn agent'],
 			['Duyệt lệnh ghi', 'Lệnh đọc chạy ngay. Lệnh ghi chờ trong ngăn duyệt kèm lý do cho tới khi bạn chấp nhận.', 'docs/guides/approvals/', 'Đọc về cơ chế duyệt'],
 		],

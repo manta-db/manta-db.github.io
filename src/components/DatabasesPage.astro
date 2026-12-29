@@ -36,6 +36,8 @@ const arrow = '<svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true"><path
   .db-sign__name { display: flex; align-items: center; gap: var(--s-3); font-weight: 560; }
   .db-sign__modes { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: var(--s-1) var(--s-6); color: var(--ink); }
   .db-label { margin: 0 0 var(--s-3); font-size: 18px; line-height: 26px; font-weight: 560; color: var(--ink); }
+  /* ten engines on the short side: taller than one screen */
+  @media (min-width: 1024px) { #supported { --h: 1.2; } .db-redis .grid > .ui { grid-column: 1 / span 7; grid-row: 1; } }
   .db-list { list-style: none; margin: 0; padding: 0; display: grid; }
   .db-list li { display: flex; align-items: center; gap: var(--s-3); padding: var(--s-3) 0; border-top: 1px solid var(--line); }
   .db-list b { font-weight: 560; }
@@ -99,6 +101,18 @@ const arrow = '<svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true"><path
         <a class="link" href={`${L}docs/guides/workspace/#${lang === 'vi' ? 'collection-mongodb' : 'mongodb-collections'}`}>{d.mongo.link}</a>
       </div>
       <div class="span-7 start-6 db-win ui" role="img" aria-label={d.mongo.label}><Extra t={t} b={b} which="document" /></div>
+    </div></div>
+  </section>
+
+  <section class="section db db-redis" id="redis" aria-labelledby="redis-h">
+    <div class="wrap"><div class="grid">
+      <div class="span-4 start-9 stack-4">
+        <h2 id="redis-h">{t.redis.h2}</h2>
+        <p class="t-lead">{t.redis.p}</p>
+        <ul class="db-points">{t.redis.points.map((p) => <li>{p}</li>)}</ul>
+        <a class="link" href={`${L}docs/guides/workspace/#${lang === 'vi' ? 'key-redis' : 'redis-keys'}`}>{t.redis.link}</a>
+      </div>
+      <div class="ui" role="img" aria-label={t.redis.label}><Extra t={t} b={b} which="keys" /></div>
     </div></div>
   </section>
 

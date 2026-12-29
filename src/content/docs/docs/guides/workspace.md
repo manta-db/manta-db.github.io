@@ -19,7 +19,7 @@ The **+** button at the end of the tab row (tooltip **New tab…**) opens a menu
 | **Open Table…** | `Ctrl+O` | The command palette, filtered to tables |
 | **New Table** | none | The structure editor for a new table. Disabled on read-only connections. |
 | **Approvals** | `Ctrl+Shift+A` | The Approvals panel. See [Approvals](/docs/guides/approvals/). |
-| **DB CLI Terminal** | none | The engine's own CLI, such as `psql`, `mysql`, `sqlite3`, `duckdb`, `mongosh` or `snow` |
+| **DB CLI Terminal** | none | The engine's own CLI, such as `psql`, `mysql`, `sqlite3`, `duckdb`, `mongosh`, `redis-cli` or `snow` |
 | **ER Diagram** | `Ctrl+Shift+D` | The ER diagram of the database |
 | **Compare & Sync** | `Ctrl+Shift+Y` | See [Compare and sync](/docs/guides/compare-sync/) |
 | **Server Dashboard** | none | Sessions, maintenance, users and roles |
@@ -96,7 +96,7 @@ The **Display** popover groups and sorts connections, and can show favorites onl
 | Files | **Link SQL folder…**, **Refresh** |
 | Connection | **Reconnect**, **Edit Connection…**, **Connection Hub** |
 
-**Schema** (not on MongoDB or Redis): **View ER Diagram**, **Compare & Sync…** and **Duplicate / Transfer Tables…**, scoped to that schema.
+**Schema** (not on MongoDB, Redis, Valkey, KeyDB or Dragonfly): **View ER Diagram**, **Compare & Sync…** and **Duplicate / Transfer Tables…**, scoped to that schema.
 
 **Table or view**:
 
@@ -164,7 +164,7 @@ Every statement in a script is checked against the connection's policy before an
 
 - A script of reads runs each statement as a separate read.
 - A script with writes runs on one connection in a single transaction. Manta does not add the transaction when the script has its own transaction control (`BEGIN`, `START TRANSACTION`, `COMMIT`, `ROLLBACK`, `END`, `SAVEPOINT`, `RELEASE`), or a statement that cannot run inside one, such as `VACUUM`, `CREATE DATABASE`, `ALTER SYSTEM` or anything `CONCURRENTLY`.
-- On SQL Server, ClickHouse, MongoDB and Redis, a script with writes runs one statement at a time, without a transaction.
+- On SQL Server, ClickHouse, MongoDB, Redis, Valkey, KeyDB and Dragonfly, a script with writes runs one statement at a time, without a transaction.
 
 A failing statement is reported as `Statement #<n> failed: <error>`.
 
@@ -491,7 +491,7 @@ Open a table's structure with **Open Structure**, or create a table with **New T
 | ClickHouse, Redshift, Doris, StarRocks, Snowflake, BigQuery | Yes | Columns only. |
 | QuestDB, Trino, Presto, Databricks SQL, Athena | Yes | Add, rename and drop columns. Not column types. |
 
-SQL Server, Druid, Pinot, MongoDB and Redis have no structure editor. MongoDB indexes are in the [collection tab](#mongodb-collections). A locked control explains why on hover, for example `SQLite cannot alter existing column types natively`. On SQLite, **Open Query** opens a query tab for changes the editor cannot make. Views are read-only.
+SQL Server, Druid, Pinot, MongoDB, Redis, Valkey, KeyDB and Dragonfly have no structure editor. MongoDB indexes are in the [collection tab](#mongodb-collections). A locked control explains why on hover, for example `SQLite cannot alter existing column types natively`. On SQLite, **Open Query** opens a query tab for changes the editor cannot make. Views are read-only.
 
 ### Preview and commit
 
@@ -687,13 +687,29 @@ Edits are staged. **Commit** sends an update for only the fields you changed, an
 
 Import takes JSON, NDJSON, CSV and XLSX files. Export writes documents as JSON, NDJSON or CSV.
 
+## Redis keys
+
+On Redis, Valkey, KeyDB and Dragonfly, keys open in a tab of their own.
+
+- **Browse** keys as a tree or a list. Search by text or by a pattern such as `user:*`, and filter by type. Keys load page by page, and expiry times count down.
+- **View and edit** strings (as text, JSON or hex), hashes, lists, sets, sorted sets and RedisJSON documents. You can add and delete stream entries.
+- **Create, rename and delete** keys, set or remove their expiry with **Edit TTL…**, and copy a key as a command.
+- **Delete matching keys…** deletes every key that matches a pattern, with progress and a **Stop** button. **Flush Database…** in the sidebar empties the whole database. On a `prod` connection you type the pattern or the database name first.
+- **Export…** writes the keys that match a pattern to every export format except SQL.
+
+Edits are staged. **Preview** shows the commands, and **Save** writes only what you changed. If someone else changed the same data in the meantime, Manta reports the conflict and saves nothing.
+
+In the query editor, command, option and key names complete as you type. Commands that block or change the session, such as `BLPOP`, `MULTI` and `SELECT`, are refused there. Run them in the **DB CLI Terminal**, which is not available on read-only connections.
+
+Dragonfly does not offer the memory doctor, AOF rewrite, time of the last save or key encoding, so Manta does not show them there.
+
 ## More database tools
 
 From a database's **⋯** menu:
 
 - **Duplicate / Transfer Tables…** copies tables between SQL engines, mapping types and warning when a type loses detail.
-- **Backup database…** and **Restore database…** for PostgreSQL, MySQL, MariaDB, SQLite, DuckDB and MongoDB. PostgreSQL, MySQL and MongoDB use `pg_dump`, `mysqldump`, `mongodump` and related tools; SQLite and DuckDB need none. Restoring to a `prod` connection asks you to type the database name.
-- **Server Dashboard**: **Sessions** with cancel and kill, **Maintenance** commands such as `VACUUM` and `ANALYZE`, and **Users & Roles** with their grants, each with an SQL preview before it runs. What it shows depends on the engine; SQL Server, QuestDB, Pinot, Athena and Redis have no dashboard.
+- **Backup database…** and **Restore database…** for PostgreSQL, MySQL, MariaDB, SQLite, DuckDB, MongoDB, Redis, Valkey, KeyDB and Dragonfly. PostgreSQL, MySQL and MongoDB use `pg_dump`, `mysqldump`, `mongodump` and related tools; the others need none. Restoring to a `prod` connection asks you to type the database name.
+- **Server Dashboard**: **Sessions** with cancel and kill, **Maintenance** commands such as `VACUUM` and `ANALYZE`, and **Users & Roles** with their grants, each with a preview of the command before it runs. On Redis and its relatives, **Maintenance** has the slow log, the memory doctor and background saves. What it shows depends on the engine; SQL Server, QuestDB, Pinot and Athena have no dashboard.
 - **Compare & Sync…**: see [Compare and sync](/docs/guides/compare-sync/).
 
 ## Command palette

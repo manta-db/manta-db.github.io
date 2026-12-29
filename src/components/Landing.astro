@@ -1,4 +1,5 @@
 ---
+import Extra from './mock/Extra.astro';
 import Shell from './Shell.astro';
 import { strings, REPO, CLASSIFY as classify, type Lang } from '../i18n/landing';
 import HeroWindow from './mock/HeroWindow.astro';
@@ -39,9 +40,12 @@ const engines = [
   #tools .frame { --ratio: 100%; }
   .hero--centred .hero__window > .ly-piece { width: min(880px, calc(100% - 2 * var(--s-6))); }
   #workspace .app-slot { margin-top: var(--s-7); min-height: 0; display: grid; }
-  .hero--centred .hero__lead, #workspace .t-lead, #faq .t-lead, #statement .mo-la__sub { color: var(--ink); }
+  .hero--centred .hero__lead, #workspace .t-lead, #faq .t-lead, #redis .t-lead, #statement .mo-la__sub { color: var(--ink); }
   /* the Vietnamese line breaks in three: size it to the screen's height too, so it never runs into the list under it */
   html[lang="vi"] #statement .mo-la__type { font-size: clamp(56px, min(10vw, 16svh), 160px); }
+  @media (min-width: 1024px) { #faq { --h: 1.1; } #agents { --h: 1.05; }
+    /* the window leads here, so the page does not read text-left three times in a row */
+    #redis .grid > .ui { grid-column: 1 / span 7; grid-row: 1; } }
   #tools .frame .stage > .at-corner { --ax: 56px; --ay: 56px; --w: 760px; }
   #agents .tools { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 0; padding: 0; }
   #agents .tools li { display: grid; justify-items: center; align-content: start; gap: var(--s-3); padding: var(--s-6) var(--s-2); text-align: center; font-size: var(--t-small, 14px); color: var(--ink-2, var(--ink)); }
@@ -128,6 +132,17 @@ const engines = [
         </div>
       </div>
     </div>
+  </section>
+
+  <section class="section" id="redis" aria-labelledby="redis-h">
+    <div class="wrap"><div class="grid">
+      <div class="span-4 start-9 stack-5">
+        <h2 id="redis-h">{t.redis.h2}</h2>
+        <p class="t-lead">{t.redis.p}</p>
+        <a class="link" href={`${L}docs/guides/workspace/#${lang === 'vi' ? 'key-redis' : 'redis-keys'}`}>{t.redis.link}</a>
+      </div>
+      <div class="ui" role="img" aria-label={t.redis.label}><Extra t={t} b={b} which="keys" /></div>
+    </div></div>
   </section>
 
   <section class="section ground-surface" id="cli" data-moment="line-carries-colour" data-moment-opts='{"from": "base", "start": 0.25}' aria-labelledby="cli-h">

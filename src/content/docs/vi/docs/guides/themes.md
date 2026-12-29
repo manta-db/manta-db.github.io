@@ -5,7 +5,13 @@ sidebar:
   order: 6
 ---
 
-Thiết lập giao diện nằm trong Settings → **Appearance**. Trang này có hai nhóm: **Theme** và **Text and density**.
+Thiết lập giao diện nằm trong Settings → **Appearance**. Trang này có ba nhóm: **Language**, **Theme** và **Text and density**.
+
+## Ngôn ngữ
+
+Manta có 14 ngôn ngữ: Anh, Việt, Trung (giản thể và phồn thể), Nhật, Hàn, Tây Ban Nha, Bồ Đào Nha (Brazil), Pháp, Đức, Nga, Ukraina, Thổ Nhĩ Kỳ và Ả Rập. Ứng dụng khởi động bằng ngôn ngữ của hệ thống. Chọn ngôn ngữ khác trong **Language**.
+
+SQL, lỗi từ database và CLI `manta` vẫn là tiếng Anh. Chữ Ả Rập đã được dịch, nhưng bố cục vẫn chạy từ trái sang phải. Tài liệu này dùng tên nút và menu bằng tiếng Anh.
 
 ## Chế độ
 
